@@ -140,7 +140,10 @@ On macOS, disconnect any current session, choose **OBD-II → OpenPort 2.0**, an
 select **Vehicle profile → Forester SJ**. The live gauges and the offline CAN
 viewer share one map. Base definitions for the 2017–18 SJ supply measured
 engine RPM from standard CAN ID `0x140` and estimated road speed from the
-four wheel speeds in `0x0D4`. The same base map defines two light-switch
+four wheel speeds in `0x0D4`. The front left, front right, rear left and rear right
+wheel speeds are also individually selectable in Dashboard and Logger. Each
+uses the same 0.0592 km/h scale as the average and has its own CSV column.
+The same base map defines two light-switch
 indications in `0x152` (Stalk). Both fields describe the switch position. Actual illumination
 and electrical load require independent measurements.
 
@@ -149,7 +152,8 @@ and electrical load require independent measurements.
 | Parking Light Switch | `Runlights` | `0x152`, byte 7 bit 2 (DBC start bit 58) |
 | Headlight Switch | `Headlights` | `0x152`, byte 7 bit 3 (DBC start bit 59) |
 
-Add each switch with **Dashboard → Add Gauge** or select it in **Logger**.
+Add individual wheels and switches with **Dashboard → Add Gauge** or select
+them in **Logger**.
 The initial eight-channel layout and existing saved selections are preserved.
 A switch reads 0 (off) or 1 (on) for a fresh frame and clears when stale.
 

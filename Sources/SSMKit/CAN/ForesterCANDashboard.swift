@@ -1,7 +1,15 @@
+public enum ForesterWheel: String, CaseIterable, Sendable {
+    case frontLeft = "FL"
+    case frontRight = "FR"
+    case rearLeft = "RL"
+    case rearRight = "RR"
+}
+
 /// A value is present only if its source supplied a usable measurement.
 public struct ForesterThermalReadings: Equatable, Sendable {
     public var rpm: Double?
     public var speedKPH: Double?
+    public var wheelSpeedKPH: [ForesterWheel: Double] = [:]
     public var oilC: Double?
     public var coolantC: Double?
     public var cvtfC: Double?
@@ -54,10 +62,13 @@ public struct ForesterCANDashboard: Sendable {
             guard let rpm = value("Engine_RPM") else { return sample }
             sample.rpm = rpm
         case Self.wheelsID:
-            let wheels = ["FL", "FR", "RL", "RR"].compactMap(value)
-            guard wheels.count == 4 else { return sample }
-            // Mean of all four wheel speeds, as in the upstream Subaru decoder.
-            sample.speedKPH = wheels.reduce(0, +) / Double(wheels.count)
+            for wheel in ForesterWheel.allCases {
+                sample.wheelSpeedKPH[wheel] = value(wheel.rawValue)
+            }
+            let speeds = ForesterWheel.allCases.compactMap { sample.wheelSpeedKPH[$0] }
+            if speeds.count == ForesterWheel.allCases.count {
+                sample.speedKPH = speeds.reduce(0, +) / Double(speeds.count)
+            }
         case Self.requestedRPMID:
             sample.requestedRPM = value("TCM_Requested_RPM")
         case Self.lightingSwitchID:
@@ -84,7 +95,10 @@ public struct ForesterCANDashboard: Sendable {
         }
         var result = ForesterThermalReadings()
         result.rpm = fresh(Self.engineID)?.rpm
-        result.speedKPH = fresh(Self.wheelsID)?.speedKPH
+        if let wheels = fresh(Self.wheelsID) {
+            result.speedKPH = wheels.speedKPH
+            result.wheelSpeedKPH = wheels.wheelSpeedKPH
+        }
         result.requestedRPM = fresh(Self.requestedRPMID)?.requestedRPM
         let switches = fresh(Self.lightingSwitchID)
         result.parkingLightSwitch = switches?.parkingLightSwitch

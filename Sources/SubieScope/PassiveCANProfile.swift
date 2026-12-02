@@ -12,6 +12,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
     case cvtf, oil, coolant, rpm, requestedRPM, speed, atOilTempCommand, coldShiftRequest
 
     case parkingLightSwitch, headlightSwitch
+    case frontLeftWheelSpeed, frontRightWheelSpeed, rearLeftWheelSpeed, rearRightWheelSpeed
 
     // Original field order used by unmarked passive-only CSVs and the initial dashboard.
     static let originalThermalLayout: [Self] = [.cvtf, .oil, .coolant, .rpm, .requestedRPM, .speed,
@@ -31,6 +32,10 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case .coldShiftRequest: return "Cold Shift Request"
         case .parkingLightSwitch: return "Parking Light Switch"
         case .headlightSwitch: return "Headlight Switch"
+        case .frontLeftWheelSpeed: return "Front Left Wheel Speed"
+        case .frontRightWheelSpeed: return "Front Right Wheel Speed"
+        case .rearLeftWheelSpeed: return "Rear Left Wheel Speed"
+        case .rearRightWheelSpeed: return "Rear Right Wheel Speed"
         }
     }
 
@@ -49,7 +54,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
                            .init(units: "°F", expression: "x*1.8+32", format: "0", gaugeMin: -40, gaugeMax: 320)]
         case .rpm, .requestedRPM:
             conversions = [.init(units: "rpm", expression: "x", format: "0", gaugeMin: 0, gaugeMax: 8000)]
-        case .speed:
+        case .speed, .frontLeftWheelSpeed, .frontRightWheelSpeed, .rearLeftWheelSpeed, .rearRightWheelSpeed:
             conversions = [.init(units: "km/h", expression: "x", format: "0.0", gaugeMin: 0, gaugeMax: 200),
                            .init(units: "mph", expression: "x*0.621371", format: "0.0", gaugeMin: 0, gaugeMax: 125)]
         case .atOilTempCommand, .coldShiftRequest, .parkingLightSwitch, .headlightSwitch:
@@ -71,6 +76,10 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case .coldShiftRequest: value = readings.coldShiftRequest.map { $0 ? 1 : 0 }
         case .parkingLightSwitch: value = readings.parkingLightSwitch.map { $0 ? 1 : 0 }
         case .headlightSwitch: value = readings.headlightSwitch.map { $0 ? 1 : 0 }
+        case .frontLeftWheelSpeed: value = readings.wheelSpeedKPH[.frontLeft]
+        case .frontRightWheelSpeed: value = readings.wheelSpeedKPH[.frontRight]
+        case .rearLeftWheelSpeed: value = readings.wheelSpeedKPH[.rearLeft]
+        case .rearRightWheelSpeed: value = readings.wheelSpeedKPH[.rearRight]
         }
         switch units {
         case "°F": return value.map { $0 * 1.8 + 32 }
@@ -89,7 +98,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
     /// Also the header stored in legacy passive-only trip files.
     var logColumn: CSVLogWriter.Column {
         var conversion = parameter.conversions[0]
-        if self == .speed || self == .rpm || self == .requestedRPM { conversion.format = "0.000" }
+        if conversion.units == "km/h" || conversion.units == "rpm" { conversion.format = "0.000" }
         return .init(id: id, title: title, conversion: conversion)
     }
 }

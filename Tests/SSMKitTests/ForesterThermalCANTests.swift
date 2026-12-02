@@ -105,6 +105,25 @@ struct ForesterThermalCANTests {
         #expect(dashboard.snapshot(at: 2) == ForesterThermalReadings())
     }
 
+    @Test func wheelSpeedsKeepTheirPositionsAndExpireWithTheSourceFrame() throws {
+        var dashboard = try ForesterCANDashboard(profile: .foresterSJ())
+        let wheels = frame(0x0D4, [100, 0, 200, 0, 44, 1, 144, 1])
+        let readings = dashboard.ingest(wheels, at: 1)
+        #expect(readings.wheelSpeedKPH == [.frontLeft: 5.92, .frontRight: 11.84,
+                                         .rearLeft: 17.76, .rearRight: 23.68])
+        let average = try #require(readings.speedKPH)
+        #expect(abs(average - 14.8) < 0.000001)
+        #expect(dashboard.ingest(frame(0x140, [0, 0, 0, 0, 0, 0, 0, 0]), at: 1.4).wheelSpeedKPH.isEmpty)
+        #expect(dashboard.snapshot(at: 1.5).wheelSpeedKPH == readings.wheelSpeedKPH)
+        #expect(dashboard.snapshot(at: 1.6).wheelSpeedKPH.isEmpty)
+
+        let badFrontLeft = frame(0x0D4, [0xff, 0xff, 200, 0, 44, 1, 144, 1])
+        let incomplete = dashboard.ingest(badFrontLeft, at: 2)
+        #expect(incomplete.wheelSpeedKPH == [.frontRight: 11.84, .rearLeft: 17.76, .rearRight: 23.68])
+        #expect(incomplete.speedKPH == nil)
+        #expect(dashboard.snapshot(at: 2).speedKPH == nil)
+    }
+
     @Test func lightingSwitchesDecodeIndependentlyAndExpireWithTheirStalkFrame() throws {
         var dashboard = try ForesterCANDashboard(profile: .foresterSJ())
         for bits: UInt8 in [0, 4, 12, 8] {
