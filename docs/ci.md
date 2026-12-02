@@ -15,8 +15,13 @@ In the repository’s **Actions** tab, select a successful run of the macOS work
 The artifact expires after 14 days. Development builds are ad-hoc signed.
 
 The app build number is `run_number.run_attempt`. A new workflow run increases
-the first number, and rerunning that same run increases the second. The workflow verifies the number inside the signed app and the ZIP
-and displays it in the job summary.
+the first number, and rerunning that same run increases the second. The
+numbers are local to the repository and its workflow. Check the
+`*.build-info.json` in the artifact or
+`SubieScope.app/Contents/Resources/build-info.json` in an installed copy for
+the build number, source commit, deployment target and bundled driver.
+The workflow verifies the number inside the app and ZIP and displays it in
+the job summary.
 
 ## Build and test locally
 

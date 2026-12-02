@@ -10,17 +10,17 @@ With one OpenPort 2.0 attached, choose **OBD-II → OpenPort 2.0**, set the vehi
 
 Choose **Dashboard → Add Gauge** to arrange readings as dials, numbers, bars or trends. The source label shows how each measurement is obtained. While only broadcast gauges are selected, the Forester dashboard listens without requesting measurements. Adding a diagnostic gauge starts paced requests on the same adapter. During recording, the channels selected in **Logger** also participate. Mixed trip CSVs preserve each channel’s observation time and leave a cell empty when that channel has no new value. [Dashboard, CAN source definitions and recording](docs/forester-research.md)
 
-The SSM cable and ELM327 connections are also available. Use the simulated car to explore the app offline. Recorded Logs supports CSV playback and offline import of CAN recordings in classic candump format. Virtual Dyno estimates power and torque from a recorded pull and the selected vehicle parameters.
+The SSM cable and ELM327 connections are also available. Use the simulated car to explore the app offline. To replay a classic candump file without an adapter, choose **Dashboard → Open CAN Recording…** or **Recorded Logs → Logs → Import CAN Capture…**. The **Gauges** and **Signals** tabs share playback speed, pause and seek controls. **Record** saves selected readings as a trip CSV. Use the research CLI `subarukit listen` to capture the full raw CAN stream. Virtual Dyno estimates power and torque from a recorded pull and the selected vehicle parameters. [Offline playback and import limits](docs/forester-research.md#recorded-can-workflow)
 
 ## Diagnostics and offline reference
 
-In **Settings → Diagnostic Data → Subaru SSM4**, select a legally obtained, decoded regional XML directory or an exported JSON catalog. Choose the vehicle profile. XML catalogs can display English or Russian factory labels.
+In **Settings → Diagnostic Data → Choose SSM4 Data…**, select a legally obtained decoded SSM4 directory, its `VehicleSystem.xml` alongside the regional tables, or an exported JSON catalog. Local XML supports English or Russian factory labels. JSON supports offline reference browsing. Live factory reads require matching local XML and ECU identification.
 
 | Section | Available functions |
 | --- | --- |
-| **Blocks** | Browse ECU families, software information and monitor channels. With a matching XML profile and a connected OpenPort, identify installed ECUs and add supported factory readings to Logger. |
-| **Trouble Codes** | Search factory descriptions offline. View captured codes and freeze frames when available. |
-| **Checks** | Display measurement requirements and service references offline. **Battery & Charging** reads qualified charging channels through the engine ECU. **Telematics → DCM Factory Mode** reads identity, status, trouble codes and applicable menu conditions. The check does not perform a reset. |
+| **Blocks** | Browse ECU families and monitor definitions. With matching local XML and OpenPort, identify installed ECUs, read supported channels and add them to Logger or Dashboard. |
+| **Trouble Codes** | Search factory descriptions in **Reference**. **Results** displays captured codes and freeze frames, and opens **ECU Tools…** on a native OpenPort connection. |
+| **Checks** | Browse service references and saved results. **Battery & Charging** reads the engine's qualified charging channels. **Telematics → DCM Factory Mode** is a read-only check of identity, status, trouble codes and legacy menu conditions. |
 
 The app restores its last snapshot with the vehicle and capture time after relaunch. **Save Snapshot** keeps a separate copy under **Recorded Logs → Diagnostic Snapshots**. The CLI can list, open and compare saved results. [Telematics service bulletin 15-312-23R](https://static.nhtsa.gov/odi/tsbs/2024/MC-11010922-0001.pdf)
 
@@ -30,7 +30,7 @@ The inherited SSM and ELM features include standard and extended logging where s
 
 ## Install and build
 
-The macOS package targets Apple Silicon. In this repository’s **Actions** tab, select a successful macOS run and download its application artifact. Extract it, run `shasum -a 256 -c checksums.sha256` in the extracted directory, then extract the app archive and copy `SubieScope.app` to Applications. Development artifacts use ad-hoc signatures. [Build requirements, verification and signing](docs/ci.md)
+The macOS package requires Apple Silicon and macOS 27.0 or later. In this repository’s **Actions** tab, select a successful macOS run and download its application artifact. Extract it, run `shasum -a 256 -c checksums.sha256` in the extracted directory, then extract the app archive and copy `SubieScope.app` to Applications. Development artifacts use ad-hoc signatures. [macOS CI](https://github.com/pvl-grdv/subiescope-sj/actions/workflows/macos.yml) · [Build requirements and signing](docs/ci.md)
 
 From the root of a local checkout on macOS:
 

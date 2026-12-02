@@ -40,17 +40,17 @@ Calls that have not started can be cancelled in the session queue. An already ex
 
 ## Live readings
 
-The native client defaults to no more than five diagnostic request starts per second, shared by standard polling and explicit module reads. A slow request does not cause a catch-up burst. This is a conservative software starting budget, not a measured limit for this vehicle.
+Standard polling and explicit reads share a 200 ms minimum interval. In the mixed Forester session the interval starts at completion of the previous exchange, so the actual rate falls with slower replies. This is a conservative software budget. Vehicle-specific limits require measurement.
 
 The native polling scheduler reads one due PID per queue turn. Fast PIDs have a nominal 0.2-second due interval and slow PIDs a two-second interval, subject to the shared budget and the number of selected values. A selection of many PIDs necessarily reduces the per-value rate. Each completed reading is published immediately, instead of waiting for a whole group to finish.
 
 Each measurement has its reception time. An unpolled cached temperature is not inserted as a new temperature measurement into the next RPM sample. The app retains the last visible value, while chart points are added only for newer measurement times. Sparse CSV rows leave unmeasured values blank and use the completion time of the acquisition frame; the raw journal retains packet reception timestamps. Guided recipes and offline analyses use a separate context snapshot with original per-value times, carried-value markers and a five-second age bound. Carried values are not counted as additional observations in statistics or written into raw CSV rows. Derived values are recomputed only when an input changes and all their required input timestamps are within five seconds. Those are software freshness rules, not a guarantee that all inputs were sampled simultaneously by the ECU.
 
-The native polling loop stops on its first failed request. It does not silently skip through repeated timeouts, relax adapter settings, reset the adapter, or continue displaying newly stamped cached values. The older ELM polling behavior is preserved on the ELM path.
+The native polling loop stops on a failed request. The mixed Forester profile can skip a reading that the ECU explicitly reports as unsupported. A receive backlog found before sending pauses diagnostic polling and leaves the passive CAN stream available. **Resume diagnostic polling** resumes it explicitly after the issue is investigated. The older ELM path retains its own polling behavior.
 
 ## ECU Tools
 
-Open **Diagnostics → ECU Tools** while connected with native OpenPort. The tool shares the connection's I/O queue and pacing budget.
+With a native OpenPort connection, open **Trouble Codes → Results → ECU Tools…**. A qualified factory channel in **Blocks** can also open the tool for that channel. It shares the connection's I/O queue and pacing budget.
 
 - Enter the documented request and reply addresses for the selected module.
 - **Read Once** sends one `22` request for the specified two-byte identifier and validates the exact `62` + identifier prefix.
@@ -74,7 +74,9 @@ The General OBD-II profile discovers the engine’s supported standard PIDs. The
 
 ## OpenPort microSD recording
 
-To prepare a short standalone voltage test, choose an existing folder or the mounted microSD root:
+Use **Recorded Logs → Logs → Prepare OP2 microSD…** or the bundled CLI to
+prepare a short standalone voltage test in an existing folder or the mounted
+card root:
 
 ```sh
 /Applications/SubieScope.app/Contents/MacOS/subiescope-cli microsd prepare-adc /path/to/folder

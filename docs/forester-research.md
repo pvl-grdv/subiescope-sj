@@ -10,7 +10,7 @@ is assessed separately for each signal and ECU.
 |---|---|---|
 | Recorded broadcast CAN | Recorded Logs → Import CAN Capture… | Replay gauges and inspect observations and frame quality using the Forester SJ map |
 | Live Forester dashboard | OBD-II → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
-| Mode 22 diagnostic candidates | Diagnostics → ECU Tools | Select one explicit request/reply route and definition, then choose Read Once or Monitor |
+| Mode 22 diagnostic candidates | Trouble Codes → Results → ECU Tools… | Select one explicit request/reply route and definition, then choose Read Once or Monitor on a connected OpenPort |
 | Standard OBD live data | OBD-II → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
 | Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
 | Live charging gauges | Blocks → Engine → select a charging parameter → Add to Dashboard | Battery terminal voltage, battery charge/discharge current and alternator duty after the ECU is identified |
@@ -105,6 +105,12 @@ ordinary measurements, even if some listed fields fit within it. Zero padding
 and silent DBC edits are not used. Distinct standard/extended frame formats and
 source interfaces remain separate. A numerical ID match does not establish
 physical bus applicability or correct vehicle identity.
+
+The bundled profile declares eight bytes for both `0x0D3` and `0x150`.
+The [published MY2017 CAN-LOG corpus](https://doi.org/10.11583/DTU.24805506.v1)
+contains seven-byte `0x0D3` and two-byte `0x150` frames. The app lists
+those frames under **Frames & Quality** as length mismatches. Absolute brake
+pressure units remain unqualified.
 
 `CVT_Ratio` (`0x149`) and `Fuel` (`0x362`) have no signal definitions in the
 pinned source. The combined map adds requested engine RPM to `0x149`. The `0x362` payload remains available as raw bytes. The existence of a named

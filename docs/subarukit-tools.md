@@ -1,6 +1,6 @@
 # Python command-line tools
 
-Use Python 3.10 or later from the SubieScope checkout. `SUBARUKIT_DATA_ROOT` points to your own optional local collection of definitions and recordings. To export a factory catalog, pass your own decoded regional database explicitly. The normal offline suite uses checked-in test fixtures.
+Use Python 3.10 or later from the SubieScope checkout. `SUBARUKIT_DATA_ROOT` points to an optional local evidence archive. The `ssm4` command takes its decoded regional database from `--db`, `SUBIESCOPE_SSM4_DB` or the current directory, in that order. The normal offline suite uses checked-in test fixtures.
 
 ```sh
 python3 -m subarukit doctor --parameters
@@ -8,7 +8,7 @@ python3 -m subarukit ssm4 --db /path/to/NA/DB --export /tmp/catalog.json
 python3 -m unittest discover -s Tests/Python -v
 ```
 
-Open the exported JSON or select the decoded XML in **Settings → Diagnostic Data → Subaru SSM4**. Browse factory parameters in **Blocks** and descriptions in **Trouble Codes → Reference**. The [OBDb definitions](../data/obdb/README.md) are CC BY-SA 4.0. The [OpenDBC source data](../Sources/SSMKit/Resources/CAN/README.md) is MIT.
+Open the exported JSON or select the decoded XML with **Settings → Diagnostic Data → Choose SSM4 Data…**. Browse factory parameters in **Blocks** and descriptions in **Trouble Codes → Reference**. The [OBDb definitions](../data/obdb/README.md) are CC BY-SA 4.0. The [OpenDBC source data](../Sources/SSMKit/Resources/CAN/README.md) is MIT.
 
 ### Export an archived diagnostic session for the macOS app
 
