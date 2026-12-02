@@ -9,4 +9,6 @@ SubieScope uses separately obtained RomRaider logger and ECU definition files fo
 
 The checked logger file has SHA-256 `1fb44a6438bf64979ea44e4302306d598da3bd33009da13cf383d7acaa5a964c` with LF line endings. The standard-unit ECU definition file has Git blob ID `060332ec` (abbreviated). The build and runtime verify the downloaded definitions.
 
+The development and CI download can use a mirror if the forum download fails. The same SHA-256 check applies to either source. [Pinned logger mirror](https://github.com/zhuker/dash22b/blob/3a9f6fa45a2a2885733fca185ae2c2490338dac0/app/src/main/assets/logger_METRIC_EN_v370.xml)
+
 These definitions are the work of [RomRaider](https://github.com/RomRaider/RomRaider), its contributors and the Subaru tuning community, including the contributors to [Merp/SubaruDefs](https://github.com/Merp/SubaruDefs). The RomRaider application is GPLv2. Consult the respective source for the terms of each definition file.
