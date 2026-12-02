@@ -20,6 +20,12 @@ public struct CANSignalSnapshot: Sendable, Equatable, Identifiable {
     public let seriesID: String
     public let observation: CANObservation
     public let age: TimeInterval
+
+    /// A recorded gauge holds the latest valid observation only within its freshness window.
+    public func gaugeValue(maximumAge: TimeInterval) -> Double? {
+        guard age <= maximumAge, observation.value.isFinite, !observation.isOutsideDeclaredRange else { return nil }
+        return observation.value
+    }
 }
 
 public struct CANSignalSeries: Sendable, Equatable, Identifiable {

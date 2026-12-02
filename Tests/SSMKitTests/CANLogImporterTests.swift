@@ -49,6 +49,19 @@ struct CANLogImporterTests {
         #expect(recording.series[0].snapshot(at: 1)?.observation.sourceLine == 3)
     }
 
+    @Test func offlineGaugesExpireIndependentlyAndSeekingRestoresTheReading() throws {
+        let recording = try read("(1.0) can0 100#0A\n(1.4) can0 101#14\n(2.0) can0 100#1E\n")
+        let a = try #require(recording.series.first { $0.signal.name == "a" })
+        let b = try #require(recording.series.first { $0.signal.name == "b" })
+        let limit = ForesterCANDashboard.maximumAge
+        #expect(b.snapshot(at: 0.3)?.gaugeValue(maximumAge: limit) == nil)
+        #expect(a.snapshot(at: 0.5)?.gaugeValue(maximumAge: limit) == 10)
+        #expect(a.snapshot(at: 0.6)?.gaugeValue(maximumAge: limit) == nil)
+        #expect(b.snapshot(at: 0.6)?.gaugeValue(maximumAge: limit) == 20)
+        #expect(a.snapshot(at: 1)?.gaugeValue(maximumAge: limit) == 30)
+        #expect(a.snapshot(at: 0.1)?.gaugeValue(maximumAge: limit) == 10)
+    }
+
     @Test func interfacesAndExtendedIDsAreDistinct() throws {
         let recording = try read("(1.0) can0 100#01\n(1.1) can1 100#02\n(1.2) can0 00000100#03\n")
         #expect(recording.series.count == 2)

@@ -8,7 +8,7 @@ is assessed separately for each signal and ECU.
 
 | Data | Entry point | Meaning |
 |---|---|---|
-| Recorded broadcast CAN | Logs → Import CAN Capture… | Apply the Forester SJ map to a local recording and inspect its observations and frame quality |
+| Recorded broadcast CAN | Recorded Logs → Import CAN Capture… | Replay gauges and inspect observations and frame quality using the Forester SJ map |
 | Live Forester dashboard | OBD-II → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
 | Mode 22 diagnostic candidates | Diagnostics → ECU Tools | Select one explicit request/reply route and definition, then choose Read Once or Monitor |
 | Standard OBD live data | OBD-II → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
@@ -35,6 +35,15 @@ They have no checksum, physical or vehicle validation and are never transmitted
 by this viewer. Compressed archives, openpilot `rlog`, CAN FD, RTR and diagnostic
 adapter journals are not supported as decodable input in this first version.
 Unsupported records are counted separately where their format is recognized.
+
+When the dashboard is offline, **Open CAN Recording…** opens the same viewer.
+Choose **Gauges** to watch several signals together. **Play**, the speed menu
+and the timeline also control the cursor on the **Signals** tab. Gauges use
+the latest valid observation on that bus for up to 500 ms of recorded time.
+The supported Forester channels reuse the Dashboard scales. Other signals
+with a declared numeric range also have a needle. Status values and fields
+without a scale use a readout. Each gauge identifies its bus and CAN ID,
+and the source file can be replayed with OpenPort unplugged.
 
 Choose a signal by its source interface, message and original DBC field name.
 The chart uses real observations. Its cursor reports the last observation at

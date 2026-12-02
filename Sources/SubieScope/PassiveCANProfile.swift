@@ -18,6 +18,26 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
     static let originalThermalLayout: [Self] = [.cvtf, .oil, .coolant, .rpm, .requestedRPM, .speed,
                                                 .atOilTempCommand, .coldShiftRequest]
 
+    static func recordedChannel(for series: CANSignalSeries) -> Self? {
+        guard !series.isExtended else { return nil }
+        switch (series.messageID, series.signal.name) {
+        case (ForesterCANDashboard.engineID, "Engine_RPM"): return .rpm
+        case (0x149, "TCM_Requested_RPM"): return .requestedRPM
+        case (0x360, "Oil_Temp"): return .oil
+        case (0x360, "Coolant_Temp"): return .coolant
+        case (0x360, "Cold_Shift_Request"): return .coldShiftRequest
+        case (0x368, "CVTF_Temp"): return .cvtf
+        case (0x368, "AT_OIL_TEMP_Command"): return .atOilTempCommand
+        case (0x152, "Runlights"): return .parkingLightSwitch
+        case (0x152, "Headlights"): return .headlightSwitch
+        case (ForesterCANDashboard.wheelsID, "FL"): return .frontLeftWheelSpeed
+        case (ForesterCANDashboard.wheelsID, "FR"): return .frontRightWheelSpeed
+        case (ForesterCANDashboard.wheelsID, "RL"): return .rearLeftWheelSpeed
+        case (ForesterCANDashboard.wheelsID, "RR"): return .rearRightWheelSpeed
+        default: return nil
+        }
+    }
+
     var id: String { "can.forester." + rawValue }
 
     var title: String {

@@ -88,9 +88,14 @@ struct CANCaptureView: View {
                             + ". Times, statistics and exports describe only the retained portion.",
                           symbol: "exclamationmark.triangle")
             }
+            CANCapturePlaybackBar(model: model, duration: recording.duration)
+                .padding(.horizontal)
+                .padding(.bottom, 8)
             TabView {
                 CANSignalsPane(model: model, recording: recording)
                     .tabItem { Label("Signals", systemImage: "waveform.path") }
+                CANGaugesPane(model: model, series: recording.series)
+                    .tabItem { Label("Gauges", systemImage: "gauge.with.dots.needle.33percent") }
                 CANInventoryPane(recording: recording)
                     .tabItem { Label("Frames & Quality", systemImage: "list.bullet.rectangle") }
                 CANProfilePane(profile: recording.profile)
@@ -221,18 +226,6 @@ private struct CANSignalDetail: View {
             }
             .frame(minHeight: 180)
             Text(chartExplanation).font(.caption).foregroundStyle(.secondary)
-            VStack(spacing: 4) {
-                Slider(value: $playhead, in: 0...max(duration, 0.001)) {
-                    Text("Capture time")
-                } minimumValueLabel: {
-                    Text("0 s")
-                } maximumValueLabel: {
-                    Text(canTime(duration))
-                }
-                .disabled(duration <= 0)
-                .accessibilityValue(canTime(playhead))
-                Text("Snapshot at \(canTime(playhead))").font(.caption).monospacedDigit()
-            }
         }
         .padding()
     }

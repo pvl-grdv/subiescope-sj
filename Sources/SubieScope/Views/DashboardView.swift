@@ -185,6 +185,7 @@ struct GaugeTileMenu: View {
 
 struct OfflineBanner: View {
     @Environment(AppModel.self) private var model
+    @State private var showingCANCapture = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -199,6 +200,8 @@ struct OfflineBanner: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                Button("Open CAN Recording…", systemImage: "waveform.path") { showingCANCapture = true }
+                    .buttonStyle(.borderless)
             }
             Spacer()
             if model.mode == .ssm {
@@ -212,6 +215,7 @@ struct OfflineBanner: View {
         }
         .padding(14)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .sheet(isPresented: $showingCANCapture) { CANCaptureView() }
     }
 }
 

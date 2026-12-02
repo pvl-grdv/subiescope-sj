@@ -17,6 +17,9 @@ final class CANCaptureModel {
     private(set) var chartPoints: [CANPlotObservation] = []
     var search = ""
     var playhead: Double = 0
+    var playbackSpeed: Double = 1
+    private(set) var isPlaying = false
+    var gaugeSeriesIDs: Set<String> = []
     var selectedSeriesID: String? {
         didSet { if selectedSeriesID != oldValue { prepareChart() } }
     }
@@ -26,6 +29,7 @@ final class CANCaptureModel {
     @ObservationIgnored private var importTask: Task<Void, Never>?
     @ObservationIgnored private var chartTask: Task<Void, Never>?
     @ObservationIgnored private var exportWorker: Task<Data, Error>?
+    @ObservationIgnored private var playbackTask: Task<Void, Never>?
 
     var selectedSeries: CANSignalSeries? {
         recording?.series.first { $0.id == selectedSeriesID }
@@ -53,6 +57,7 @@ final class CANCaptureModel {
         let requestGeneration = generation
         recording = nil
         selectedSeriesID = nil
+        gaugeSeriesIDs = []
         chartPoints = []
         search = ""
         playhead = 0
@@ -73,6 +78,7 @@ final class CANCaptureModel {
                 } onCancel: { worker.cancel() }
                 guard let self, !Task.isCancelled, self.generation == requestGeneration else { return }
                 self.recording = capture
+                self.gaugeSeriesIDs = Self.initialGauges(in: capture)
                 self.isImporting = false
                 self.importTask = nil
                 self.selectedSeriesID = capture.series.first(where: { $0.signal.name == "Engine_RPM" })?.id
@@ -95,6 +101,7 @@ final class CANCaptureModel {
     }
 
     func cancelTasks() {
+        pausePlayback()
         generation &+= 1
         chartGeneration &+= 1
         importTask?.cancel()
@@ -106,6 +113,52 @@ final class CANCaptureModel {
         isImporting = false
         isPreparingChart = false
         isPreparingExport = false
+    }
+
+    func togglePlayback() {
+        if isPlaying {
+            pausePlayback()
+            return
+        }
+        guard let recording, recording.duration > 0 else { return }
+        let end = recording.duration
+        if playhead >= end { playhead = 0 }
+        isPlaying = true
+        playbackTask = Task { [weak self] in
+            let clock = ContinuousClock()
+            var last = clock.now
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(33)) }
+                catch { return }
+                guard let self, !Task.isCancelled else { return }
+                let now = clock.now
+                let elapsed = (now - last).components
+                let seconds = Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18
+                self.playhead = min(end, self.playhead + seconds * self.playbackSpeed)
+                if self.playhead >= end {
+                    self.pausePlayback()
+                    return
+                }
+                last = now
+            }
+        }
+    }
+
+    private func pausePlayback() {
+        playbackTask?.cancel()
+        playbackTask = nil
+        isPlaying = false
+    }
+
+    private static func initialGauges(in recording: CANRecording) -> Set<String> {
+        let qualified = recording.series.compactMap { series -> (series: CANSignalSeries, channel: PassiveCANChannel)? in
+            guard let channel = PassiveCANChannel.recordedChannel(for: series), !channel.isSwitch else { return nil }
+            return (series, channel)
+        }
+        guard let bus = (qualified.first { $0.channel == .rpm } ?? qualified.first)?.series.interface else {
+            return Set(recording.series.prefix(1).map(\.id))
+        }
+        return Set(qualified.filter { $0.series.interface == bus }.map { $0.series.id })
     }
 
     func report(_ error: Error) {
