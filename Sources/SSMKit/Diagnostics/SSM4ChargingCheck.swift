@@ -82,6 +82,24 @@ public struct SSM4ChargingCheck: Identifiable, Sendable {
         (0x1321, "724", 2), (0x1322, "725", 4), (0x1323, "726", 2), (0x1324, "727", 2)
     ]
 
+    static func gaugeRead(for row: SSM4ReferenceCatalog.Parameter) -> SSM4FactoryRead? {
+        guard row.pid.hasPrefix("$"), let did = UInt16(row.pid.dropFirst(), radix: 16),
+              let field = fields.first(where: { $0.did == did && $0.channelID == row.channelID }) else { return nil }
+
+        let unit: String
+        let scaling: DiagnosticScaling
+        switch did {
+        case 0x10B2: (unit, scaling) = ("%", .init())
+        case 0x1321: (unit, scaling) = ("V", .init(multiplier: 10, divisor: 10_000))
+        case 0x1322: (unit, scaling) = ("A", .init(multiplier: 10, divisor: 10_000, offset: -2_000))
+        default: return nil
+        }
+        guard let channel = channel(did: did, byteCount: field.bytes, row: row),
+              let signal = channel.definition.signals.first,
+              signal.unit == unit, signal.scaling == scaling else { return nil }
+        return .init(endpoint: .engine, definition: channel.definition)
+    }
+
     fileprivate static func channel(did: UInt16, byteCount: Int,
                                     row: SSM4ReferenceCatalog.Parameter) -> Channel? {
         guard let attributes = row.attributes, row.conditions?.isEmpty == true, row.variableScaling?.isEmpty == true,

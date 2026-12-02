@@ -13,6 +13,7 @@ is assessed separately for each signal and ECU.
 | Mode 22 diagnostic candidates | Diagnostics → ECU Tools | Select one explicit request/reply route and definition, then choose Read Once or Monitor |
 | Standard OBD live data | OBD-II → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
 | Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
+| Live charging gauges | Blocks → Engine → select a charging parameter → Add to Dashboard | Battery terminal voltage, battery charge/discharge current and alternator duty after the ECU is identified |
 
 A broadcast arbitration ID such as `0x140` is not a Mode 22 data identifier.
 The native diagnostic helper returns reassembled ISO-TP application payloads;
@@ -134,7 +135,17 @@ automatically match the formula to the connected ECU. Establish the module's
 identity/calibration and compare against an independent reading before
 promoting a research definition into a supported vehicle profile.
 
+The TPMS pressure candidate returns four values in one response. Verify their
+wheel positions on the car before assigning Dashboard labels such as Front Left.
+
 ## Live Forester SJ dashboard
+
+For the Forester NA MY2017 with the matching local SSM4 engine definition,
+the charging gauges appear after identifying the ECM in **Blocks**. Select
+**Add to Dashboard** beside a parameter to add a needle gauge and share the
+diagnostic request budget. Current above zero shows charging the battery.
+Alternator duty is the control command in percent. The High / Low mode remains
+a status in **Checks → Battery & Charging**.
 
 On macOS, disconnect any current session, choose **OBD-II → OpenPort 2.0**, and
 select **Vehicle profile → Forester SJ**. The live gauges and the offline CAN

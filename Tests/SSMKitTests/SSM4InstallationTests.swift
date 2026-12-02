@@ -128,9 +128,36 @@ import Testing
             let reads = catalog.ecus.flatMap { ecu in
                 ecu.dtm.compactMap { catalog.factoryRead(for: ecu, parameter: $0) }
             }
-            #expect(reads.count == 3)
-            #expect(Set(reads.map { $0.definition.signals[0].unit }) == ["°C", "%", "V"])
+            #expect(reads.count == 6)
+            #expect(Set(reads.map { $0.definition.signals[0].unit }) == ["°C", "%", "V", "A"])
         }
+    }
+
+    @Test func chargingGaugeRejectsAnUnexpectedCurrentScale() throws {
+        func currentRow(divisor: Int) throws -> SSM4ReferenceCatalog.Parameter {
+            let json = """
+                {
+                  "channel_id": "725", "pid": "$1322", "label": "Test current", "unit": "A",
+                  "attributes": {
+                    "ByteLength": "4", "BytePos": "1", "BitPos": "7", "BitSize": "32",
+                    "Endian": "0", "Sign": "0", "Significant": "1", "ConvMethod": "2",
+                    "LsbMul": "10", "LsbDiv": "\(divisor)", "Offset": "-20000"
+                  },
+                  "conditions": [], "patterns": [], "variableScaling": []
+                }
+                """
+            return try JSONDecoder().decode(SSM4ReferenceCatalog.Parameter.self, from: Data(json.utf8))
+        }
+        let read = try #require(SSM4ChargingCheck.gaugeRead(for: try currentRow(divisor: 1000)))
+        let decoded = try DiagnosticDefinitionDecoder.decode(
+            response: [0x62, 0x13, 0x22, 0x00, 0x1E, 0x7E, 0xA4], from: 0x7E8, using: read.definition)
+        let value = try #require(decoded.first?.value)
+        #expect(abs(value + 1.5) < 0.000001)
+        let conversion = try #require(read.loggerParameter.conversions.first)
+        #expect(conversion.formatted(value) == "-1.50")
+        #expect(conversion.gaugeMin == -150)
+        #expect(conversion.gaugeMax == 150)
+        #expect(SSM4ChargingCheck.gaugeRead(for: try currentRow(divisor: 100)) == nil)
     }
 
     @Test func foresterChargingRowsUseTheEngineRouteAndLocalDefinitions() throws {
@@ -141,6 +168,9 @@ import Testing
         let check = try #require(catalog.chargingCheck)
         #expect(check.target.endpoint == .engine)
         #expect(check.channels.map(\.id) == [0x1135, 0x1136, 0x1137, 0x10B2, 0x1321, 0x1322, 0x1323, 0x1324])
+        let engine = try #require(catalog.ecus.first { $0.id == "12002" })
+        let liveReads = engine.dtm.compactMap { catalog.factoryRead(for: engine, parameter: $0) }
+        #expect(liveReads.map(\.definition.request) == [[0x22, 0x10, 0xB2], [0x22, 0x13, 0x21], [0x22, 0x13, 0x22]])
         let charge = try #require(check.channels.last)
         let sample = charge.interpret(.init(responseID: 0x7E8, payload: [0x62, 0x13, 0x24, 0x02, 0xED]))
         if case .value(let signal) = sample { #expect(signal.value == 74.9) }

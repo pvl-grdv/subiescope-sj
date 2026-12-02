@@ -38,9 +38,25 @@ public struct SSM4FactoryRead: Identifiable, Sendable {
     public var id: String { definition.id }
 
     public var loggerParameter: ParameterDefinition {
-        .init(id: id, name: definition.name, description: "Subaru SSM4 factory parameter",
-              kind: .extended, conversions: [.init(units: definition.signals[0].unit, expression: "x",
-                                                  format: definition.signals[0].unit == "V" ? "0.0000" : "0")])
+        let unit = definition.signals[0].unit
+        var conversion = Conversion(units: unit, expression: "x", format: unit == "V" ? "0.0000" : "0")
+        if endpoint == .engine {
+            switch unit {
+            case "A":
+                conversion.format = "0.00"
+                conversion.gaugeMin = -150
+                conversion.gaugeMax = 150
+            case "V":
+                conversion.gaugeMin = 0
+                conversion.gaugeMax = 20
+            case "%":
+                conversion.gaugeMin = 0
+                conversion.gaugeMax = 100
+            default: break
+            }
+        }
+        return .init(id: id, name: definition.name, description: "Subaru SSM4 factory parameter",
+                     kind: .extended, conversions: [conversion])
     }
 
     func sample(using client: DiagnosticOBDClient) throws -> (value: Double?, time: Date) {
@@ -55,7 +71,7 @@ public struct SSM4FactoryRead: Identifiable, Sendable {
 
 extension SSM4ReferenceCatalog {
     public func factoryRead(for ecu: ECU, parameter: Parameter) -> SSM4FactoryRead? {
-        // These channels have a reviewed one-byte layout and a captured ECU reply.
+        // Offer only reviewed layouts and routes with captured ECU replies.
         guard profile == "NA-Forester-17MY",
               ecu.sourceTables?["DataMonitorDb"] == "\(ecu.id)_DTM.xml",
               let route = ecu.route, route.parameterID == "101",
@@ -63,8 +79,14 @@ extension SSM4ReferenceCatalog {
               route.bitRate == 500_000, route.connectFlags == 0, route.transmitFlags == 0x40,
               route.additionalAddress == nil, let tx = route.requestID, let rx = route.responseID,
               parameter.conditions?.isEmpty == true,
-              parameter.variableScaling?.isEmpty == true,
-              let fields = parameter.attributes,
+              parameter.variableScaling?.isEmpty == true else { return nil }
+
+        let endpoint = DiagnosticEndpoint(requestID: tx, responseID: rx)
+        if ecu.id == "12002", route.componentID == "103", endpoint == .engine {
+            return SSM4ChargingCheck.gaugeRead(for: parameter)
+        }
+
+        guard let fields = parameter.attributes,
               fields["ByteLength"] == "1", fields["BytePos"] == "1", fields["BitPos"] == "7",
               fields["BitSize"] == "8", fields["Endian"] == "0", fields["Sign"] == "0" else { return nil }
 
@@ -98,7 +120,6 @@ extension SSM4ReferenceCatalog {
         guard Platform.sha256Hex(Data(fingerprint.utf8)) == expectedFingerprint else { return nil }
         guard let did = UInt16(parameter.pid.dropFirst(), radix: 16) else { return nil }
         let bytes = [UInt8(did >> 8), UInt8(truncatingIfNeeded: did)]
-        let endpoint = DiagnosticEndpoint(requestID: tx, responseID: rx)
         let definition = DiagnosticCommandDefinition(
             id: "ssm4.na.forester17my.\(ecu.id).\(parameter.channelID)", name: parameter.label,
             protocolName: "subaru-fhican-on-isotp",
