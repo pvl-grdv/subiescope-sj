@@ -109,11 +109,11 @@ class CoexistTests(unittest.TestCase):
                          ["passive", "dual_idle", "dual_charging"])
         self.assertEqual(driver.calls, ["raw", ("iso", 0x7E0, 0x7E8),
                          *[("request", 6, 0x7E0, bytes.fromhex("22" + pid))
-                           for pid in ("1321", "1322", "10B2") * 3], ("close_iso", 6, 601)])
+                           for pid in ("1321", "1322", "10B2", "1137") * 3], ("close_iso", 6, 601)])
         self.assertTrue(all(b - a >= 1 for a, b in zip(driver.writes, driver.writes[1:])))
         samples = [e for kind, e in events if kind == "sample"]
         self.assertEqual([round(e["value"], 3) for e in samples],
-                         [13.5, -1.5, 42, 13.5, 2.5, 42, 13.5, -1.5, 42])
+                         [13.5, -1.5, 42, 0, 13.5, 2.5, 42, 2, 13.5, -1.5, 42, 255])
         self.assertEqual([e["adapter_timestamp_us"] for e in samples], driver.reply_stamps)
         self.assertTrue(all(e["request_id"] == "7E0" and e["response_id"] == "7E8" for e in samples))
         self.assertEqual(len([e for kind, e in events if kind == "phase_end"]), 3)
@@ -122,7 +122,7 @@ class CoexistTests(unittest.TestCase):
         driver = ChargingAdapter("wrap")
         events = self.run_simulation(driver, "charging")
         samples = [e for kind, e in events if kind == "sample"]
-        self.assertEqual(len(samples), 9)
+        self.assertEqual(len(samples), 12)
         self.assertGreater(samples[0]["tx_adapter_timestamp_us"], samples[0]["adapter_timestamp_us"])
         self.assertEqual((samples[0]["adapter_timestamp_us"] - samples[0]["tx_adapter_timestamp_us"]) % 2**32, 1500)
 
@@ -155,19 +155,21 @@ class CoexistTests(unittest.TestCase):
                 self.assertEqual(cli.main(args + ["--confirm-parked-12002"]), 0)
             with (output / "samples.csv").open() as recorded:
                 rows = list(csv.DictReader(recorded))
-            self.assertEqual(len(rows), 9)
-            self.assertEqual({r["pid"] for r in rows}, {"1321", "1322", "10B2"})
+            self.assertEqual(len(rows), 12)
+            self.assertEqual({r["pid"] for r in rows}, {"1321", "1322", "10B2", "1137"})
+            self.assertEqual([(r["value"], r["unit"]) for r in rows if r["pid"] == "1137"],
+                             [("0", "code"), ("2", "code"), ("255", "code")])
             self.assertTrue(all(int(r["adapter_timestamp_us"]) - int(r["tx_adapter_timestamp_us"]) == 1500 for r in rows))
             summary = json.loads((output / "summary.json").read_text())
-            self.assertEqual((summary["comparison_preset"], summary["requests"], summary["valid_samples"]), ("charging", 9, 9))
+            self.assertEqual((summary["comparison_preset"], summary["requests"], summary["valid_samples"]), ("charging", 12, 12))
             self.assertEqual(summary["buffer_overflows"], 0)
             for phase in summary["comparison"].values():
                 self.assertTrue(phase["completed"])
                 self.assertGreater(phase["streams"]["362"]["count"], 0)
                 self.assertGreater(phase["streams"]["368"]["count"], 0)
             header = json.loads((output / "events.jsonl").read_text().splitlines()[0])
-            self.assertEqual(header["diagnostic"]["payloads"], ["221321", "221322", "2210B2"])
-            self.assertEqual(header["phases"], {"passive": 5, "dual_idle": 5, "dual_charging": 10})
+            self.assertEqual(header["diagnostic"]["payloads"], ["221321", "221322", "2210B2", "221137"])
+            self.assertEqual(header["phases"], {"passive": 5, "dual_idle": 5, "dual_charging": 13})
             self.assertIn(" op2 362#", (output / "frames.log").read_text())
 
 
@@ -204,9 +206,14 @@ class ChargingAdapter(SimulatedAdapter):
             tx = (2**32 - 1000 + tx - int(self.writes[0] * 1e6)) % 2**32
         rx = (tx - 100 if self.fault == "stale" else tx + 1500) % 2**32
         self.reply_stamps.append(rx)
-        data = {bytes.fromhex("221321"): "62132134BC", bytes.fromhex("221322"): "621322001E7EA4",
-                bytes.fromhex("2210B2"): "6210B22A"}[self.last_request]
-        if self.last_request == bytes.fromhex("221322") and len(self.writes) == 5:
+        mode_code = {4: "00", 8: "02", 12: "FF"}.get(len(self.writes), "00")
+        data = {
+            bytes.fromhex("221321"): "62132134BC",
+            bytes.fromhex("221322"): "621322001E7EA4",
+            bytes.fromhex("2210B2"): "6210B22A",
+            bytes.fromhex("221137"): "621137" + mode_code,
+        }[self.last_request]
+        if self.last_request == bytes.fromhex("221322") and len(self.writes) == 6:
             data = "621322" + (2_002_500).to_bytes(4, "big").hex()
         if self.fault == "negative":
             data = "7F2231"

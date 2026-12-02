@@ -58,11 +58,12 @@ python3 -m subarukit summarize ./charging-check --json
 ~~~
 
 The first five seconds are raw CAN only. The next five add an idle ISO15765
-channel. During the final ten seconds, the tool requests ECM terminal voltage
+channel. During the final 13 seconds, the tool requests ECM terminal voltage
 (`1321`, V), battery charge/discharge current (`1322`, A), and commanded
-alternator duty (`10B2`, %) three times each, at least one second between
-writes. Passive CVT fluid temperature stays in frame `368`; the TCM receives
-no diagnostic request during this preset.
+alternator duty (`10B2`, %) along with the alternator control mode (`1137`).
+Each of the four channels is read three times, with at least one second
+between writes. The CSV preserves the raw mode code. Passive CVT fluid
+temperature stays in frame `368`.
 
 For each accepted measurement, `samples.csv` includes the raw reply and the
 adapter's TX-completion and reply timestamps in microseconds. Compare

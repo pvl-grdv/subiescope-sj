@@ -160,7 +160,7 @@ def main(argv=None) -> int:
             print("Listening without application transmissions. OpenPort firmware can still acknowledge CAN frames.", flush=True)
         else:
             config["preset"] = args.preset
-            readings = "nine ECM charging reads" if args.preset == "charging" else "four TCM ATF reads"
+            readings = "twelve ECM charging reads" if args.preset == "charging" else "four TCM ATF reads"
             print(f"Forester SJ NA MY2017: passive baseline, dual channels idle, then up to {readings}.",
                   flush=True)
         summary, output_path = capture(config)

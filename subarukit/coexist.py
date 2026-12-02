@@ -53,10 +53,11 @@ class Read:
 ATF = Read("10D2", "ATF temperature", 1, 1, -50, "°C")
 CHARGING_READS = (Read("1321", "Battery terminal voltage (ECM)", 2, 1000, 0, "V"),
                   Read("1322", "Battery charge/discharge current", 4, 1000, -2000, "A"),
-                  Read("10B2", "Alternator duty command", 1, 1, 0, "%"))
+                  Read("10B2", "Alternator duty command", 1, 1, 0, "%"),
+                  Read("1137", "Alternator control mode", 1, 1, 0, "code"))
 CHARGING_ROUNDS = 3
 CHARGING_INTERVAL = 1.0
-CHARGING_PHASES = {"passive": 5, "dual_idle": 5, "dual_charging": 10}
+CHARGING_PHASES = {"passive": 5, "dual_idle": 5, "dual_charging": 13}
 
 
 def comparison_metadata(preset):

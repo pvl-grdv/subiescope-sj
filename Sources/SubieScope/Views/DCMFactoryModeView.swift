@@ -96,8 +96,10 @@ struct DCMFactoryModeView: View {
                              "Бюллетень охватывает Forester 2016–2018 с DCM первого поколения. Сверьте установленный блок, отсутствие действующей подписки STARLINK и вклад DCM в повышенный ток покоя."))
                 Text(wording("The DCM must communicate, report Unsubscribed and have no current telematics faults. Factory Mode disables telematics functions. Subaru’s reactivation procedure includes DCM replacement.",
                              "Блок должен выходить на связь, сообщать Unsubscribed и не иметь текущих ошибок телематики. Заводской режим отключает функции телематики. Для их восстановления Subaru предусматривает замену DCM."))
-                Text(wording("Save the initial reading with Save Snapshot. After a Subaru service reset, disconnect the adapter and let the DCM sleep as described in the bulletin. Reconnect, read again and save a second snapshot. Verify Factory status and measure sleep current separately.",
-                             "Сохраните исходные показания кнопкой «Сохранить снимок». После сервисного сброса отключите адаптер и дождитесь сна DCM по бюллетеню. Подключитесь, прочитайте блок снова и сохраните второй снимок. Проверьте статус Factory и отдельно измерьте ток покоя."))
+                Text(wording("Save the initial reading with Save Snapshot. After the Subaru service reset and sleep cycle, read the DCM again, confirm Factory status and save a second snapshot.",
+                             "Сохраните исходные показания кнопкой «Сохранить снимок». После сервисного сброса Subaru и перехода блока в сон прочитайте DCM снова, подтвердите статус Factory и сохраните второй снимок."))
+                Text(wording("After Factory status is confirmed, Subaru specifies disconnecting the overhead SOS/i switch assembly. Pressing i can change the status. Verify the sleeping vehicle’s current draw after service.",
+                             "После подтверждения статуса Factory Subaru предписывает отсоединить потолочный блок кнопок SOS и i. Нажатие i может изменить статус. После обслуживания измерьте ток покоя автомобиля."))
                 if let url = URL(string: "https://static.nhtsa.gov/odi/tsbs/2024/MC-11010922-0001.pdf") {
                     Link(wording("Subaru bulletin 15-312-23R · November 2024", "Бюллетень Subaru 15-312-23R · ноябрь 2024"), destination: url)
                 }
