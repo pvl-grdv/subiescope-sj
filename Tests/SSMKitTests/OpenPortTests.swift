@@ -161,7 +161,7 @@ struct OpenPortDeviceTests {
             }
             try await Task.sleep(for: .seconds(1))
             session.stopPolling()
-            session.close()
+            session.closeAndWait()
 
             #expect(box.allErrors.isEmpty, "fast poll \(fastPoll): \(box.allErrors)")
             #expect(box.all.count > 5, "fast poll \(fastPoll): \(box.all.count) samples")
@@ -181,14 +181,14 @@ struct OpenPortDeviceTests {
         var session = SSMSession(portPath: cable.devicePath, openPort: true)
         session.transport.responseTimeout = 0.2
         await #expect(throws: SSMError.self) { _ = try await session.connect(attempts: 1) }
-        session.close()
+        session.closeAndWait()
 
         // On USB power alone the cable measures no battery.
         cable.batteryMillivolts = 140
         session = SSMSession(portPath: cable.devicePath, openPort: true)
         session.transport.responseTimeout = 0.2
         await #expect(throws: OpenPortError.noCarPower(volts: 0.14)) { _ = try await session.connect(attempts: 1) }
-        session.close()
+        session.closeAndWait()
     }
 }
 
@@ -408,7 +408,7 @@ struct OpenPortCANTests {
         #expect(frame.lines().first?.value == "2350 rpm")
         try await Task.sleep(for: .milliseconds(300))
         session.stopPolling()
-        session.close()
+        session.closeAndWait()
 
         #expect(box.allErrors.isEmpty, "\(box.allErrors)")
         // Far more than the K-line's handful a second.
@@ -441,7 +441,7 @@ struct OpenPortCANTests {
         session.startPolling(items: poll, allParameters: all, onSample: { box.add($0) }, onError: { e, _ in box.fail(e) })
         try await Task.sleep(for: .seconds(1))
         session.stopPolling()
-        session.close()
+        session.closeAndWait()
 
         #expect(box.allErrors.isEmpty, "\(box.allErrors)")
         // Named once, however many rounds follow.
@@ -465,13 +465,13 @@ struct OpenPortCANTests {
         // Nothing acknowledges on CAN: an older car, or the ignition is off.
         var session = SSMSession(portPath: cable.devicePath, openPort: true, overCAN: true)
         await #expect(throws: OpenPortError.noSSMOnCAN) { _ = try await session.connect(attempts: 1) }
-        session.close()
+        session.closeAndWait()
 
         // The same silence with no battery on the plug is a cable that is not in the car.
         cable.batteryMillivolts = 140
         session = SSMSession(portPath: cable.devicePath, openPort: true, overCAN: true)
         await #expect(throws: OpenPortError.noCarPower(volts: 0.14)) { _ = try await session.connect(attempts: 1) }
-        session.close()
+        session.closeAndWait()
 
         // An ECU that is on the bus and says no to SSM is not the same as silence.
         cable.batteryMillivolts = 12_150
@@ -479,7 +479,7 @@ struct OpenPortCANTests {
         cable.canECU = { [0x7F, $0.first ?? 0, 0x11] }
         session = SSMSession(portPath: cable.devicePath, openPort: true, overCAN: true)
         await #expect(throws: OpenPortError.ssmRefusedOnCAN) { _ = try await session.connect(attempts: 1) }
-        session.close()
+        session.closeAndWait()
         cable.canBusAlive = false
 
         // On the K-line the same car connects, and has no freeze frame to give over CAN.
@@ -489,7 +489,7 @@ struct OpenPortCANTests {
         await #expect(throws: OpenPortError.busSilent) { _ = try await session.readFreezeFrame() }
         // The K-line carries on afterwards.
         #expect(try await session.run { try $0.read(addresses: [0x08]) }.count == 1)
-        session.close()
+        session.closeAndWait()
     }
 
     @Test func theFreezeFrameIsReadNextToSSMOnTheKLine() async throws {
@@ -512,7 +512,7 @@ struct OpenPortCANTests {
         // Clearing the ECU's memory takes the frame with it.
         try await session.run { try ClearMemory.perform(with: $0) }
         #expect(try await session.readFreezeFrame() == nil)
-        session.close()
+        session.closeAndWait()
     }
 
     @Test func aROMReadMayBorrowTheChannel() async throws {
@@ -533,7 +533,7 @@ struct OpenPortCANTests {
         }
         // SSM finds its channel closed and opens it again.
         #expect(try await session.run { try $0.identify() }.ecuID == "5A04784207")
-        session.close()
+        session.closeAndWait()
     }
 }
 

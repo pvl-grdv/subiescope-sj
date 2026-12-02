@@ -38,12 +38,13 @@ function tick(at, length) {
  * A 240 degree dial with the value in its middle and marks at the lowest and highest seen.
  * `gauge` is one entry of the app's live gauges: { value, text, low, high, peakLow, peakHigh, tint }.
  */
-export function ArcGauge({ gauge, units }) {
+export function ArcGauge({ gauge, units, showsNeedle = false }) {
   const { low, high } = gauge;
   // A scale that crosses zero fills from zero, to either side.
   const origin = low < 0 && high > 0 ? fraction(0, low, high) : 0;
   const end = fraction(gauge.value, low, high);
   const from = Math.min(origin, end), to = Math.max(origin, end);
+  const needle = showsNeedle && Number.isFinite(gauge.value) ? point(dial.start + dial.sweep * end, 40) : null;
   const text = gauge.text;
   // The number shrinks to stay inside the dial: about 0.6 of its size per character.
   const size = Math.min(19, 96 / Math.max(text.length, 1));
@@ -54,6 +55,9 @@ export function ArcGauge({ gauge, units }) {
     ${origin > 0 && html`<path d=${tick(origin, dial.width * 1.2)} class="arc-origin" />`}
     ${gauge.peakHigh !== null && html`<path d=${tick(fraction(gauge.peakHigh, low, high), dial.width * 1.6)} class="arc-peak high" />`}
     ${gauge.peakLow !== null && html`<path d=${tick(fraction(gauge.peakLow, low, high), dial.width * 1.6)} class="arc-peak low" />`}
+    ${needle && html`<line x1=${dial.centerX} y1=${dial.centerY} x2=${needle[0]} y2=${needle[1]}
+                         stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                     <circle cx=${dial.centerX} cy=${dial.centerY} r="2.25" fill="currentColor" />`}
     <text x="50" y="58" class="arc-number" font-size=${size}>${text}</text>
     <text x="50" y="68.5" class="arc-units">${units}</text>
   </svg>`;

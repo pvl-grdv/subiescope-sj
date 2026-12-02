@@ -274,20 +274,26 @@ extension RecipeCatalog {
             var leanSpikes: [Double] = []
             var i = 1
             while i < rows.count {
-                guard let p0 = rows[i - 1]["pedal"] else { i += 1; continue }
+                guard let p0 = rows[i - 1].observation("pedal") else { i += 1; continue }
                 // A tip-in: the pedal rises 20 % or more within half a second.
-                if let j = rows[i...].prefix(while: { $0.t - rows[i - 1].t <= 0.5 }).firstIndex(where: { ($0["pedal"] ?? 0) - p0 >= 20 }) {
-                    // Measure from the last sample before the pedal moved.
-                    let start = rows[j - 1]
-                    let th0 = start["throttle"] ?? 0
-                    let pressed = start["pedal"] ?? p0
+                if let j = rows[i...].prefix(while: { $0.t - p0.time <= 0.5 }).firstIndex(where: {
+                    guard let pedal = $0.observation("pedal") else { return false }
+                    return pedal.time >= p0.time && pedal.value - p0.value >= 20
+                }), let press = rows[j].observation("pedal"),
+                   let start = rows[..<j].last(where: { $0.observation("pedal") != nil }),
+                   let before = start.observation("pedal"), let th0 = start["throttle"] {
+                    // Use actual source times. A carried throttle or mixture
+                    // observed before the press cannot prove a response to it.
                     // Only while the pedal stays pressed: releasing it cuts fuel, which is not a tip-in problem.
-                    let window = rows[j...].prefix(while: { $0.t - start.t <= 1.5 && ($0["pedal"] ?? 0) >= pressed + 10 })
-                    if let thMax = window.compactMap({ $0["throttle"] }).max(), thMax - th0 > 5,
-                       let reached = window.first(where: { ($0["throttle"] ?? 0) >= th0 + 0.8 * (thMax - th0) }) {
-                        lags.append(reached.t - start.t)
+                    let window = rows[j...].prefix(while: { $0.t - before.time <= 1.5 && ($0["pedal"] ?? 0) >= before.value + 10 })
+                    let throttle = window.compactMap { $0.observation("throttle") }.filter { $0.time >= press.time }
+                    if let thMax = throttle.map(\.value).max(), thMax - th0 > 5,
+                       let reached = throttle.first(where: { $0.value >= th0 + 0.8 * (thMax - th0) }) {
+                        lags.append(reached.time - before.time)
                     }
-                    if let lean = window.prefix(while: { $0.t - start.t <= 1.0 }).compactMap({ $0["lambda"] }).max() { leanSpikes.append(lean) }
+                    if let lean = window.compactMap({ $0.observation("lambda") })
+                        .filter({ $0.time >= press.time && $0.time - before.time <= 1 })
+                        .map(\.value).max() { leanSpikes.append(lean) }
                     i = j + max(1, window.count)
                     continue
                 }

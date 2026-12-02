@@ -1,0 +1,2038 @@
+{
+  "schemaVersion": 1,
+  "name": "Forester research candidates",
+  "reviewedModelYear": 2017,
+  "source": {
+    "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+    "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+    "license": "CC-BY-SA-4.0",
+    "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+    "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+  },
+  "entries": [
+    {
+      "group": "tpms",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2014,
+        "years": [
+          2017,
+          2018
+        ],
+        "from": 2027
+      },
+      "sourceFrequency": 15,
+      "sourceTimeout": "64",
+      "sourceFlowControlMode1": true,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.753.1022",
+        "name": "Four tire pressures",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1875,
+        "responseAddress": 1883,
+        "request": [
+          34,
+          16,
+          34
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          34
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_TP_FL",
+            "name": "Front left tire pressure",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 5,
+              "offset": 0
+            },
+            "unit": "psi",
+            "minimum": null,
+            "maximum": 51,
+            "nullBounds": {
+              "atOrBelow": 0,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          },
+          {
+            "id": "FORESTER_TP_FR",
+            "name": "Front right tire pressure",
+            "byteOffset": 1,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 5,
+              "offset": 0
+            },
+            "unit": "psi",
+            "minimum": null,
+            "maximum": 51,
+            "nullBounds": {
+              "atOrBelow": 0,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          },
+          {
+            "id": "FORESTER_TP_RR",
+            "name": "Rear right tire pressure",
+            "byteOffset": 2,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 5,
+              "offset": 0
+            },
+            "unit": "psi",
+            "minimum": null,
+            "maximum": 51,
+            "nullBounds": {
+              "atOrBelow": 0,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          },
+          {
+            "id": "FORESTER_TP_RL",
+            "name": "Rear left tire pressure",
+            "byteOffset": 3,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 5,
+              "offset": 0
+            },
+            "unit": "psi",
+            "minimum": null,
+            "maximum": 51,
+            "nullBounds": {
+              "atOrBelow": 0,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017, 2018]}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017, 2018]}}"
+        }
+      }
+    },
+    {
+      "group": "tpms",
+      "usage": "identificationRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2014,
+        "years": [
+          2017,
+          2018
+        ],
+        "from": 2027
+      },
+      "sourceFrequency": 86400,
+      "sourceTimeout": "64",
+      "sourceFlowControlMode1": true,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.753.1028",
+        "name": "TPMS sensor identifiers",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1875,
+        "responseAddress": 1883,
+        "request": [
+          34,
+          16,
+          40
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          40
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_TID1",
+            "name": "Tire 1 id",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 24,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "scalar",
+            "minimum": null,
+            "maximum": 16777215,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          },
+          {
+            "id": "FORESTER_TID2",
+            "name": "Tire 2 id",
+            "byteOffset": 3,
+            "bitOffset": 0,
+            "bitWidth": 24,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "scalar",
+            "minimum": null,
+            "maximum": 16777215,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          },
+          {
+            "id": "FORESTER_TID3",
+            "name": "Tire 3 id",
+            "byteOffset": 6,
+            "bitOffset": 0,
+            "bitWidth": 24,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "scalar",
+            "minimum": null,
+            "maximum": 16777215,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          },
+          {
+            "id": "FORESTER_TID4",
+            "name": "Tire 4 id",
+            "byteOffset": 9,
+            "bitOffset": 0,
+            "bitWidth": 24,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "scalar",
+            "minimum": null,
+            "maximum": 16777215,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017, 2018]}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017, 2018]}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.10C8",
+        "name": "Lock up duty ratio",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          16,
+          200
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          200
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_LOCK_UP_DUTY_RATIO",
+            "name": "Lock up duty ratio",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 2,
+              "offset": 0
+            },
+            "unit": "percent",
+            "minimum": null,
+            "maximum": 127.5,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": true,
+      "sourceDebugFilter": null,
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.10C9",
+        "name": "Transfer duty ratio",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          16,
+          201
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          201
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_TRANSFER_DUTY_RATIO",
+            "name": "Transfer duty ratio",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 2,
+              "offset": 0
+            },
+            "unit": "percent",
+            "minimum": null,
+            "maximum": 127.5,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbg\": true}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbg\": true}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.10CB",
+        "name": "Turbine speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          16,
+          203
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          203
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_TURBINE_SPEED",
+            "name": "Turbine speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 32,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "rpm",
+            "minimum": null,
+            "maximum": 8160,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.10D2",
+        "name": "Continuously variable transmission temperature",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          16,
+          210
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          210
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_CVT_T",
+            "name": "Continuously variable transmission temperature",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": -50
+            },
+            "unit": "celsius",
+            "minimum": -50,
+            "maximum": 205,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.1138",
+        "name": "Secondary pulley speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          56
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          56
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_SECONDARY_PULLEY_SPEED",
+            "name": "Secondary pulley speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "rpm",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.113A",
+        "name": "Actual secondary pressure",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          58
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          58
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_ACTUAL_SECONDARY_PRESSURE",
+            "name": "Actual secondary pressure",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 25.6,
+              "divisor": 65535,
+              "offset": 0
+            },
+            "unit": "unknown",
+            "minimum": null,
+            "maximum": 25.6,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.113B",
+        "name": "Secondary set current",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          59
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          59
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_SECONDARY_SET_CURRENT",
+            "name": "Secondary set current",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "milliamps",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.113C",
+        "name": "Secondary actual current",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          60
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          60
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_SECONDARY_ACTUAL_CURRENT",
+            "name": "Secondary actual current",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "milliamps",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.113D",
+        "name": "Target gear ratio",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          61
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          61
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_TARGET_GEAR_RATIO",
+            "name": "Target gear ratio",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 8,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 256,
+              "divisor": 65535,
+              "offset": 0
+            },
+            "unit": "scalar",
+            "minimum": null,
+            "maximum": 0.9961089494,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.113E",
+        "name": "Actual gear ratio",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          62
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          62
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_ACTUAL_GEAR_RATIO",
+            "name": "Actual gear ratio",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 256,
+              "divisor": 65535,
+              "offset": 0
+            },
+            "unit": "scalar",
+            "minimum": null,
+            "maximum": 256,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.1141",
+        "name": "Actual primary pressure",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          65
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          65
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_ACTUAL_PRIMARY_PRESSURE",
+            "name": "Actual primary pressure",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 25.6,
+              "divisor": 65535,
+              "offset": 0
+            },
+            "unit": "unknown",
+            "minimum": null,
+            "maximum": 25.6,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.1146",
+        "name": "Primary pulley speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          70
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          70
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_PRIMARY_PULLEY_SPEED",
+            "name": "Primary pulley speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "rpm",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.1147",
+        "name": "Front wheel speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          17,
+          71
+        ],
+        "responsePrefix": [
+          98,
+          17,
+          71
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_FRONT_WHEEL_SPEED",
+            "name": "Front wheel speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "rpm",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.12B1",
+        "name": "Actual line pressure",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          18,
+          177
+        ],
+        "responsePrefix": [
+          98,
+          18,
+          177
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_ACTUAL_LINE_PRESSURE",
+            "name": "Actual line pressure",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 25.6,
+              "divisor": 65535,
+              "offset": 0
+            },
+            "unit": "unknown",
+            "minimum": null,
+            "maximum": 25.6,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.12B2",
+        "name": "Lin. solenoid actual current",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          18,
+          178
+        ],
+        "responsePrefix": [
+          98,
+          18,
+          178
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_LIN_SOLENOID_ACTUAL_CURRENT",
+            "name": "Lin. solenoid actual current",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "milliamps",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.12B4",
+        "name": "All-wheel drive solenoid set current",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          18,
+          180
+        ],
+        "responsePrefix": [
+          98,
+          18,
+          180
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_AWD_SOLENOID_SET_CURRENT",
+            "name": "All-wheel drive solenoid set current",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "milliamps",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "cvtAWD",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2024,
+        "from": 2027
+      },
+      "sourceFrequency": 1,
+      "sourceTimeout": null,
+      "sourceFlowControlMode1": null,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7A3.12B5",
+        "name": "All-wheel drive solenoid actual current",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1955,
+        "responseAddress": 1963,
+        "request": [
+          34,
+          18,
+          181
+        ],
+        "responsePrefix": [
+          98,
+          18,
+          181
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_AWD_SOLENOID_ACTUAL_CURRENT",
+            "name": "All-wheel drive solenoid actual current",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "milliamps",
+            "minimum": null,
+            "maximum": 65535,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2024}}"
+        }
+      }
+    },
+    {
+      "group": "abs",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2014,
+        "years": [
+          2017
+        ],
+        "from": 2027
+      },
+      "sourceFrequency": 0.25,
+      "sourceTimeout": "64",
+      "sourceFlowControlMode1": true,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7B0.1024",
+        "name": "Front right wheel speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1968,
+        "responseAddress": 1976,
+        "request": [
+          34,
+          16,
+          36
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          36
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_FR_VSS",
+            "name": "Front right wheel speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 562.5,
+              "divisor": 10000,
+              "offset": 0
+            },
+            "unit": "kilometersPerHour",
+            "minimum": null,
+            "maximum": 3686,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        }
+      }
+    },
+    {
+      "group": "abs",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2014,
+        "years": [
+          2017
+        ],
+        "from": 2027
+      },
+      "sourceFrequency": 0.25,
+      "sourceTimeout": "64",
+      "sourceFlowControlMode1": true,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7B0.1025",
+        "name": "Front left wheel speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1968,
+        "responseAddress": 1976,
+        "request": [
+          34,
+          16,
+          37
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          37
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_FL_VSS",
+            "name": "Front left wheel speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 562.5,
+              "divisor": 10000,
+              "offset": 0
+            },
+            "unit": "kilometersPerHour",
+            "minimum": null,
+            "maximum": 3686,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        }
+      }
+    },
+    {
+      "group": "abs",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2014,
+        "years": [
+          2017
+        ],
+        "from": 2027
+      },
+      "sourceFrequency": 0.25,
+      "sourceTimeout": "64",
+      "sourceFlowControlMode1": true,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7B0.1026",
+        "name": "Rear right wheel speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1968,
+        "responseAddress": 1976,
+        "request": [
+          34,
+          16,
+          38
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          38
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_RR_VSS",
+            "name": "Rear right wheel speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 562.5,
+              "divisor": 10000,
+              "offset": 0
+            },
+            "unit": "kilometersPerHour",
+            "minimum": null,
+            "maximum": 3686,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        }
+      }
+    },
+    {
+      "group": "abs",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2014,
+        "years": [
+          2017
+        ],
+        "from": 2027
+      },
+      "sourceFrequency": 0.25,
+      "sourceTimeout": "64",
+      "sourceFlowControlMode1": true,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7B0.1027",
+        "name": "Rear left wheel speed",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1968,
+        "responseAddress": 1976,
+        "request": [
+          34,
+          16,
+          39
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          39
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_RL_VSS",
+            "name": "Rear left wheel speed",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": false,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 562.5,
+              "divisor": 10000,
+              "offset": 0
+            },
+            "unit": "kilometersPerHour",
+            "minimum": null,
+            "maximum": 3686,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        }
+      }
+    },
+    {
+      "group": "abs",
+      "usage": "liveRead",
+      "sourceDebug": null,
+      "sourceDebugFilter": {
+        "to": 2014,
+        "years": [
+          2017
+        ],
+        "from": 2027
+      },
+      "sourceFrequency": 0.25,
+      "sourceTimeout": "64",
+      "sourceFlowControlMode1": true,
+      "definition": {
+        "id": "obdb.forester.dc607d172e52.7B0.1029",
+        "name": "Steering wheel angle",
+        "protocolName": "uds-on-isotp",
+        "requestAddress": 1968,
+        "responseAddress": 1976,
+        "request": [
+          34,
+          16,
+          41
+        ],
+        "responsePrefix": [
+          98,
+          16,
+          41
+        ],
+        "signals": [
+          {
+            "id": "FORESTER_STEER_ANGLE",
+            "name": "Steering wheel angle",
+            "byteOffset": 0,
+            "bitOffset": 0,
+            "bitWidth": 16,
+            "signed": true,
+            "byteOrder": "bigEndian",
+            "scaling": {
+              "multiplier": 1,
+              "divisor": 1,
+              "offset": 0
+            },
+            "unit": "degrees",
+            "minimum": -32767,
+            "maximum": 32767,
+            "nullBounds": {
+              "atOrBelow": null,
+              "atOrAbove": null
+            },
+            "enumeration": []
+          }
+        ],
+        "exactDataLength": null,
+        "provenance": [
+          {
+            "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+            "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+            "license": "CC-BY-SA-4.0",
+            "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+            "notes": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted."
+          }
+        ],
+        "applicability": {
+          "models": [
+            "Forester"
+          ],
+          "modelYears": [],
+          "ecuIdentifiers": [],
+          "calibrationIdentifiers": [],
+          "markets": [],
+          "notes": "Reviewed for MY2017 research, without positive year, ECU or calibration applicability. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        },
+        "verification": {
+          "status": "candidate",
+          "evidenceReferences": [],
+          "notes": "Not verified on the connected ECU. A positive reply does not verify this formula. Source debug condition: {\"dbgfilter\": {\"from\": 2027, \"to\": 2014, \"years\": [2017]}}"
+        }
+      }
+    }
+  ]
+}

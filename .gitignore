@@ -4,8 +4,11 @@ build/
 *.xcodeproj
 xcuserdata/
 .DS_Store
+__pycache__/
+*.pyc
 # RomRaider definitions have no explicit license; scripts/fetch-definitions.sh downloads them.
 Sources/SSMKit/Resources/Definitions/*.xml
+/definitions/*.xml
 
 # The website and its deploy settings (server address, SSH key), kept local
 /website/
@@ -20,6 +23,11 @@ CLAUDE.md
 
 # Unmodified copies of other projects' source, kept local as reference for porting
 /reference/
+
+# Local vehicle captures, private reference material and workshop files
+/evidence/
+/references/
+/local/
 
 # Logs and page snapshots from browser automation, kept local
 /.playwright-mcp/

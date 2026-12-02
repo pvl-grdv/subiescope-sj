@@ -1,0 +1,992 @@
+{
+  "schema": 1,
+  "profile": "Forester MY2017 DTU CAN-LOG passive research",
+  "source": {
+    "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+    "sha256": "0f7d0860fef0cbf091d7c6f4cf585667d7a1a350e3ba6a0284328fa6d1e7b2d7",
+    "upstream": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+    "license": "MIT",
+    "upstream_url": "https://github.com/commaai/opendbc/tree/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru"
+  },
+  "capture": {
+    "files": 20,
+    "frames": 11180587,
+    "source": "https://doi.org/10.11583/DTU.24805506.v1",
+    "scope": "attack-free and extra-attack-free only, standard CAN can0",
+    "license": "CC BY 4.0",
+    "attribution": "Brooke Elizabeth Kidmose (2023), can-log, Technical University of Denmark.",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "dataset_metadata_url": "https://api.figshare.com/v2/articles/24805506/versions/1",
+    "members_sha256": {
+      "attack-free/accessory-1.log": "043ea4492e3f7b95b2484885e3da5978430d49430ae80a1db97113b05e33f27b",
+      "attack-free/accessory-2.log": "db676a1ab175a12f49a7b2712f098452c138d1d6e933068dba696f2a1e96da16",
+      "attack-free/accessory-3.log": "b9b74c35ea668819ee3b30feba784047871b109eff5ad309688aa7339ed8c71e",
+      "attack-free/accessory-4.log": "812b2907ac824bade7bf5c923cdce26787f151ef65316f580ba423af8119d031",
+      "attack-free/attack-free-1.log": "fe46ff95cc054b838294809947f0d49c7ff506337041fedbc7fe7dec4a03bd48",
+      "attack-free/attack-free-2.log": "9deed0b290205724b1064440ff4c56805e76da1f7bd7258b891733369b6b06b7",
+      "attack-free/attack-free-3.log": "7e7cfff1f65e816a2cbce8daf04f73b7baf620876203e9a0cbc87920b4875738",
+      "attack-free/attack-free-4.log": "449d550f974afa840dd456a8bea154dc325474b8db8c86bc7978dd3cd0f7c007",
+      "attack-free/drive modes/drive.log": "fc7026f287b18fcfaf93efe115e4033a6d9e1fc67c2c3dfe0646c643bbca829a",
+      "attack-free/drive modes/neutral.log": "aba01738a48a546c186e88b3bb590b012a9f24a75dbd73029c06cf95326a9175",
+      "attack-free/drive modes/park.log": "1c1e3291f3e08c5413daec94e28f37f272e2c18bc66df4523dcf4d2178570ae9",
+      "attack-free/drive modes/reverse.log": "c5429cdcb5e98d63506a8befd895b4e2b24f46a4b30037961add0a15ea8a8da9",
+      "extra-attack-free/extra-attack-free-1.log": "c9e48dbb54aebe851cb77a3695458f396a4b1405f7c7b156877a2c55a3405e64",
+      "extra-attack-free/extra-attack-free-2.log": "8df845d59eb44b1583065994ea68af7a4de9626c62ecb509705a3598747b21e8",
+      "extra-attack-free/extra-attack-free-3.log": "0e15b8c92eafc6042b7aeb997b759631139e00e2301b2522de8b5655e6e8a463",
+      "extra-attack-free/extra-attack-free-4.log": "7412fb0df54d1942d8fc2cfbd43b2f706a961d507706a357c8d82e5c527638b9",
+      "extra-attack-free/extra-attack-free-5.log": "b19c659b5340479177c652dfa172bf35d52c867f103a7adf448c9f7a8b4dd123",
+      "extra-attack-free/extra-attack-free-6.log": "e14c914fc7792b31277b1b5fe6c0c9835ba3f8e03cde99eb06229113bb9adcca",
+      "extra-attack-free/extra-attack-free-7.log": "0791cd8f01922f026739ccdaa315b4c6ec8c8990ca8c7cd5efd0af8c5140c28b",
+      "extra-attack-free/extra-attack-free-8.log": "5aab767275e1e40d0ac99b16c5ac2a09b452e90a770eb28fe52fd0637d99bcdd"
+    }
+  },
+  "frames": [
+    {
+      "id": "002",
+      "dlc": 8,
+      "count": 680598
+    },
+    {
+      "id": "070",
+      "dlc": 8,
+      "count": 340308
+    },
+    {
+      "id": "075",
+      "dlc": 8,
+      "count": 340291
+    },
+    {
+      "id": "080",
+      "dlc": 8,
+      "count": 340307
+    },
+    {
+      "id": "0D0",
+      "dlc": 8,
+      "count": 340291
+    },
+    {
+      "id": "0D1",
+      "dlc": 4,
+      "count": 340291
+    },
+    {
+      "id": "0D2",
+      "dlc": 8,
+      "count": 340290
+    },
+    {
+      "id": "0D3",
+      "dlc": 7,
+      "count": 340290
+    },
+    {
+      "id": "0D4",
+      "dlc": 8,
+      "count": 340290
+    },
+    {
+      "id": "140",
+      "dlc": 8,
+      "count": 680663
+    },
+    {
+      "id": "141",
+      "dlc": 8,
+      "count": 680663
+    },
+    {
+      "id": "144",
+      "dlc": 8,
+      "count": 340332
+    },
+    {
+      "id": "148",
+      "dlc": 8,
+      "count": 680994
+    },
+    {
+      "id": "149",
+      "dlc": 8,
+      "count": 680994
+    },
+    {
+      "id": "150",
+      "dlc": 2,
+      "count": 340290
+    },
+    {
+      "id": "152",
+      "dlc": 8,
+      "count": 401947
+    },
+    {
+      "id": "154",
+      "dlc": 7,
+      "count": 8254
+    },
+    {
+      "id": "156",
+      "dlc": 8,
+      "count": 401782
+    },
+    {
+      "id": "160",
+      "dlc": 8,
+      "count": 136109
+    },
+    {
+      "id": "161",
+      "dlc": 8,
+      "count": 136109
+    },
+    {
+      "id": "162",
+      "dlc": 8,
+      "count": 136109
+    },
+    {
+      "id": "163",
+      "dlc": 8,
+      "count": 136109
+    },
+    {
+      "id": "164",
+      "dlc": 8,
+      "count": 340275
+    },
+    {
+      "id": "22A",
+      "dlc": 8,
+      "count": 136109
+    },
+    {
+      "id": "25C",
+      "dlc": 8,
+      "count": 113421
+    },
+    {
+      "id": "280",
+      "dlc": 8,
+      "count": 338695
+    },
+    {
+      "id": "281",
+      "dlc": 8,
+      "count": 6784
+    },
+    {
+      "id": "282",
+      "dlc": 8,
+      "count": 160710
+    },
+    {
+      "id": "325",
+      "dlc": 8,
+      "count": 68053
+    },
+    {
+      "id": "360",
+      "dlc": 8,
+      "count": 136136
+    },
+    {
+      "id": "361",
+      "dlc": 8,
+      "count": 136136
+    },
+    {
+      "id": "362",
+      "dlc": 8,
+      "count": 136136
+    },
+    {
+      "id": "368",
+      "dlc": 8,
+      "count": 136198
+    },
+    {
+      "id": "370",
+      "dlc": 8,
+      "count": 136088
+    },
+    {
+      "id": "371",
+      "dlc": 8,
+      "count": 340219
+    },
+    {
+      "id": "372",
+      "dlc": 8,
+      "count": 68050
+    },
+    {
+      "id": "374",
+      "dlc": 8,
+      "count": 8075
+    },
+    {
+      "id": "375",
+      "dlc": 8,
+      "count": 8362
+    },
+    {
+      "id": "376",
+      "dlc": 1,
+      "count": 160780
+    },
+    {
+      "id": "378",
+      "dlc": 8,
+      "count": 8041
+    },
+    {
+      "id": "3D1",
+      "dlc": 8,
+      "count": 80359
+    },
+    {
+      "id": "576",
+      "dlc": 8,
+      "count": 340304
+    },
+    {
+      "id": "660",
+      "dlc": 8,
+      "count": 16078
+    },
+    {
+      "id": "6CF",
+      "dlc": 8,
+      "count": 6700
+    },
+    {
+      "id": "6D0",
+      "dlc": 8,
+      "count": 40178
+    },
+    {
+      "id": "6D1",
+      "dlc": 8,
+      "count": 6698
+    },
+    {
+      "id": "6F9",
+      "dlc": 5,
+      "count": 6814
+    },
+    {
+      "id": "6FA",
+      "dlc": 5,
+      "count": 6806
+    },
+    {
+      "id": "6FB",
+      "dlc": 5,
+      "count": 6805
+    },
+    {
+      "id": "6FC",
+      "dlc": 8,
+      "count": 68066
+    },
+    {
+      "id": "767",
+      "dlc": 8,
+      "count": 50
+    },
+    {
+      "id": "76F",
+      "dlc": 8,
+      "count": 100
+    },
+    {
+      "id": "7C2",
+      "dlc": 8,
+      "count": 25
+    },
+    {
+      "id": "7CA",
+      "dlc": 8,
+      "count": 25
+    }
+  ],
+  "length_corrections": {
+    "150": 2,
+    "0D3": 7
+  },
+  "not_observed": [
+    "167"
+  ],
+  "counters": [
+    {
+      "id": "070",
+      "start_bit": 48,
+      "width": 4,
+      "plus_one": 340288,
+      "eligible_pairs": 340291,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "075",
+      "start_bit": 48,
+      "width": 4,
+      "plus_one": 340274,
+      "eligible_pairs": 340274,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "080",
+      "start_bit": 48,
+      "width": 4,
+      "plus_one": 340287,
+      "eligible_pairs": 340290,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "22A",
+      "start_bit": 8,
+      "width": 4,
+      "plus_one": 136092,
+      "eligible_pairs": 136092,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "280",
+      "start_bit": 8,
+      "width": 4,
+      "plus_one": 338679,
+      "eligible_pairs": 338679,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "325",
+      "start_bit": 8,
+      "width": 4,
+      "plus_one": 68036,
+      "eligible_pairs": 68036,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "361",
+      "start_bit": 32,
+      "width": 4,
+      "plus_one": 136119,
+      "eligible_pairs": 136119,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "372",
+      "start_bit": 12,
+      "width": 4,
+      "plus_one": 68033,
+      "eligible_pairs": 68033,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "378",
+      "start_bit": 4,
+      "width": 4,
+      "plus_one": 8020,
+      "eligible_pairs": 8020,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "576",
+      "start_bit": 48,
+      "width": 4,
+      "plus_one": 340284,
+      "eligible_pairs": 340287,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "6CF",
+      "start_bit": 8,
+      "width": 4,
+      "plus_one": 6679,
+      "eligible_pairs": 6679,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "6F9",
+      "start_bit": 0,
+      "width": 4,
+      "plus_one": 6797,
+      "eligible_pairs": 6797,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "6FA",
+      "start_bit": 0,
+      "width": 4,
+      "plus_one": 6789,
+      "eligible_pairs": 6789,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "6FB",
+      "start_bit": 0,
+      "width": 4,
+      "plus_one": 6788,
+      "eligible_pairs": 6788,
+      "status": "observed_pattern"
+    },
+    {
+      "id": "6FC",
+      "start_bit": 0,
+      "width": 4,
+      "plus_one": 68049,
+      "eligible_pairs": 68049,
+      "status": "observed_pattern"
+    }
+  ],
+  "counter_method": "Within each file, successive frames of the same ID. Positive time delta <= 1.5 times that file/ID median interval; (new-old) modulo 16 == 1. No across-file pairing. Exceptions are not automatically errors.",
+  "sums": [
+    {
+      "id": "149",
+      "byte": 3,
+      "matches": 680994,
+      "total": 680994,
+      "status": "exact_observed_sum8",
+      "formula": "sum(all other payload bytes) modulo 256"
+    },
+    {
+      "id": "22A",
+      "byte": 0,
+      "matches": 136109,
+      "total": 136109,
+      "status": "exact_observed_sum8",
+      "formula": "sum(all other payload bytes) modulo 256"
+    },
+    {
+      "id": "325",
+      "byte": 0,
+      "matches": 68053,
+      "total": 68053,
+      "status": "exact_observed_sum8",
+      "formula": "sum(all other payload bytes) modulo 256"
+    }
+  ],
+  "doors": {
+    "id": "375",
+    "reference_id": "374",
+    "method": "Nearest same-file 0x374 sample within 200000 us, earlier sample wins equal distance. Reference labels inherited from opendbc, not physical validation.",
+    "fields": [
+      {
+        "label": "FR",
+        "start_bit": 8,
+        "reference_bit": 24,
+        "n00": 3479,
+        "n01": 0,
+        "n10": 1,
+        "n11": 53,
+        "status": "candidate_cross_signal_agreement"
+      },
+      {
+        "label": "FL",
+        "start_bit": 9,
+        "reference_bit": 25,
+        "n00": 3303,
+        "n01": 0,
+        "n10": 0,
+        "n11": 230,
+        "status": "candidate_cross_signal_agreement"
+      },
+      {
+        "label": "RL",
+        "start_bit": 10,
+        "reference_bit": 26,
+        "n00": 3483,
+        "n01": 0,
+        "n10": 0,
+        "n11": 50,
+        "status": "candidate_cross_signal_agreement"
+      },
+      {
+        "label": "RR",
+        "start_bit": 11,
+        "reference_bit": 27,
+        "n00": 3506,
+        "n01": 0,
+        "n10": 2,
+        "n11": 25,
+        "status": "candidate_cross_signal_agreement"
+      },
+      {
+        "label": "Hatch",
+        "start_bit": 12,
+        "reference_bit": 28,
+        "n00": 3496,
+        "n01": 1,
+        "n10": 0,
+        "n11": 36,
+        "status": "candidate_cross_signal_agreement"
+      }
+    ],
+    "external_comparison": "2016 WRX community notes https://github.com/afreiday/2016-wrx-can-ids and https://github.com/amilanir/Subaru-CAN-Reverse-Engineering report door bits in 0x375 but assign physical sides differently. Neither proves Forester side mapping."
+  },
+  "cvt": {
+    "id": "149",
+    "start_bit": 0,
+    "width": 8,
+    "status": "candidate_ratio_raw",
+    "method": "For each 0x149 sample, nearest same-file 0x148 within 6000 us and nearest 0x0D1 within 15000 us, earlier on ties. Fit source-scaled Transmission_Engine / Speed in rpm/(km/h) against raw byte 0; require speed >10 km/h and transmission raw RPM >500. Twelve long logs only; source RPM/speed semantics not independently calibrated.",
+    "total_pairs": 487905,
+    "rows": [
+      {
+        "file": "attack-free-1",
+        "n": 34760,
+        "r": 0.9997635048597354,
+        "slope": 0.7764265981273605,
+        "intercept": -0.027150221612134436,
+        "raw_min": 27,
+        "raw_max": 131
+      },
+      {
+        "file": "attack-free-2",
+        "n": 38920,
+        "r": 0.9998530516637895,
+        "slope": 0.7773205206434228,
+        "intercept": -0.03852307630129792,
+        "raw_min": 22,
+        "raw_max": 127
+      },
+      {
+        "file": "attack-free-3",
+        "n": 33400,
+        "r": 0.9996601920454508,
+        "slope": 0.7793801901968042,
+        "intercept": -0.15761405054592434,
+        "raw_min": 34,
+        "raw_max": 129
+      },
+      {
+        "file": "attack-free-4",
+        "n": 14338,
+        "r": 0.9998219202934135,
+        "slope": 0.7787915358241747,
+        "intercept": -0.14189925146347596,
+        "raw_min": 37,
+        "raw_max": 130
+      },
+      {
+        "file": "extra-attack-free-1",
+        "n": 75126,
+        "r": 0.9998195405246929,
+        "slope": 0.775623929366113,
+        "intercept": 0.03290134806121515,
+        "raw_min": 22,
+        "raw_max": 127
+      },
+      {
+        "file": "extra-attack-free-2",
+        "n": 165790,
+        "r": 0.9997200288266176,
+        "slope": 0.7749914555611851,
+        "intercept": 0.07814730198393842,
+        "raw_min": 22,
+        "raw_max": 131
+      },
+      {
+        "file": "extra-attack-free-3",
+        "n": 34131,
+        "r": 0.9997678720748522,
+        "slope": 0.7787605270050814,
+        "intercept": -0.12527806057186278,
+        "raw_min": 22,
+        "raw_max": 127
+      },
+      {
+        "file": "extra-attack-free-4",
+        "n": 10093,
+        "r": 0.9998429953260415,
+        "slope": 0.7784858515017065,
+        "intercept": -0.0910454240869465,
+        "raw_min": 23,
+        "raw_max": 121
+      },
+      {
+        "file": "extra-attack-free-5",
+        "n": 21155,
+        "r": 0.99970226729492,
+        "slope": 0.7804475673732654,
+        "intercept": -0.2242363781597884,
+        "raw_min": 39,
+        "raw_max": 127
+      },
+      {
+        "file": "extra-attack-free-6",
+        "n": 37568,
+        "r": 0.9997053538681827,
+        "slope": 0.7798793569925434,
+        "intercept": -0.19664444984225787,
+        "raw_min": 38,
+        "raw_max": 128
+      },
+      {
+        "file": "extra-attack-free-7",
+        "n": 7456,
+        "r": 0.9994482232748843,
+        "slope": 0.7764207793584043,
+        "intercept": -0.038291269346468426,
+        "raw_min": 43,
+        "raw_max": 127
+      },
+      {
+        "file": "extra-attack-free-8",
+        "n": 15168,
+        "r": 0.9996440437665134,
+        "slope": 0.7802098997997245,
+        "intercept": -0.23691584492459083,
+        "raw_min": 39,
+        "raw_max": 129
+      }
+    ],
+    "negative_control": "In neutral.log, 321 filtered pairs, r=0.2165707727640237; the relation is not valid as a universal physical conversion."
+  },
+  "raw_policy": "Fill every unassigned observed bit with unsigned identity-scaled raw spans, split at byte boundaries. No calibration or ECU ownership claimed. Original 0x167 is retained without raw gap expansion.",
+  "orphan_comment": "Source CM_ SG_ 354 RPM refers to an undefined name; omitted from derived DBC, never silently reassigned. Unchanged original retains it.",
+  "activation": "offline_only; no transport, command, live profile or automatic variant selection",
+  "acceleration": {
+    "status": "candidate_cross_signal_relationship",
+    "method": "For each source sample, match nearest same-file 0x0D0 within 15000 integer us, earlier on ties. Compare unsigned LE16 x to signed LE16 y (0x0D0 source bit layout); regression of y against x-32768. Unfiltered Pearson r and explicit pattern-exclusion sensitivity are both retained. Exclusion is not a proven sentinel meaning.",
+    "columns": [
+      "pairs",
+      "all_r",
+      "excluded_pattern_count",
+      "subset_r",
+      "subset_slope",
+      "subset_intercept"
+    ],
+    "fields": [
+      {
+        "id": "070",
+        "start_bit": 0,
+        "width": 16,
+        "reference_id": "0D0",
+        "reference_bit": 16,
+        "name": "Candidate_Lateral_Raw",
+        "pairs": 337291,
+        "excluded": 4,
+        "comment": "Raw unsigned LE16. Correlated with upstream 0x0D0 Lateral; all 337291 pairs retained, 4 raw zero values separately tested. No physical units, scale or zero sentinel established."
+      },
+      {
+        "id": "080",
+        "start_bit": 32,
+        "width": 16,
+        "reference_id": "0D0",
+        "reference_bit": 48,
+        "name": "Candidate_Longitudinal_Raw",
+        "pairs": 337290,
+        "excluded": 52,
+        "comment": "Raw unsigned LE16. Correlated with upstream 0x0D0 Longitudinal; all 337290 pairs retained, 52 reference raw 0x8000 values separately tested. No physical units, scale or sentinel established."
+      }
+    ],
+    "rows": [
+      {
+        "file": "attack-free-1",
+        "070": [
+          25028,
+          0.999643087,
+          0,
+          0.999643087,
+          0.018352841,
+          0.267538
+        ],
+        "080": [
+          25028,
+          0.99162984,
+          0,
+          0.99162984,
+          3.165615547,
+          238.247693
+        ]
+      },
+      {
+        "file": "attack-free-2",
+        "070": [
+          25064,
+          0.999730051,
+          0,
+          0.999730051,
+          0.018421991,
+          0.101372
+        ],
+        "080": [
+          25064,
+          0.989821823,
+          0,
+          0.989821823,
+          3.19337218,
+          200.245319
+        ]
+      },
+      {
+        "file": "attack-free-3",
+        "070": [
+          28507,
+          0.999653064,
+          0,
+          0.999653064,
+          0.018416822,
+          0.150368
+        ],
+        "080": [
+          28507,
+          0.990916085,
+          0,
+          0.990916085,
+          3.179649063,
+          202.512884
+        ]
+      },
+      {
+        "file": "attack-free-4",
+        "070": [
+          10413,
+          0.999520527,
+          0,
+          0.999520527,
+          0.018455722,
+          0.260364
+        ],
+        "080": [
+          10413,
+          0.992252558,
+          0,
+          0.992252558,
+          3.189848498,
+          228.25268
+        ]
+      },
+      {
+        "file": "extra-attack-free-1",
+        "070": [
+          55850,
+          0.999322452,
+          0,
+          0.999322452,
+          0.018413599,
+          0.037054
+        ],
+        "080": [
+          55850,
+          0.98330231,
+          0,
+          0.98330231,
+          3.176489685,
+          294.276926
+        ]
+      },
+      {
+        "file": "extra-attack-free-2",
+        "070": [
+          86438,
+          0.953356762,
+          2,
+          0.998181406,
+          0.018362467,
+          0.189612
+        ],
+        "080": [
+          86438,
+          0.845659768,
+          52,
+          0.97598064,
+          3.119767095,
+          200.381893
+        ]
+      },
+      {
+        "file": "extra-attack-free-3",
+        "070": [
+          36050,
+          0.999584385,
+          0,
+          0.999584385,
+          0.018425196,
+          0.398287
+        ],
+        "080": [
+          36050,
+          0.993357045,
+          0,
+          0.993357045,
+          3.193169892,
+          231.191428
+        ]
+      },
+      {
+        "file": "extra-attack-free-4",
+        "070": [
+          5367,
+          0.999769799,
+          0,
+          0.999769799,
+          0.018371031,
+          0.146471
+        ],
+        "080": [
+          5367,
+          0.991961158,
+          0,
+          0.991961158,
+          3.184903507,
+          327.723375
+        ]
+      },
+      {
+        "file": "extra-attack-free-5",
+        "070": [
+          15472,
+          0.999745098,
+          0,
+          0.999745098,
+          0.018387524,
+          0.300782
+        ],
+        "080": [
+          15472,
+          0.989398931,
+          0,
+          0.989398931,
+          3.166171988,
+          353.898011
+        ]
+      },
+      {
+        "file": "extra-attack-free-6",
+        "070": [
+          35284,
+          0.981153849,
+          2,
+          0.999672449,
+          0.018421204,
+          0.344809
+        ],
+        "080": [
+          35283,
+          0.992754891,
+          0,
+          0.992754891,
+          3.184975743,
+          376.845671
+        ]
+      },
+      {
+        "file": "extra-attack-free-7",
+        "070": [
+          5235,
+          0.999528714,
+          0,
+          0.999528714,
+          0.018429401,
+          0.252907
+        ],
+        "080": [
+          5235,
+          0.981854311,
+          0,
+          0.981854311,
+          3.16086431,
+          338.227685
+        ]
+      },
+      {
+        "file": "extra-attack-free-8",
+        "070": [
+          8583,
+          0.999855237,
+          0,
+          0.999855237,
+          0.018426971,
+          0.383791
+        ],
+        "080": [
+          8583,
+          0.990154883,
+          0,
+          0.990154883,
+          3.22060722,
+          332.650139
+        ]
+      }
+    ]
+  },
+  "external_candidates": {
+    "source": "https://github.com/Dem0nis/canbox_subaru_sj/blob/2398d4d46c0b003412cb6e20fe68468cdb050640/cars/subaru_sj.c",
+    "source_blob": "ceef1cd6ebb7682668d020fbda43c2d602a323b9",
+    "related": "https://github.com/afreiday/2016-wrx-can-ids/blob/48b6aa8c36ad7bede1c86ded5d952d6f7a855774/README.md",
+    "related_readme_blob": "6a1e7660501db193f4026bbfb13794510fd6eb44",
+    "scope": "MY2013 SJ EA-market and MY2016 WRX; factual field hypotheses only, no source implementation copied",
+    "fields": [
+      {
+        "id": "152",
+        "name": "Candidate_ACC_Raw",
+        "start_bit": 5,
+        "width": 1,
+        "comment": "Independent MY2013 SJ CANBOX hypothesis; 372082/401947 ones; physical state not independently labeled.",
+        "status": "external_candidate_with_capture_observation"
+      },
+      {
+        "id": "152",
+        "name": "Candidate_IGN_Raw",
+        "start_bit": 6,
+        "width": 1,
+        "comment": "Independent MY2013 SJ CANBOX hypothesis; 340352/401947 ones; physical state not independently labeled.",
+        "status": "external_candidate_with_capture_observation"
+      },
+      {
+        "id": "281",
+        "name": "Candidate_HVAC_Fan_Raw",
+        "start_bit": 5,
+        "width": 3,
+        "comment": "External SJ and WRX sources agree on geometry; raw states 0, 1, 4. No physical speed calibration.",
+        "status": "external_candidate_with_capture_observation"
+      },
+      {
+        "id": "281",
+        "name": "Candidate_HVAC_Vent_Mode_Raw",
+        "start_bit": 2,
+        "width": 2,
+        "comment": "Related sources associate bits with vent distribution but disagree on enum; raw 0 and 2.",
+        "status": "external_candidate_with_capture_observation"
+      },
+      {
+        "id": "281",
+        "name": "Candidate_HVAC_Left_Temp_Raw",
+        "start_bit": 16,
+        "width": 8,
+        "comment": "External HVAC setpoint candidate. Raw 68 and 252; no temperature or sentinel calibration.",
+        "status": "external_candidate_with_capture_observation"
+      },
+      {
+        "id": "282",
+        "name": "Candidate_Fuel_Level_Sensor_Raw",
+        "start_bit": 0,
+        "width": 12,
+        "comment": "External MY2013 SJ fuel-related candidate; raw 36..1022. Imported liters formula yields negative values in 24630 frames.",
+        "status": "external_candidate_with_capture_observation"
+      }
+    ],
+    "conflicting_alternative": {
+      "id": "6D1",
+      "name": "Candidate_Odometer_Raw",
+      "start_bit": 0,
+      "width": 32,
+      "byte_order": "little_endian",
+      "signed": false,
+      "observed_frames": 6698,
+      "raw_min": 586087,
+      "raw_max": 588875,
+      "distinct": 550,
+      "odometer_delta_counts": 539,
+      "integrated_speed_km": 87.561517,
+      "km_per_count": 0.162451794,
+      "candidate_km_per_count": 0.1609344,
+      "conflicts_with": "Upstream Dash_State.Units at bit 15; do not overlap or discard source signal",
+      "status": "separate_hypothesis_not_in_DBC"
+    }
+  }
+}

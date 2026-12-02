@@ -527,10 +527,10 @@ function DoneStep({ wizard, setup }) {
         <span class="caption secondary">${wizard.coffeeNote}</span>
       </div>
     </div>
-    <div class="setup-label callout setup-feedback" onClick=${() => open(setup.issuesURL)}>
+    ${setup.issuesURL && html`<div class="setup-label callout setup-feedback" onClick=${() => open(setup.issuesURL)}>
       <${Icon} name="message-square" class="secondary" />
       <div class="grow">Something not working on your car? <span class="accent">Please tell me</span>. Reports of which cars work are very welcome.</div>
-    </div>
+    </div>`}
   </div>`;
 }
 

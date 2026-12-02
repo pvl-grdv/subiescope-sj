@@ -59,7 +59,7 @@ struct SessionTests {
 
         try await Task.sleep(for: .seconds(1))
         session.stopPolling()
-        session.close()
+        session.closeAndWait()
         let samples = box.all
         return (samples, box.allErrors, Double(samples.count) / Date().timeIntervalSince(start))
     }
@@ -122,7 +122,7 @@ struct SessionTests {
         session.startPolling(items: poll, allParameters: all, onSample: { box.add($0) }, onError: { e, _ in box.fail(e) })
         try await Task.sleep(for: .seconds(4))
         session.stopPolling()
-        session.close()
+        session.closeAndWait()
         #expect(box.allErrors.isEmpty, "\(box.allErrors)")
         #expect(box.all.count >= 3)
         #expect(streams.value == 1)

@@ -1,0 +1,42 @@
+; Experimental read-only Mode 01 profile.
+; Confirm PID support and ADC-only recording first.
+; Stop action gates recording, not power. Remove adapter when parked.
+type = obd
+protocolid = 6
+
+paramname = RPM
+mode = 0x01
+paramid = 0x0C
+databits = 16
+scalingrpn = x,0.25,*
+
+paramname = Speed_kmh
+mode = 0x01
+paramid = 0x0D
+
+paramname = Coolant_C
+mode = 0x01
+paramid = 0x05
+scalingrpn = x,40,-
+
+paramname = STFT_pct
+mode = 0x01
+paramid = 0x06
+scalingrpn = x,128,-,128,/,100,*
+
+paramname = LTFT_pct
+mode = 0x01
+paramid = 0x07
+scalingrpn = x,128,-,128,/,100,*
+
+type = adc
+
+paramname = Battery_Voltage
+paramid = 16
+scalingrpn = x,0.001,*
+
+conditionrpn = RPM,0,>
+action = start
+
+conditionrpn = RPM,0,==
+action = stop

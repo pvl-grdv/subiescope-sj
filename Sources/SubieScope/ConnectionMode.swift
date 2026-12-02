@@ -2,9 +2,9 @@ import Foundation
 
 /// How SubieScope talks to the car. Both plug into the same OBD port under the dashboard.
 enum ConnectionMode: String, CaseIterable, Identifiable {
-    /// Subaru's own protocol over a VAG KKL USB cable: the full Subaru data set.
+    /// Legacy Subaru SSM over a compatible cable and ECU definition.
     case ssm
-    /// Standard OBD-II over an ELM327 adapter (Bluetooth LE, or USB and Wi-Fi as experimental): any car, basic data.
+    /// Standard engine OBD-II over native OpenPort CAN or an ELM-compatible adapter.
     case obd
 
     var id: String { rawValue }
@@ -29,7 +29,7 @@ enum ConnectionMode: String, CaseIterable, Identifiable {
     var hardware: String {
         switch self {
         case .ssm: return "USB cable (VAG KKL, FTDI chip)"
-        case .obd: return "ELM327 adapter (Bluetooth 4.0 / LE recommended)"
+        case .obd: return "OpenPort 2.0 or an ELM327 adapter"
         }
     }
 
@@ -52,28 +52,29 @@ enum ModeGuide {
         var note: String
     }
 
-    static let ssmBestFor = "Subarus up to about 2014, when you want everything the ECU knows."
-    static let obdBestFor = "Newer Subarus (about 2015 and up) and any other car built since 2008, for the basics."
+    static let ssmBestFor = "Older Subarus with a supported legacy SSM ECU and matching parameter definitions."
+    static let obdBestFor = "Standard engine diagnostics on compatible cars, including newer Subarus. OpenPort uses the initial 500 kbit/s, 11-bit CAN engine profile."
 
     static let ssmGets = [
-        "Every Subaru value: knock correction, IAM, boost target, wastegate duty, AVCS, A/F sensor and hundreds more",
-        "All the troubleshooting tests and the virtual dyno at full quality",
-        "Fast: roughly 10 to 25 samples per second",
+        "Subaru values supported by the ECU and its definitions, which may include knock correction, IAM, boost target, AVCS and A/F sensor readings",
+        "Troubleshooting tests and virtual dyno when the required readings are available",
+        "Polling speed depends on the ECU, cable and selected readings",
         "Subaru trouble codes with explanations, and clearing the ECU memory",
     ]
     static let ssmNeeds = "A VAG KKL 409.1 USB cable with an FTDI chip (about €10 to 15). No driver needed."
 
     static let obdGets = [
-        "Standard values every car reports: rpm, speed, coolant and air temperature, load, throttle, fuel trims, timing, manifold pressure (with a boost gauge), battery voltage and wideband air/fuel on cars that have it",
+        "Standard engine readings reported by the connected ECU, such as rpm, speed, coolant temperature, throttle and fuel trims",
         "Trouble codes (confirmed and pending) with explanations, clearing them, and the VIN",
         "Logging to CSV, and the tests that only need standard values",
-        "Works on cars the KKL cable cannot read, and wirelessly",
+        "Native OpenPort CAN on macOS, or ELM327 over supported Bluetooth, USB and Wi-Fi connections",
     ]
     static let obdMissing = [
-        "No Subaru-only values (knock correction, IAM, AVCS, wastegate duty)",
-        "Slower: roughly 3 to 10 samples per second, depending on your adapter and how many gauges you show, so the dyno is only a rough indication",
+        "The native engine profile does not provide complete SSM4 coverage, ABS, SRS or body-module diagnostics",
+        "Subaru-specific readings require verified definitions for the exact ECU; the native profile does not scan for undocumented identifiers",
+        "Available readings and polling rate depend on the ECU and adapter; a faster adapter does not add ECU support",
     ]
-    static let obdNeeds = "An ELM327 adapter with Bluetooth 4.0 (BLE), such as the Vgate iCar Pro BLE 4.0. USB and Wi-Fi ELM327 adapters are new and experimental. Older Bluetooth Classic adapters are not supported."
+    static let obdNeeds = "On macOS, a Tactrix OpenPort 2.0 with the bundled native driver and a compatible CAN engine ECU. Connect exactly one OpenPort at a time. ELM327 adapters remain available over Bluetooth LE, USB or Wi-Fi; USB and Wi-Fi support is experimental. Bluetooth Classic is not supported on macOS."
 
     static let ssmModels: [Row] = [
         Row(model: "Impreza, WRX, WRX STI (GC/GF, GD/GG, GE/GH/GR/GV)", years: "1999 to 2014", note: "Best choice"),

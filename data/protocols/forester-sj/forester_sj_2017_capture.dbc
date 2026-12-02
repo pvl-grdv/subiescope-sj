@@ -1,0 +1,780 @@
+VERSION "SubieScope Forester MY2017 capture v2"
+
+
+NS_ :
+    NS_DESC_
+    CM_
+    BA_DEF_
+    BA_
+    VAL_
+    CAT_DEF_
+    CAT_
+    FILTER
+    BA_DEF_DEF_
+    EV_DATA_
+    ENVVAR_DATA_
+    SGTYPE_
+    SGTYPE_VAL_
+    BA_DEF_SGTYPE_
+    BA_SGTYPE_
+    SIG_TYPE_REF_
+    VAL_TABLE_
+    SIG_GROUP_
+    SIG_VALTYPE_
+    SIGTYPE_VALTYPE_
+    BO_TX_BU_
+    BA_DEF_REL_
+    BA_REL_
+    BA_DEF_DEF_REL_
+    BU_SG_REL_
+    BU_EV_REL_
+    BU_BO_REL_
+    SG_MUL_VAL_
+
+BS_:
+
+BU_: XXX X
+
+BO_ 2 Steering: 8 XXX
+ SG_ Steering_Angle : 7|16@0- (0.1,0) [-500|500] "degree" XXX
+ SG_ COUNTER : 27|3@0+ (1,0) [0|7] "" XXX
+ SG_ Checksum : 39|8@0+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3_bit0_len1 : 24|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B3_bit4_len4 : 28|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 112 Observed_070: 8 XXX
+ SG_ Observed_Counter4 : 48|4@1+ (1,0) [0|15] "" XXX
+ SG_ Candidate_Lateral_Raw : 0|16@1+ (1,0) [0|65535] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6_bit4_len4 : 52|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 117 Observed_075: 8 XXX
+ SG_ Observed_Counter4 : 48|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6_bit4_len4 : 52|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 128 Observed_080: 8 XXX
+ SG_ Observed_Counter4 : 48|4@1+ (1,0) [0|15] "" XXX
+ SG_ Candidate_Longitudinal_Raw : 32|16@1+ (1,0) [0|65535] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6_bit4_len4 : 52|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 208 G_Sensor: 8 XXX
+ SG_ Steering_Angle : 0|16@1- (-0.1,0) [-500|500] "" XXX
+ SG_ Lateral : 16|16@1- (-0.0035,1) [-255|255] "" XXX
+ SG_ Longitudinal : 48|16@1- (-0.00035,0) [-255|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 209 Brake_Pedal: 4 XXX
+ SG_ Speed : 0|16@1+ (0.05625,0) [0|255] "KPH" XXX
+ SG_ Brake_Pedal : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 210 Brake_2: 8 XXX
+ SG_ Brake_Light : 35|1@1+ (1,0) [0|1] "" XXX
+ SG_ Brake_Related : 36|1@1+ (1,0) [0|1] "" XXX
+ SG_ Right_Brake : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Left_Brake : 56|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4_bit0_len3 : 32|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B4_bit5_len3 : 37|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 211 Brake_Type: 7 XXX
+ SG_ Brake_Light : 21|1@1+ (1,0) [0|1] "" XXX
+ SG_ Speed_Counter : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Brake_Cruise_On : 42|1@1+ (1,0) [0|1] "" XXX
+ SG_ Brake_Pedal_On : 46|1@1+ (1,0) [0|1] "" XXX
+ SG_ COUNTER : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2_bit0_len5 : 16|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B2_bit6_len2 : 22|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5_bit0_len2 : 40|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B5_bit3_len3 : 43|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B5_bit7_len1 : 47|1@1+ (1,0) [0|1] "" XXX
+
+BO_ 212 Wheel_Speeds: 8 XXX
+ SG_ FL : 0|16@1+ (0.0592,0) [0|255] "KPH" XXX
+ SG_ FR : 16|16@1+ (0.0592,0) [0|255] "KPH" XXX
+ SG_ RL : 32|16@1+ (0.0592,0) [0|255] "KPH" XXX
+ SG_ RR : 48|16@1+ (0.0592,0) [0|255] "KPH" XXX
+
+BO_ 320 Throttle: 8 XXX
+ SG_ Throttle_Pedal : 0|8@1+ (0.392157,0) [0|255] "" XXX
+ SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Signal1 : 12|2@1+ (1,0) [0|7] "" XXX
+ SG_ Not_Full_Throttle : 14|1@1+ (1,0) [0|1] "" XXX
+ SG_ Signal2 : 15|1@1+ (1,0) [0|1] "" XXX
+ SG_ Engine_RPM : 16|14@1+ (1,0) [0|32767] "" XXX
+ SG_ Off_Throttle : 30|1@1+ (1,0) [0|1] "" XXX
+ SG_ Signal3 : 31|1@1+ (1,0) [0|1] "" XXX
+ SG_ Throttle_Cruise : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Throttle_Combo : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Throttle_Body : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Off_Throttle_2 : 56|1@1+ (1,0) [0|1] "" XXX
+ SG_ Signal4 : 57|7@1+ (1,0) [0|127] "" XXX
+
+BO_ 321 Engine: 8 XXX
+ SG_ Engine_Torque : 0|15@1+ (1,0) [0|255] "" XXX
+ SG_ Engine_Stop : 15|1@1+ (1,0) [0|1] "" XXX
+ SG_ Wheel_Torque : 16|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Engine_RPM : 32|12@1+ (1,0) [0|8191] "" XXX
+ SG_ Raw_B3_bit4_len4 : 28|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B5_bit4_len4 : 44|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 324 CruiseControl: 8 XXX
+ SG_ OnOffButton : 2|1@1+ (1,0) [0|1] "" XXX
+ SG_ SET_BUTTON : 3|1@1+ (1,0) [0|1] "" XXX
+ SG_ RES_BUTTON : 4|1@1+ (1,0) [0|1] "" XXX
+ SG_ Button : 13|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_On : 48|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Activated : 49|1@1+ (1,0) [0|1] "" XXX
+ SG_ Brake_Pedal_On : 51|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B0_bit0_len2 : 0|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B0_bit5_len3 : 5|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B1_bit0_len5 : 8|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B1_bit6_len2 : 14|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6_bit2_len1 : 50|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B6_bit4_len4 : 52|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 328 Transmission: 8 XXX
+ SG_ Manual_Gear : 4|4@1+ (1,0) [0|15] "" XXX
+ SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Transmission_Engine : 16|15@1+ (1,0) [0|65535] "" XXX
+ SG_ Gear : 48|4@1+ (1,0) [0|15] "" XXX
+ SG_ Gear_2 : 52|4@1+ (1,0) [0|15] "" XXX
+ SG_ Paddle_Shift : 60|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B0_bit0_len4 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B1_bit4_len4 : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B3_bit7_len1 : 31|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7_bit0_len4 : 56|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B7_bit6_len2 : 62|2@1+ (1,0) [0|3] "" XXX
+
+BO_ 329 CVT_Ratio: 8 XXX
+ SG_ Observed_Sum8 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Candidate_CVT_Ratio_Raw : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 336 Brake_Pressure: 2 XXX
+ SG_ Brake_Pressure_Right : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Brake_Pressure_Left : 8|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 338 Stalk: 8 XXX
+ SG_ COUNTER : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Brake_Light : 52|1@1+ (1,0) [0|1] "" XXX
+ SG_ Runlights : 58|1@1+ (1,0) [0|1] "" XXX
+ SG_ Headlights : 59|1@1+ (1,0) [0|1] "" XXX
+ SG_ Highbeam : 60|1@1+ (1,0) [0|1] "" XXX
+ SG_ Wiper : 62|1@1+ (1,0) [0|1] "" XXX
+ SG_ Candidate_ACC_Raw : 5|1@1+ (1,0) [0|1] "" XXX
+ SG_ Candidate_IGN_Raw : 6|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B0_bit0_len5 : 0|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B0_bit7_len1 : 7|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B1_bit0_len4 : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6_bit0_len4 : 48|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B6_bit5_len3 : 53|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B7_bit0_len2 : 56|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B7_bit5_len1 : 61|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B7_bit7_len1 : 63|1@1+ (1,0) [0|1] "" XXX
+
+BO_ 340 Observed_154: 7 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 342 Observed_156: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 352 ES_Brake: 8 XXX
+ SG_ Brake_Pressure : 0|16@1+ (1,0) [0|255] "" XXX
+ SG_ Cruise_Brake_Lights : 20|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Fault : 21|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Brake_Active : 22|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Activated : 23|1@1+ (1,0) [0|1] "" XXX
+ SG_ SET_1 : 45|1@0+ (1,0) [0|1] "" XXX
+ SG_ COUNTER : 48|3@1+ (1,0) [0|7] "" XXX
+ SG_ Checksum : 56|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2_bit0_len4 : 16|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5_bit0_len5 : 40|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B5_bit6_len2 : 46|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B6_bit3_len5 : 51|5@1+ (1,0) [0|31] "" XXX
+
+BO_ 353 ES_Distance: 8 XXX
+ SG_ Cruise_Throttle : 0|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Signal1 : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Car_Follow : 16|1@1+ (1,0) [0|1] "" XXX
+ SG_ Signal2 : 17|3@1+ (1,0) [0|7] "" XXX
+ SG_ Cruise_Brake_Active : 20|1@1+ (1,0) [0|1] "" XXX
+ SG_ Distance_Swap : 21|1@1+ (1,0) [0|1] "" XXX
+ SG_ Standstill : 22|1@1+ (1,0) [0|1] "" XXX
+ SG_ Signal3 : 23|1@1+ (1,0) [0|1] "" XXX
+ SG_ Close_Distance : 24|8@1+ (0.019607,0) [0|5] "m" XXX
+ SG_ Signal4 : 32|9@1+ (1,0) [0|255] "" XXX
+ SG_ Standstill_2 : 41|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Fault : 42|1@1+ (1,0) [0|1] "" XXX
+ SG_ Signal5 : 43|1@1+ (1,0) [0|1] "" XXX
+ SG_ COUNTER : 44|3@1+ (1,0) [0|7] "" XXX
+ SG_ Signal6 : 47|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Button : 48|3@1+ (1,0) [0|7] "" XXX
+ SG_ Signal7 : 51|5@1+ (1,0) [0|31] "" XXX
+ SG_ Checksum : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 354 ES_Status: 8 XXX
+ SG_ Brake : 8|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Activated : 9|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_RPM : 16|16@1+ (1,0) [0|65535] "" XXX
+ SG_ Checksum : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ COUNTER : 48|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit2_len6 : 10|6@1+ (1,0) [0|63] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6_bit3_len5 : 51|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 355 ES_DashStatus: 8 XXX
+ SG_ Not_Ready_Startup : 4|2@1+ (1,0) [0|3] "" XXX
+ SG_ Cruise_On : 16|1@1+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Activated_Dash : 17|1@0+ (1,0) [0|1] "" XXX
+ SG_ Cruise_Set_Speed : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ COUNTER : 40|3@1+ (1,0) [0|7] "" XXX
+ SG_ Brake : 43|1@1+ (1,0) [0|1] "" XXX
+ SG_ Car_Follow : 54|1@1+ (1,0) [0|1] "" XXX
+ SG_ Far_Distance : 56|4@1+ (5,0) [0|75] "m" XXX
+ SG_ Raw_B0_bit0_len4 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0_bit6_len2 : 6|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2_bit2_len6 : 18|6@1+ (1,0) [0|63] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5_bit4_len4 : 44|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B6_bit0_len6 : 48|6@1+ (1,0) [0|63] "" XXX
+ SG_ Raw_B6_bit7_len1 : 55|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B7_bit4_len4 : 60|4@1+ (1,0) [0|15] "" XXX
+
+BO_ 356 ES_LKAS: 8 XXX
+ SG_ COUNTER : 0|3@1+ (1,0) [0|7] "" XXX
+ SG_ LKAS_Command : 8|13@1- (-1,0) [-4096|4096] "" XXX
+ SG_ LKAS_Active : 24|1@1+ (1,0) [0|1] "" XXX
+ SG_ Checksum : 56|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B0_bit3_len5 : 3|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B2_bit5_len3 : 21|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B3_bit1_len7 : 25|7@1+ (1,0) [0|127] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 359 ES_LDW: 8 XXX
+ SG_ All_depart_2015 : 0|1@1+ (1,0) [0|1] "" XXX
+ SG_ Right_Line_2017 : 24|1@1+ (1,0) [0|1] "" XXX
+ SG_ Left_Line_2017 : 25|1@1+ (1,0) [0|1] "" XXX
+ SG_ Sig1All_Depart : 28|1@1+ (1,0) [0|1] "" XXX
+ SG_ Sig2All_Depart : 31|1@1+ (1,0) [0|1] "" XXX
+ SG_ LKAS_Inactive_2017 : 36|1@1+ (1,0) [0|1] "" XXX
+ SG_ LKAS_Active : 37|1@1+ (1,0) [0|1] "" XXX
+ SG_ Sig1Right_Depart : 48|1@1+ (1,0) [0|1] "" XXX
+ SG_ Sig1Right_Depart_Front : 49|1@1+ (1,0) [0|1] "" XXX
+ SG_ Sig2Right_Depart : 50|1@1+ (1,0) [0|1] "" XXX
+ SG_ Left_Depart_Front : 51|1@1+ (1,0) [0|1] "" XXX
+ SG_ Sig3All_Depart : 52|1@1+ (1,0) [0|1] "" XXX
+
+BO_ 554 Observed_22A: 8 XXX
+ SG_ Observed_Counter4 : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Observed_Sum8 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit4_len4 : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 604 BSD_RCTA: 8 XXX
+ SG_ COUNTER : 0|3@1+ (1,0) [0|7] "" XXX
+ SG_ State : 5|1@1+ (1,0) [0|1] "" XXX
+ SG_ R_ADJACENT : 32|1@1+ (1,0) [0|1] "" XXX
+ SG_ L_ADJACENT : 33|1@1+ (1,0) [0|1] "" XXX
+ SG_ R_APPROACHING : 42|1@1+ (1,0) [0|1] "" XXX
+ SG_ L_APPROACHING : 43|1@1+ (1,0) [0|1] "" XXX
+ SG_ R_RCTA : 46|1@1+ (1,0) [0|1] "" XXX
+ SG_ L_RCTA : 47|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B0_bit3_len2 : 3|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B0_bit6_len2 : 6|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4_bit2_len6 : 34|6@1+ (1,0) [0|63] "" XXX
+ SG_ Raw_B5_bit0_len2 : 40|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B5_bit4_len2 : 44|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 640 Observed_280: 8 XXX
+ SG_ Observed_Counter4 : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit4_len4 : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 641 Observed_281: 8 XXX
+ SG_ Candidate_HVAC_Fan_Raw : 5|3@1+ (1,0) [0|7] "" XXX
+ SG_ Candidate_HVAC_Vent_Mode_Raw : 2|2@1+ (1,0) [0|3] "" XXX
+ SG_ Candidate_HVAC_Left_Temp_Raw : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B0_bit0_len2 : 0|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B0_bit4_len1 : 4|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 642 Dashlights: 8 XXX
+ SG_ COUNTER : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ SEATBELT_FL : 40|1@1+ (1,0) [0|1] "" XXX
+ SG_ LEFT_BLINKER : 44|1@1+ (1,0) [0|1] "" XXX
+ SG_ RIGHT_BLINKER : 45|1@1+ (1,0) [0|1] "" XXX
+ SG_ Candidate_Fuel_Level_Sensor_Raw : 0|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5_bit1_len3 : 41|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B5_bit6_len2 : 46|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 805 Observed_325: 8 XXX
+ SG_ Observed_Counter4 : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Observed_Sum8 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit4_len4 : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 864 Engine_Temp: 8 XXX
+ SG_ Oil_Temp : 16|8@1+ (1,-40) [0|255] "" XXX
+ SG_ Coolant_Temp : 24|8@1+ (1,-40) [0|255] "" XXX
+ SG_ Cruise_Activated : 45|1@1+ (1,0) [0|1] "" XXX
+ SG_ Saved_Speed : 56|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5_bit0_len5 : 40|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B5_bit6_len2 : 46|2@1+ (1,0) [0|3] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 865 Observed_361: 8 XXX
+ SG_ Observed_Counter4 : 32|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4_bit4_len4 : 36|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 866 Fuel: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 872 Observed_368: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 880 Steering_Torque_2: 8 XXX
+ SG_ Steering_Voltage_Flat : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Steer_Torque_Sensor : 29|11@1- (-1,0) [-1000|1000] "" XXX
+ SG_ COUNTER : 40|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3_bit0_len5 : 24|5@1+ (1,0) [0|31] "" XXX
+ SG_ Raw_B5_bit4_len4 : 44|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 881 Steering_Torque: 8 XXX
+ SG_ Steering_Motor_Flat : 0|10@1+ (32,0) [0|1000] "" XXX
+ SG_ Steer_Torque_Output : 16|11@1- (-32,0) [-1000|1000] "" XXX
+ SG_ Steer_Error_1 : 27|1@1+ (1,0) [0|1] "" XXX
+ SG_ Steer_Torque_Sensor : 29|11@1- (-1,0) [-1000|1000] "" XXX
+ SG_ Steering_Angle : 40|16@1- (-0.033,0) [-600|600] "" XXX
+ SG_ Raw_B1_bit2_len6 : 10|6@1+ (1,0) [0|63] "" XXX
+ SG_ Raw_B3_bit4_len1 : 28|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 882 Observed_372: 8 XXX
+ SG_ Observed_Counter4 : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit0_len4 : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 884 BodyInfo: 8 XXX
+ SG_ DOOR_OPEN_FR : 24|1@1+ (1,0) [0|1] "" XXX
+ SG_ DOOR_OPEN_FL : 25|1@1+ (1,0) [0|1] "" XXX
+ SG_ DOOR_OPEN_RL : 26|1@1+ (1,0) [0|1] "" XXX
+ SG_ DOOR_OPEN_RR : 27|1@1+ (1,0) [0|1] "" XXX
+ SG_ DOOR_OPEN_Hatch : 28|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3_bit5_len3 : 29|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 885 Observed_375: 8 XXX
+ SG_ Candidate_Door_Open_FR : 8|1@1+ (1,0) [0|1] "" XXX
+ SG_ Candidate_Door_Open_FL : 9|1@1+ (1,0) [0|1] "" XXX
+ SG_ Candidate_Door_Open_RL : 10|1@1+ (1,0) [0|1] "" XXX
+ SG_ Candidate_Door_Open_RR : 11|1@1+ (1,0) [0|1] "" XXX
+ SG_ Candidate_Door_Open_Hatch : 12|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit5_len3 : 13|3@1+ (1,0) [0|7] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 886 Observed_376: 1 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 888 Observed_378: 8 XXX
+ SG_ Observed_Counter4 : 4|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0_bit0_len4 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 977 Dash_State2: 8 XXX
+ SG_ UNITS : 15|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit0_len7 : 8|7@1+ (1,0) [0|127] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1398 Observed_576: 8 XXX
+ SG_ Observed_Counter4 : 48|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6_bit4_len4 : 52|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1632 Observed_660: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1743 Observed_6CF: 8 XXX
+ SG_ Observed_Counter4 : 8|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit4_len4 : 12|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1744 Observed_6D0: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1745 Dash_State: 8 XXX
+ SG_ Units : 15|1@1+ (1,0) [0|1] "" XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1_bit0_len7 : 8|7@1+ (1,0) [0|127] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1785 Observed_6F9: 5 XXX
+ SG_ Observed_Counter4 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0_bit4_len4 : 4|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1786 Observed_6FA: 5 XXX
+ SG_ Observed_Counter4 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0_bit4_len4 : 4|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1787 Observed_6FB: 5 XXX
+ SG_ Observed_Counter4 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0_bit4_len4 : 4|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1788 Observed_6FC: 8 XXX
+ SG_ Observed_Counter4 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B0_bit4_len4 : 4|4@1+ (1,0) [0|15] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1895 Observed_767: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1903 Observed_76F: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1986 Observed_7C2: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+BO_ 1994 Observed_7CA: 8 XXX
+ SG_ Raw_B0 : 0|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B2 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B3 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B5 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Raw_B7 : 56|8@1+ (1,0) [0|255] "" XXX
+
+CM_ "SubieScope passive reference DBC. Upstream definitions: commaai/opendbc (MIT). Observations derived from can-log by Brooke Elizabeth Kidmose (DTU, 2023, CC BY 4.0). See capture-overlay.json for the source URLs and changes. Raw_* fields are unknown unsigned bit spans; Candidate_* meanings are hypotheses; Observed_* pattern fields are not transmit specifications. No live profile activation.";
+CM_ SG_ 320 Off_Throttle_2 "Less sensitive";
+CM_ SG_ 320 Throttle_Body "Throttle related";
+CM_ SG_ 328 Gear "15 = P, 14 = R, 0 = N, 1-6=gear";
+CM_ SG_ 328 Gear_2 "15 = P, 14 = R, 0 = N, 1-6=gear";
+CM_ SG_ 353 Cruise_Button "1 = main, 2 = set shallow, 3 = set deep, 4 = resume shallow, 5 resume deep";
+CM_ SG_ 359 Sig1Right_Depart "right depart, hill steep and seatbelt disengage";
+CM_ SG_ 359 LKAS_Inactive_2017 "1 when not steering, 0 when lkas steering";
+CM_ SG_ 359 Sig1Right_Depart_Front "object in front, right depart, hill steep and seatbelt disengage alert ";
+CM_ SG_ 359 Left_Depart_Front "warning after acceleration into car in front and left depart";
+CM_ SG_ 359 Sig1All_Depart "Left and right depart";
+CM_ SG_ 359 Sig2All_Depart "Left and right depart";
+CM_ SG_ 359 All_depart_2015 "always 1 on 2017";
+CM_ SG_ 604 R_APPROACHING "Faster car approaching in far right lane";
+CM_ SG_ 604 L_APPROACHING "Faster car approaching in far left lane";
+CM_ SG_ 604 R_RCTA "Rear cross traffic alert, only when in R gear";
+CM_ SG_ 604 L_RCTA "Rear cross traffic alert, only when in R gear";
+CM_ SG_ 642 COUNTER "Affected by signals";
+CM_ SG_ 642 SEATBELT_FL "Driver seatbelt";
+CM_ SG_ 880 Steering_Voltage_Flat "receives later than 371";
+CM_ SG_ 977 UNITS "0 = Metric, 1 = Imperial";
+VAL_ 328 Gear 0 "N" 1 "D" 2 "D" 3 "D" 4 "D" 5 "D" 6 "D" 14 "R" 15 "P";
+CM_ SG_ 112 Observed_Counter4 "Observed modulo-16 progression: 340288/340291 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 117 Observed_Counter4 "Observed modulo-16 progression: 340274/340274 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 128 Observed_Counter4 "Observed modulo-16 progression: 340287/340290 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 554 Observed_Counter4 "Observed modulo-16 progression: 136092/136092 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 640 Observed_Counter4 "Observed modulo-16 progression: 338679/338679 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 805 Observed_Counter4 "Observed modulo-16 progression: 68036/68036 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 865 Observed_Counter4 "Observed modulo-16 progression: 136119/136119 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 882 Observed_Counter4 "Observed modulo-16 progression: 68033/68033 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 888 Observed_Counter4 "Observed modulo-16 progression: 8020/8020 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 1398 Observed_Counter4 "Observed modulo-16 progression: 340284/340287 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 1743 Observed_Counter4 "Observed modulo-16 progression: 6679/6679 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 1785 Observed_Counter4 "Observed modulo-16 progression: 6797/6797 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 1786 Observed_Counter4 "Observed modulo-16 progression: 6789/6789 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 1787 Observed_Counter4 "Observed modulo-16 progression: 6788/6788 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 1788 Observed_Counter4 "Observed modulo-16 progression: 68049/68049 eligible same-file pairs. See capture-overlay.json; not a universal validity rule.";
+CM_ SG_ 329 Observed_Sum8 "Observed sum of all other payload bytes modulo 256: 680994/680994 frames. Passive inspection only.";
+CM_ SG_ 554 Observed_Sum8 "Observed sum of all other payload bytes modulo 256: 136109/136109 frames. Passive inspection only.";
+CM_ SG_ 805 Observed_Sum8 "Observed sum of all other payload bytes modulo 256: 68053/68053 frames. Passive inspection only.";
+CM_ SG_ 329 Candidate_CVT_Ratio_Raw "Raw byte; strong correlation to source transmission RPM divided by speed in 12 long logs. Absolute ratio scale and semantics not validated. Do not display as calibrated ratio.";
+CM_ SG_ 885 Candidate_Door_Open_FR "Candidate mirror of upstream 0x374 door label FR; 3532/3533 paired values agree. Physical side and polarity not independently validated.";
+CM_ SG_ 885 Candidate_Door_Open_FL "Candidate mirror of upstream 0x374 door label FL; 3533/3533 paired values agree. Physical side and polarity not independently validated.";
+CM_ SG_ 885 Candidate_Door_Open_RL "Candidate mirror of upstream 0x374 door label RL; 3533/3533 paired values agree. Physical side and polarity not independently validated.";
+CM_ SG_ 885 Candidate_Door_Open_RR "Candidate mirror of upstream 0x374 door label RR; 3531/3533 paired values agree. Physical side and polarity not independently validated.";
+CM_ SG_ 885 Candidate_Door_Open_Hatch "Candidate mirror of upstream 0x374 door label Hatch; 3532/3533 paired values agree. Physical side and polarity not independently validated.";
+CM_ SG_ 112 Candidate_Lateral_Raw "Raw unsigned LE16. Correlated with upstream 0x0D0 Lateral; all 337291 pairs retained, 4 raw zero values separately tested. No physical units, scale or zero sentinel established.";
+CM_ SG_ 128 Candidate_Longitudinal_Raw "Raw unsigned LE16. Correlated with upstream 0x0D0 Longitudinal; all 337290 pairs retained, 52 reference raw 0x8000 values separately tested. No physical units, scale or sentinel established.";
+CM_ SG_ 338 Candidate_ACC_Raw "Independent MY2013 SJ CANBOX hypothesis; 372082/401947 ones; physical state not independently labeled.";
+CM_ SG_ 338 Candidate_IGN_Raw "Independent MY2013 SJ CANBOX hypothesis; 340352/401947 ones; physical state not independently labeled.";
+CM_ SG_ 641 Candidate_HVAC_Fan_Raw "External SJ and WRX sources agree on geometry; raw states 0, 1, 4. No physical speed calibration.";
+CM_ SG_ 641 Candidate_HVAC_Vent_Mode_Raw "Related sources associate bits with vent distribution but disagree on enum; raw 0 and 2.";
+CM_ SG_ 641 Candidate_HVAC_Left_Temp_Raw "External HVAC setpoint candidate. Raw 68 and 252; no temperature or sentinel calibration.";
+CM_ SG_ 642 Candidate_Fuel_Level_Sensor_Raw "External MY2013 SJ fuel-related candidate; raw 36..1022. Imported liters formula yields negative values in 24630 frames.";
+CM_ BO_ 2 "Observed 680598 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 208 "Observed 340291 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 209 "Observed 340291 frames; DLC 4. Upstream definitions retained.";
+CM_ BO_ 210 "Observed 340290 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 211 "Observed 340290 frames; DLC 7. Upstream definitions retained. Capture-specific DLC correction from 8 to 7.";
+CM_ BO_ 212 "Observed 340290 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 320 "Observed 680663 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 321 "Observed 680663 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 324 "Observed 340332 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 328 "Observed 680994 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 329 "Observed 680994 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 336 "Observed 340290 frames; DLC 2. Upstream definitions retained. Capture-specific DLC correction from 8 to 2.";
+CM_ BO_ 338 "Observed 401947 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 352 "Observed 136109 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 353 "Observed 136109 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 354 "Observed 136109 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 356 "Observed 340275 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 359 "Not observed in the 20-file corpus; retained upstream only. Upstream definitions retained.";
+CM_ BO_ 604 "Observed 113421 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 642 "Observed 160710 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 880 "Observed 136088 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 884 "Observed 8075 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 864 "Observed 136136 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 866 "Observed 136136 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 977 "Observed 80359 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 1745 "Observed 6698 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 355 "Observed 136109 frames; DLC 8. Upstream definitions retained.";
+CM_ BO_ 881 "Observed 340219 frames; DLC 8. Upstream definitions retained. Original angle scale and bounds are unresolved; do not treat 0x8000 as a proven sentinel.";
+CM_ BO_ 112 "Observed 340308 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 117 "Observed 340291 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 128 "Observed 340307 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 340 "Observed 8254 frames; DLC 7. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 342 "Observed 401782 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 554 "Observed 136109 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 640 "Observed 338695 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 641 "Observed 6784 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 805 "Observed 68053 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 865 "Observed 136136 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 872 "Observed 136198 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 882 "Observed 68050 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 885 "Observed 8362 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 886 "Observed 160780 frames; DLC 1. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 888 "Observed 8041 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1398 "Observed 340304 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1632 "Observed 16078 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1743 "Observed 6700 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1744 "Observed 40178 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1785 "Observed 6814 frames; DLC 5. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1786 "Observed 6806 frames; DLC 5. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1787 "Observed 6805 frames; DLC 5. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1788 "Observed 68066 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified.";
+CM_ BO_ 1895 "Observed 50 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified. Diagnostic-like traffic retained as raw frames only; no ISO-TP or service interpretation.";
+CM_ BO_ 1903 "Observed 100 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified. Diagnostic-like traffic retained as raw frames only; no ISO-TP or service interpretation.";
+CM_ BO_ 1986 "Observed 25 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified. Diagnostic-like traffic retained as raw frames only; no ISO-TP or service interpretation.";
+CM_ BO_ 1994 "Observed 25 frames; DLC 8. New observed identifier; transmitter and physical meaning unqualified. Diagnostic-like traffic retained as raw frames only; no ISO-TP or service interpretation.";

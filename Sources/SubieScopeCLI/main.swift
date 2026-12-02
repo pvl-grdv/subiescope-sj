@@ -13,6 +13,11 @@ commands:
   params                     List the parameters this ECU supports
   log                        Print live values (and optionally write a CSV)
   codes                      Read trouble codes
+  catalog <collection>       Browse local SSM4 definitions offline (see `catalog --help`)
+  telematics compare A B      Compare two saved DCM subscription status readings
+  snapshots <command>        Read local diagnostic snapshots and module results (see `snapshots --help`)
+  recording <command>        Read saved telemetry CSV and CAN logs (see `recording --help`)
+  microsd prepare-adc DIR    Create the ADC-only logcfg.txt in an existing folder
   freeze                     Read the freeze frame: what the engine was doing when a trouble code was
                              stored (through a Tactrix OpenPort, over CAN)
   demo                       Run the demo ECU on a pseudo terminal for testing
@@ -150,6 +155,21 @@ func blocking<T>(_ work: @escaping () async throws -> T) -> T {
 }
 
 switch command {
+case "catalog":
+    do { try CatalogCommand.run(args) } catch { fail(error.localizedDescription) }
+
+case "telematics":
+    do { try TelematicsCommand.run(args) } catch { fail(error.localizedDescription) }
+
+case "snapshots":
+    do { try SnapshotCommand.run(args) } catch { fail(error.localizedDescription) }
+
+case "recording":
+    do { try RecordingCommand.run(args) } catch { fail(error.localizedDescription) }
+
+case "microsd":
+    runMicroSDCommand(args)
+
 case "ports":
     let ports = SerialPortList.available(includeSystemPorts: true)
     if ports.isEmpty { print("No serial ports found.") }
@@ -266,10 +286,17 @@ case "log":
     }
     guard !items.isEmpty else { fail("nothing to log") }
     let polled = items
-    let writer = option("--csv").flatMap { path in
-        try? CSVLogWriter(url: URL(fileURLWithPath: path), columns: items.map {
-            .init(id: $0.parameter.id, title: $0.parameter.name, conversion: $0.conversion)
-        })
+    let path = option("--csv")
+    let writer: CSVLogWriter?
+    do {
+        writer = try path.map { path in
+            try CSVLogWriter(url: URL(fileURLWithPath: path), columns: items.map {
+                .init(id: $0.parameter.id, title: $0.parameter.name, conversion: $0.conversion)
+            })
+        }
+    } catch {
+        session.closeAndWait()
+        fail("could not start recording: \(error.localizedDescription)")
     }
     print(items.map { "\($0.parameter.name) (\($0.conversion.units))" }.joined(separator: " | "))
     let all = Dictionary(set.parameters.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -278,6 +305,16 @@ case "log":
         print("! the ECU refuses these over CAN, they are left out: \(ids.compactMap { all[$0]?.name }.joined(separator: ", "))")
     }
     nonisolated(unsafe) var rows = 0
+    nonisolated(unsafe) var failed = false
+    let stop = DispatchSemaphore(value: 0)
+    #if os(macOS) || os(Linux)
+    signal(SIGINT, SIG_IGN)
+    let interrupt = DispatchSource.makeSignalSource(signal: SIGINT, queue: .global())
+    interrupt.setEventHandler { stop.signal() }
+    interrupt.activate()
+    #else
+    signal(SIGINT) { _ in exit(0) }
+    #endif
     let logStart = Date()
     session.startPolling(items: items, allParameters: all, onSample: { sample in
         lock.lock(); defer { lock.unlock() }
@@ -289,20 +326,29 @@ case "log":
         writer?.append(time: sample.time, values: sample.values)
     }, onError: { error, fatal in
         print("! \(error.localizedDescription)")
-        if fatal { writer?.close(); exit(2) }
+        if fatal {
+            lock.withLock { failed = true }
+            stop.signal()
+        }
     })
-    signal(SIGINT) { _ in exit(0) }
     let seconds = option("--seconds").flatMap(Double.init) ?? .infinity
     let end = Date().addingTimeInterval(seconds)
-    while Date() < end { Thread.sleep(forTimeInterval: 0.2) }
+    while Date() < end {
+        if stop.wait(timeout: .now() + .milliseconds(200)) == .success { break }
+    }
     // Ends the ECU's stream and lets go of the cable before the program ends.
     session.closeAndWait()
     lock.lock()
     writer?.close()
     let elapsed = Date().timeIntervalSince(logStart)
     print(String(format: "%d samples in %.1f s: %.1f per second", rows, elapsed, Double(rows) / max(elapsed, 0.001)))
+    let failedToFinish = failed
     lock.unlock()
-    if let path = option("--csv") { print("Saved \(path)") }
+    #if os(macOS) || os(Linux)
+    interrupt.cancel()
+    #endif
+    if let path { print("Saved \(path)") }
+    if failedToFinish { exit(2) }
 
 case "remote":
     // Live control of the running app: raw requests to the connected adapter, without rebuilding anything.
@@ -375,7 +421,7 @@ case "rom":
                 print("Checksums:     \(report.mismatchCount) of \(report.records.filter { !$0.isBlank }.count) regions do NOT match. Run `rom fix` after editing.")
             }
         } else {
-            print("Checksums:     no checksum layout known for this size")
+            print("Checksums:     no verifiable checksum table in this file")
         }
     }
 
@@ -448,7 +494,7 @@ case "rom":
         print(ROMDisclaimer.short)
         print("")
         guard let (fixed, report) = try? SubaruChecksum.correctPetrol(rom) else {
-            fail("no checksum layout for this ROM size (\(rom.byteCount) bytes)")
+            fail("no verifiable checksum table in this file (\(rom.byteCount) bytes)")
         }
         if report.allDisabled {
             print("This ROM has its checksums disabled; nothing to correct.")

@@ -31,14 +31,16 @@ final class RecipeRun {
     var isRunning: Bool { findings == nil && !aborted }
 
     var coaching: [(message: String, urgent: Bool)] {
-        step?.coaching(for: DataSet.Row(t: 0, v: latest)) ?? []
+        step?.coaching(for: runner.latestRow) ?? []
     }
 
     /// Returns true when the step changed.
     @discardableResult
     func ingest(_ sample: Sample) -> Bool {
         let before = runner.stepIndex
-        runner.ingest(time: sample.time, values: sample.values)
+        runner.ingest(sample)
+        // CSV stores the original sparse frame at its completion time. The
+        // bounded recipe context must never be exported as fresh acquisitions.
         writer?.append(time: sample.time, values: sample.values)
         sync()
         return runner.stepIndex != before

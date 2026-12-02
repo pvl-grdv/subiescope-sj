@@ -227,8 +227,8 @@ struct SetupWizardView: View {
                 Image(systemName: mode.symbol).foregroundStyle(Color.scopeBlue)
             }
             Text(mode == .ssm
-                 ? "Subaru's own protocol gives you everything the ECU knows: knock, IAM, boost target and hundreds more values, plus all the troubleshooting tests. You need a VAG KKL 409.1 USB cable with an FTDI chip (about €10 to 15). No driver needed."
-                 : "The standard protocol works on newer Subarus and on other brands, wirelessly. You get the basics (rpm, speed, temperatures, load, fuel trims, boost, trouble codes) but not Subaru-only values such as knock and IAM. You need an ELM327 adapter with Bluetooth 4.0 (BLE), such as the Vgate iCar Pro BLE 4.0.")
+                 ? "Legacy Subaru SSM can read values such as knock, IAM and boost target when the ECU and its definitions support them. A VAG KKL 409.1 USB cable with an FTDI chip is one supported option. Available readings and troubleshooting tests depend on the car."
+                 : "OBD-II reads standard engine values and trouble codes on compatible cars. With OpenPort 2.0, select your vehicle profile. On supported Foresters, each gauge can use a CAN broadcast or a diagnostic request. General OBD-II and ELM327 adapters provide standard diagnostic readings.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             Button("I have \(other.title == "OBD-II" ? "an OBD-II adapter" : "the SSM USB cable") instead") { chosen = other }
@@ -314,14 +314,18 @@ struct SetupWizardView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
 
-            Label {
-                (Text("Something not working on your car? ") + Text("Please tell me").foregroundStyle(Color.scopeBlue) + Text(". Reports of which cars work are very welcome."))
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "bubble.left.and.text.bubble.right").foregroundStyle(.secondary)
+            if let issues = Links.issues {
+                Link(destination: issues) {
+                    Label {
+                        (Text("Something not working on your car? ") + Text("Please tell me").foregroundStyle(Color.scopeBlue) + Text(". Reports of which cars work are very welcome."))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "bubble.left.and.text.bubble.right").foregroundStyle(.secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .font(.callout)
             }
-            .font(.callout)
-            .onTapGesture { openURL(Links.issues) }
         }
     }
 
@@ -378,26 +382,30 @@ struct ModeComparison: View {
     }
 }
 
-/// The adapter checks: plug in, allow Bluetooth, pick the adapter, test.
+/// Choose native OpenPort or an ELM adapter, then explicitly test the connection.
 struct AdapterSteps: View {
     @Environment(AppModel.self) private var model
     @State private var searching = false
-    @State private var showingOthers = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             SetupStep(number: 1, title: "Plug the adapter into the car and turn the ignition ON", done: model.connection.isConnected || !model.bleAdapters.isEmpty) {
-                Text("The OBD port is under the dashboard on the driver's side. The engine may be off or running. The adapter's light comes on. Close other apps that use the adapter (also on your phone): it accepts one connection at a time.")
+                Text("The OBD port is under the dashboard on the driver's side. The engine may be off or running. Close other apps using the adapter. For native OpenPort, connect exactly one OpenPort 2.0 to this Mac and the car.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            SetupStep(number: 2, title: "Look for your adapter", done: model.connection.isConnected || model.selectedAdapterID != nil && model.selectedAdapterID != AppModel.demoOBDID) {
+            SetupStep(number: 2, title: "Choose your adapter", done: model.connection.isConnected || model.selectedAdapterID != nil && model.selectedAdapterID != AppModel.demoOBDID) {
+                OtherAdapterRows()
+                Text("Wi-Fi: join the adapter's own Wi-Fi network on your Mac first.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Divider()
+                Text("ELM327 Bluetooth adapters").font(.callout.weight(.semibold))
                 if !searching && model.bleStatus == .idle {
-                    Text("The first time, macOS asks whether SubieScope may use Bluetooth. Please say yes: it is only used to talk to your adapter.")
+                    Text("For a Bluetooth adapter, start a search and allow Bluetooth when macOS asks. Native OpenPort does not need Bluetooth permission.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("Look for adapters") {
+                    Button("Search for Bluetooth adapters") {
                         searching = true
                         model.startBLEScan()
                     }
@@ -416,7 +424,7 @@ struct AdapterSteps: View {
                         ProgressView().controlSize(.small)
                         Text("Looking for adapters nearby…").foregroundStyle(.secondary)
                     }
-                    Text("An adapter only shows up while it is plugged into a car with the ignition ON. Vgate iCar Pro adapters often appear as \"IOS-Vlink\" or \"vLinker\".")
+                    Text("A Bluetooth adapter only appears while powered by the car. Native OpenPort is selected above and does not appear in this wireless list.")
                         .font(.caption).foregroundStyle(.secondary)
                 } else {
                     ForEach(model.bleAdapters.prefix(8)) { adapter in
@@ -436,15 +444,6 @@ struct AdapterSteps: View {
                         .disabled(model.connection.isConnected || model.connection == .connecting)
                     }
                 }
-                DisclosureGroup("I have a USB or Wi-Fi adapter (experimental)", isExpanded: $showingOthers) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        OtherAdapterRows()
-                        Text("Wi-Fi: join the adapter's own Wi-Fi network on your Mac first.")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    .padding(.top, 6)
-                }
-                .font(.callout)
             }
 
             SetupStep(number: 3, title: "Test the connection", done: model.connection.isConnected) {
@@ -457,7 +456,10 @@ struct AdapterSteps: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(model.connection == .connecting || model.connection.isConnected
                               || model.selectedAdapterID == nil || model.selectedAdapterID == AppModel.demoOBDID)
-                    if model.connection == .connecting { ProgressView().controlSize(.small) }
+                    if model.connection == .connecting {
+                        ProgressView().controlSize(.small)
+                        Button("Cancel") { model.disconnect() }
+                    }
                 }
                 switch model.connection {
                 case .connected:
@@ -470,9 +472,14 @@ struct AdapterSteps: View {
             }
         }
         .onAppear {
+            model.refreshPorts()
             // Already asked for Bluetooth before: no need to explain it again.
-            if model.bleStatus != .idle { searching = true } else if model.selectedAdapterID != nil { searching = true; model.startBLEScan() }
-            showingOthers = model.selectedAdapterKind != .bluetooth
+            if model.bleStatus != .idle {
+                searching = true
+            } else if model.selectedAdapterID != nil && model.selectedAdapterKind == .bluetooth {
+                searching = true
+                model.startBLEScan()
+            }
         }
     }
 

@@ -1,0 +1,8 @@
+; Candidate standalone ADC profile, no ECU polling.
+; Based on Mackanized/op2j2534 tools/logcfg-desk-test.txt.
+; Not yet tested on target. Supervised short test only.
+type = adc
+
+paramname = Battery_Voltage
+paramid = 16
+scalingrpn = x,0.001,*

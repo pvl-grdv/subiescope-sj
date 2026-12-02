@@ -187,8 +187,8 @@ extension Bridge {
                     ? "Makes a report file (the log and a few facts about your PC) and shows it in File Explorer, ready to email to the developer"
                     : "Opens a new email to the developer with the report (the log and your Mac model) attached",
                 coffeeLink: About.coffeeURL.absoluteString,
-                repositoryLink: Links.repository.absoluteString,
-                issuesLink: Links.issues.absoluteString)
+                repositoryLink: Links.repository?.absoluteString ?? "",
+                issuesLink: Links.issues?.absoluteString ?? "")
         }
 
         slice("settings.update") { [model] () -> UpdateState? in

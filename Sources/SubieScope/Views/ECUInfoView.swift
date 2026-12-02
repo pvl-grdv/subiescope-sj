@@ -22,15 +22,24 @@ struct ECUInfoView: View {
                     if let rom = model.extendedDiscovery?.romID { row("ECU ID", rom, mono: true) }
                     row("Standard values supported", "\(info.supportedPIDs.filter { $0 % 0x20 != 0 }.count)")
                     if let volts = info.voltage { row("Battery voltage at the port", String(format: "%.1f V", volts)) }
+                } else if let profile = model.activePassiveProfile {
+                    row("Vehicle profile", profile.title)
+                    Text("Use Identify ECUs in Blocks to read the installed control unit identities.").foregroundStyle(.secondary)
                 } else {
                     Text("Connect to read the car's identification.").foregroundStyle(.secondary)
                 }
             }
             Section("Adapter") {
-                row("Adapter", model.connection.isConnected ? (model.obdInfo?.adapter ?? "?") : model.selectedAdapterLabel)
-                row("Bus protocol", model.obdInfo?.protocolName.isEmpty == false ? model.obdInfo!.protocolName : "Found when connecting")
-                if model.connection.isConnected {
-                    row("Sample rate", String(format: "%.1f samples/s", model.samplesPerSecond))
+                row("Adapter", model.obdInfo?.adapter ?? model.selectedAdapterLabel)
+                if model.activePassiveProfile != nil {
+                    row("Bus protocol", "CAN · 500 kbit/s · 11-bit identifiers")
+                } else if let name = model.obdInfo?.protocolName, !name.isEmpty {
+                    row("Bus protocol", name)
+                } else {
+                    row("Bus protocol", "Found when connecting")
+                }
+                if model.connection.isConnected && model.samplesPerSecond > 0 {
+                    row("Diagnostic sample rate", String(format: "%.1f samples/s", model.samplesPerSecond))
                     row("Last poll", String(format: "%.0f ms", model.lastRoundTrip * 1000))
                 }
             }
@@ -50,7 +59,7 @@ struct ECUInfoView: View {
                 }
             }
             Section("About OBD-II mode") {
-                Text("OBD-II mode reads the values every car reports by law. Subaru-only values such as knock correction, IAM and AVCS are only available with a KKL cable in Subaru SSM mode, on cars that support it.")
+                Text("OBD-II provides standard diagnostic readings. With OpenPort 2.0, choose a matching Forester profile to receive CAN broadcasts. Identify an ECU in Blocks to add supported SSM4 values to Dashboard or Logger.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Button("Connection Type…") { model.showModeChooser = true }

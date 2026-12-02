@@ -5,15 +5,38 @@ public struct DataSet: Sendable {
     public struct Row: Sendable {
         public var t: Double
         public var v: [String: Double]
+        /// Original measurement times on the same time axis as `t`. Empty for
+        /// legacy rows whose values were measured together at the row time.
+        public var measurementTimes: [String: Double]
+        /// Context from preceding acquisitions. Conditions can use these values;
+        /// statistics must not count them as additional measurements.
+        public var carriedKeys: Set<String>
+        /// Non-nil identifies a derived, age-bounded context row, not a raw sample.
+        public var maximumMeasurementAge: TimeInterval?
 
-        public init(t: Double, v: [String: Double]) {
+        public var isCoherentSnapshot: Bool { maximumMeasurementAge != nil }
+
+        public init(t: Double, v: [String: Double], measurementTimes: [String: Double] = [:],
+                    carriedKeys: Set<String> = [], maximumMeasurementAge: TimeInterval? = nil) {
             self.t = t
             self.v = v
+            self.measurementTimes = measurementTimes
+            self.carriedKeys = carriedKeys
+            self.maximumMeasurementAge = maximumMeasurementAge
         }
 
         public subscript(_ key: String) -> Double? {
             guard let x = v[key], x.isFinite else { return nil }
             return x
+        }
+
+        /// An actual observation and its source time. Carried context cannot
+        /// establish an event edge or a later sensor response. Legacy rows use t.
+        public func observation(_ key: String) -> (value: Double, time: Double)? {
+            guard !carriedKeys.contains(key), let value = self[key] else { return nil }
+            let measured = measurementTimes[key] ?? t
+            guard measured.isFinite, measured <= t else { return nil }
+            return (value, measured)
         }
     }
 
@@ -29,7 +52,11 @@ public struct DataSet: Sendable {
 
     public func has(_ key: String) -> Bool { rows.contains { $0[key] != nil } }
 
-    public func values(_ key: String) -> [Double] { rows.compactMap { $0[key] } }
+    /// Actual observations only. Holding a value for a multi-signal condition
+    /// does not increase its sample count or weight in a mean or variance.
+    public func values(_ key: String) -> [Double] {
+        rows.compactMap { $0.observation(key)?.value }
+    }
 
     public func filter(_ predicate: (Row) -> Bool) -> DataSet { DataSet(rows: rows.filter(predicate)) }
 

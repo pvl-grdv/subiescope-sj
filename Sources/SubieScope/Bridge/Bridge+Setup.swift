@@ -570,7 +570,7 @@ extension Bridge {
             chooserSubtitle: "Pick the one that fits your car and your hardware. You can change it any time \(inTheCarMenu).",
             notSure: ModeGuide.notSure.replacingOccurrences(of: "in the Car menu", with: inTheCarMenu),
             cards: [card(.ssm), card(.obd)],
-            coffeeURL: About.coffeeURL.absoluteString, issuesURL: Links.issues.absoluteString)
+            coffeeURL: About.coffeeURL.absoluteString, issuesURL: Links.issues?.absoluteString ?? "")
     }
 
     // MARK: The wizard
@@ -604,10 +604,10 @@ extension Bridge {
             let other: ConnectionMode = mode == .ssm ? .obd : .ssm
             let text: String
             if mode == .ssm {
-                text = "Subaru's own protocol gives you everything the ECU knows: knock, IAM, boost target and hundreds more values, plus all the troubleshooting tests. You need a VAG KKL 409.1 USB cable with an FTDI chip (about €10 to 15). "
+                text = "Legacy Subaru SSM can read values such as knock, IAM and boost target when the ECU and its definitions support them. A VAG KKL 409.1 USB cable with an FTDI chip is one supported option. "
                     + (onWindows ? "Windows installs its driver by itself." : "No driver needed.")
             } else if bluetoothWorks {
-                text = "The standard protocol works on newer Subarus and on other brands, wirelessly. You get the basics (rpm, speed, temperatures, load, fuel trims, boost, trouble codes) but not Subaru-only values such as knock and IAM. You need an ELM327 adapter with Bluetooth 4.0 (BLE), such as the Vgate iCar Pro BLE 4.0."
+                text = "OBD-II reads standard engine values and trouble codes on compatible cars. On macOS, choose native OpenPort CAN or an ELM327 adapter. The initial native profile uses 500 kbit/s CAN with 11-bit identifiers; complete SSM4 and other vehicle modules are not covered."
             } else {
                 text = "The standard protocol works on newer Subarus and on other brands. You get the basics (rpm, speed, temperatures, load, fuel trims, boost, trouble codes) but not Subaru-only values such as knock and IAM. You need an ELM327 adapter with USB or Wi-Fi, or a Bluetooth one that you pair in Windows Settings. An adapter that only has Bluetooth LE (BLE) cannot be used on a PC yet."
             }
@@ -714,7 +714,7 @@ extension Bridge {
             bluetoothAdapters: bluetooth ? model.bleAdapters.prefix(8).map {
                 .init(id: $0.id, name: $0.name, selected: $0.id == selected, looksLikeOBD: $0.looksLikeOBD)
             } : [],
-            ports: model.ports.map {
+            ports: model.elmSerialPorts.map {
                 let id = AppModel.usbAdapterID($0)
                 return .init(id: id, name: AppModel.usbAdapterLabel($0), selected: id == selected, looksLikeOBD: false)
             },
@@ -840,6 +840,16 @@ extension Bridge {
         let computer = Bridge.computer
         let obdPort = "The OBD port is under the dashboard on the driver's side."
         switch model.selectedAdapterKind {
+        case .openPort:
+            return [
+                .init(done: model.cables.filter { $0.chip == .openPort2 }.count == 1,
+                      text: onWindows ? "Native OpenPort requires macOS" : "Connect exactly one OpenPort 2.0",
+                      detail: onWindows
+                        ? "This build's native J2534 engine profile is available on macOS. Choose a supported ELM adapter on Windows."
+                        : "Connect the cable to your Mac and car. The driver selects the attached cable, not a serial-port path."),
+                .init(done: false, text: "Initial engine CAN profile",
+                      detail: "500 kbit/s with 11-bit identifiers. Standard engine OBD-II is supported on compatible ECUs; complete SSM4 and other vehicle modules are not covered."),
+            ]
         case .bluetooth where bluetoothWorks:
             return [
                 .init(done: model.bleStatus.message == nil, text: "Plug the adapter into the car",

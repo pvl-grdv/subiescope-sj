@@ -12,6 +12,7 @@ Both come from the Subaru definitions the RomRaider community keeps, collected b
   scripts/build-car-data.py --cars FILE      uses a local cars_def.xml
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -33,10 +34,10 @@ def year_text(raw):
     return "20" + raw if raw else None
 
 
-def known_ecus():
+def known_ecus(xml):
     transmissions = {"MT": "manual", "AT": "automatic", "MT/AT": "manual or automatic"}
     rows = []
-    for romid in ET.parse(DEFINITIONS).getroot().iter("romid"):
+    for romid in ET.fromstring(xml).iter("romid"):
         field = lambda name: (romid.findtext(name) or "").strip() or None
         if not field("ecuid"):
             continue  # the base definitions are templates, not ROMs
@@ -93,13 +94,23 @@ def write(name, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cars", help="a local cars_def.xml instead of the pinned download")
+    parser.add_argument("--ecu", type=Path, help="a local ecu_defs.xml instead of the pinned RomRaider file")
     args = parser.parse_args()
+    if args.ecu or DEFINITIONS.is_file():
+        ecu_xml = (args.ecu or DEFINITIONS).read_bytes()
+    else:
+        url = ("https://raw.githubusercontent.com/RomRaider/SubaruDefs/"
+               "9b2992eba8133fe5338b89aa77b22c1bb14d6507/RomRaider/ecu/standard/ecu_defs.xml")
+        with urllib.request.urlopen(url, timeout=30) as response:
+            ecu_xml = response.read()
+    if hashlib.sha256(ecu_xml.replace(b"\r", b"")).hexdigest() != "6dc90001bc38ad52aaf2b45d8594b764dd5544bf438ca44d9eb641cec1a5552e":
+        raise ValueError("Unexpected ECU definition revision")
     if args.cars:
         cars_xml = Path(args.cars).read_text(encoding="utf-8")
     else:
         with urllib.request.urlopen(CARS_URL, timeout=30) as response:
             cars_xml = response.read().decode("utf-8")
-    write("known_ecus.json", known_ecus())
+    write("known_ecus.json", known_ecus(ecu_xml))
     write("dyno_cars.json", dyno_cars(cars_xml))
 
 

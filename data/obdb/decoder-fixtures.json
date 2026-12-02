@@ -1,0 +1,264 @@
+{
+  "license": "CC-BY-SA-4.0",
+  "attribution": "OBDb contributors; see manifest.json and LICENSE.",
+  "modifications": "Original single-frame CAN fixtures normalized to already-assembled diagnostic payloads. Other model years only; no fixture validates the target 2017 Forester.",
+  "cases": [
+    {
+      "source_file": "fixtures/2025-cvt-temperature.yaml",
+      "model_year": 2025,
+      "command_id": "7A3.7AB.2210D2",
+      "can_response": "7AB046210D242",
+      "response_header": "7AB",
+      "payload_hex": "6210D242",
+      "expected_values": {
+        "FORESTER_CVT_T": 16
+      }
+    },
+    {
+      "source_file": "fixtures/2025-cvt-temperature.yaml",
+      "model_year": 2025,
+      "command_id": "7A3.7AB.2210D2",
+      "can_response": "7AB046210D293",
+      "response_header": "7AB",
+      "payload_hex": "6210D293",
+      "expected_values": {
+        "FORESTER_CVT_T": 97
+      }
+    },
+    {
+      "source_file": "fixtures/2025-awd-current.yaml",
+      "model_year": 2025,
+      "command_id": "7A3.7AB.2212B5",
+      "can_response": "7AB056212B50000",
+      "response_header": "7AB",
+      "payload_hex": "6212B50000",
+      "expected_values": {
+        "FORESTER_AWD_SOLENOID_ACTUAL_CURRENT": 0
+      }
+    },
+    {
+      "source_file": "fixtures/2025-awd-current.yaml",
+      "model_year": 2025,
+      "command_id": "7A3.7AB.2212B5",
+      "can_response": "7AB056212B50122",
+      "response_header": "7AB",
+      "payload_hex": "6212B50122",
+      "expected_values": {
+        "FORESTER_AWD_SOLENOID_ACTUAL_CURRENT": 290
+      }
+    },
+    {
+      "source_file": "fixtures/2025-awd-current.yaml",
+      "model_year": 2025,
+      "command_id": "7A3.7AB.2212B5",
+      "can_response": "7AB056212B501B3",
+      "response_header": "7AB",
+      "payload_hex": "6212B501B3",
+      "expected_values": {
+        "FORESTER_AWD_SOLENOID_ACTUAL_CURRENT": 435
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B8056210290000",
+      "response_header": "7B8",
+      "payload_hex": "6210290000",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 0
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B805621029000D",
+      "response_header": "7B8",
+      "payload_hex": "621029000D",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 13
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B8056210290011",
+      "response_header": "7B8",
+      "payload_hex": "6210290011",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 17
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B8056210290012",
+      "response_header": "7B8",
+      "payload_hex": "6210290012",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 18
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B8056210290018",
+      "response_header": "7B8",
+      "payload_hex": "6210290018",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 24
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B805621029004B",
+      "response_header": "7B8",
+      "payload_hex": "621029004B",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 75
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B80562102900D4",
+      "response_header": "7B8",
+      "payload_hex": "62102900D4",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 212
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B8056210290112",
+      "response_header": "7B8",
+      "payload_hex": "6210290112",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": 274
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B805621029FFE6",
+      "response_header": "7B8",
+      "payload_hex": "621029FFE6",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": -26
+      }
+    },
+    {
+      "source_file": "fixtures/2015-steering-angle.yaml",
+      "model_year": 2015,
+      "command_id": "7B0.7B8.221029|t=64,fc=1",
+      "can_response": "7B805621029FFFC",
+      "response_header": "7B8",
+      "payload_hex": "621029FFFC",
+      "expected_values": {
+        "FORESTER_STEER_ANGLE": -4
+      }
+    },
+    {
+      "source_file": "fixtures/2016-tire-pressure.yaml",
+      "model_year": 2016,
+      "command_id": "753.75B.221022|t=64,fc=1",
+      "can_response": "75B 07 62 10 22 00 00 00 00 ",
+      "response_header": "75B",
+      "payload_hex": "62102200000000",
+      "expected_values": {
+        "FORESTER_TP_FL": null,
+        "FORESTER_TP_FR": null,
+        "FORESTER_TP_RL": null,
+        "FORESTER_TP_RR": null
+      }
+    },
+    {
+      "source_file": "fixtures/2016-tire-pressure.yaml",
+      "model_year": 2016,
+      "command_id": "753.75B.221022|t=64,fc=1",
+      "can_response": "75B0762102200000092",
+      "response_header": "75B",
+      "payload_hex": "62102200000092",
+      "expected_values": {
+        "FORESTER_TP_RL": 29.2
+      }
+    },
+    {
+      "source_file": "fixtures/2016-tire-pressure.yaml",
+      "model_year": 2016,
+      "command_id": "753.75B.221022|t=64,fc=1",
+      "can_response": "75B0762102200009200",
+      "response_header": "75B",
+      "payload_hex": "62102200009200",
+      "expected_values": {
+        "FORESTER_TP_RR": 29.2
+      }
+    },
+    {
+      "source_file": "fixtures/2016-tire-pressure.yaml",
+      "model_year": 2016,
+      "command_id": "753.75B.221022|t=64,fc=1",
+      "can_response": "75B07621022D0D7D1D9",
+      "response_header": "75B",
+      "payload_hex": "621022D0D7D1D9",
+      "expected_values": {
+        "FORESTER_TP_FL": 41.6,
+        "FORESTER_TP_FR": 43,
+        "FORESTER_TP_RL": 43.4,
+        "FORESTER_TP_RR": 41.8
+      }
+    },
+    {
+      "source_file": "fixtures/2016-tire-pressure.yaml",
+      "model_year": 2016,
+      "command_id": "753.75B.221022|t=64,fc=1",
+      "can_response": "75B07621022D6D9D8CB",
+      "response_header": "75B",
+      "payload_hex": "621022D6D9D8CB",
+      "expected_values": {
+        "FORESTER_TP_FL": 42.8,
+        "FORESTER_TP_FR": 43.4,
+        "FORESTER_TP_RL": 40.6,
+        "FORESTER_TP_RR": 43.2
+      }
+    },
+    {
+      "source_file": "fixtures/2016-tire-pressure.yaml",
+      "model_year": 2016,
+      "command_id": "753.75B.221022|t=64,fc=1",
+      "can_response": "75B07621022D6DAD8CC",
+      "response_header": "75B",
+      "payload_hex": "621022D6DAD8CC",
+      "expected_values": {
+        "FORESTER_TP_FL": 42.8,
+        "FORESTER_TP_FR": 43.6,
+        "FORESTER_TP_RL": 40.8,
+        "FORESTER_TP_RR": 43.2
+      }
+    },
+    {
+      "source_file": "fixtures/2016-tire-pressure.yaml",
+      "model_year": 2016,
+      "command_id": "753.75B.221022|t=64,fc=1",
+      "can_response": "75B07621022D7DAD7CC",
+      "response_header": "75B",
+      "payload_hex": "621022D7DAD7CC",
+      "expected_values": {
+        "FORESTER_TP_FL": 43,
+        "FORESTER_TP_FR": 43.6,
+        "FORESTER_TP_RL": 40.8,
+        "FORESTER_TP_RR": 43
+      }
+    }
+  ]
+}

@@ -68,6 +68,7 @@ struct TransportTests {
         defer { ecu.stop() }
         let port = SerialPort(path: ecu.devicePath)
         try port.open(baud: 4800)
+        defer { port.close() }
         let transport = SSMTransport(port: port)
         transport.responseTimeout = 0.2
         #expect(throws: SSMError.timeout(command: 0xBF, receivedBytes: 6, sawEcho: true)) {

@@ -1,0 +1,103 @@
+name: macOS CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Explicit bash enables GitHub Actions -e -o pipefail for every run step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build and test arm64
+    runs-on: xcode-27
+    timeout-minutes: 35
+    concurrency:
+      group: macos-arm64-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      ARCHS: arm64
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check release tag
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+
+      - name: Verify macOS and toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          sw_vers
+          xcrun --sdk macosx --show-sdk-version
+          test "$(uname -m)" = arm64
+          [[ "$(sw_vers -productVersion)" == 27.* ]]
+
+      - name: Build and verify downloadable app
+        env:
+          SIGN_IDENTITY: "-"
+          BUNDLE_J2534: "1"
+        run: |
+          mkdir -p build
+          scripts/package-macos.sh 2>&1 | tee build/package.log
+
+      - name: Run tests
+        run: scripts/test-macos.sh
+
+      - name: Describe build
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import platform
+          from pathlib import Path
+          info = json.loads(Path("build/SubieScope.app/Contents/Resources/build-info.json").read_text())
+          print("### Downloadable macOS build")
+          print(f'- Architectures: {", ".join(info["architectures"])}')
+          print(f'- Tests and runtime checks executed on: {platform.machine()}')
+          print(f'- macOS runner: {info["build_macos"]}, SDK: {info["macos_sdk"]}')
+          print(f'- App build: {info["build_number"]}')
+          print(f'- Source commit: `{info["source_commit"]}`')
+          print(f'- Executables: {", ".join(info["executables"])}')
+          print("- Bundled OpenPort J2534 driver and libusb; no separate Homebrew install needed.")
+          print("- Ad-hoc signed; not notarized by Apple.")
+          print("- Download the app artifact below; verify its checksums.sha256 before extracting the inner zip.")
+          PY
+
+      - name: Upload app and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SubieScope-macos-arm64-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            build/artifacts/SubieScope-*.zip
+            build/artifacts/SubieScope-*.build-info.json
+            build/artifacts/checksums.sha256
+            build/artifacts/README.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-logs-arm64-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            build/j2534-bridge-test.log
+            build/swift-test.log
+            build/package.log
+            build/libusb-config.log
+            build/openport-driver-test.log
+          if-no-files-found: ignore
+          retention-days: 7

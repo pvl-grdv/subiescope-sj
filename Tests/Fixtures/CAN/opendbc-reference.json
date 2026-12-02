@@ -1,0 +1,7710 @@
+{
+  "upstreamRevision": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+  "source": "Synthetic payloads; original pinned opendbc parser and Signal.get_raw_value. No capture, checksum or vehicle validation.",
+  "vectors": [
+    {
+      "messageID": 2,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 2,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 65535,
+          "rawValue": -1,
+          "value": -0.1
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 2,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 43690,
+          "rawValue": -21846,
+          "value": -2184.6
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 2,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 2184.5
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 2,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 258,
+          "rawValue": 258,
+          "value": 25.8
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": 4.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 16,
+          "rawValue": 16,
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "messageID": 2,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 61823,
+          "rawValue": -3713,
+          "value": -371.3
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 214,
+          "rawValue": 214,
+          "value": 214.0
+        }
+      ]
+    },
+    {
+      "messageID": 208,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Lateral",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 1.0
+        },
+        {
+          "name": "Longitudinal",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 208,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 65535,
+          "rawValue": -1,
+          "value": 0.1
+        },
+        {
+          "name": "Lateral",
+          "rawBits": 65535,
+          "rawValue": -1,
+          "value": 1.0035
+        },
+        {
+          "name": "Longitudinal",
+          "rawBits": 65535,
+          "rawValue": -1,
+          "value": 0.00035
+        }
+      ]
+    },
+    {
+      "messageID": 208,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 43690,
+          "rawValue": -21846,
+          "value": 2184.6
+        },
+        {
+          "name": "Lateral",
+          "rawBits": 43690,
+          "rawValue": -21846,
+          "value": 77.461
+        },
+        {
+          "name": "Longitudinal",
+          "rawBits": 43690,
+          "rawValue": -21846,
+          "value": 7.6461
+        }
+      ]
+    },
+    {
+      "messageID": 208,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": -2184.5
+        },
+        {
+          "name": "Lateral",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": -75.4575
+        },
+        {
+          "name": "Longitudinal",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": -7.64575
+        }
+      ]
+    },
+    {
+      "messageID": 208,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 513,
+          "rawValue": 513,
+          "value": -51.300000000000004
+        },
+        {
+          "name": "Lateral",
+          "rawBits": 2052,
+          "rawValue": 2052,
+          "value": -6.182
+        },
+        {
+          "name": "Longitudinal",
+          "rawBits": 32832,
+          "rawValue": -32704,
+          "value": 11.4464
+        }
+      ]
+    },
+    {
+      "messageID": 208,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Steering_Angle",
+          "rawBits": 32753,
+          "rawValue": 32753,
+          "value": -3275.3
+        },
+        {
+          "name": "Lateral",
+          "rawBits": 4480,
+          "rawValue": 4480,
+          "value": -14.68
+        },
+        {
+          "name": "Longitudinal",
+          "rawBits": 26012,
+          "rawValue": 26012,
+          "value": -9.1042
+        }
+      ]
+    },
+    {
+      "messageID": 209,
+      "payload": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Speed",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 209,
+      "payload": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Speed",
+          "rawBits": 65535,
+          "rawValue": 65535,
+          "value": 3686.34375
+        },
+        {
+          "name": "Brake_Pedal",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 209,
+      "payload": [
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Speed",
+          "rawBits": 43690,
+          "rawValue": 43690,
+          "value": 2457.5625
+        },
+        {
+          "name": "Brake_Pedal",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 209,
+      "payload": [
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Speed",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 1228.78125
+        },
+        {
+          "name": "Brake_Pedal",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 209,
+      "payload": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "signals": [
+        {
+          "name": "Speed",
+          "rawBits": 513,
+          "rawValue": 513,
+          "value": 28.85625
+        },
+        {
+          "name": "Brake_Pedal",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "messageID": 209,
+      "payload": [
+        241,
+        127,
+        128,
+        17
+      ],
+      "signals": [
+        {
+          "name": "Speed",
+          "rawBits": 32753,
+          "rawValue": 32753,
+          "value": 1842.35625
+        },
+        {
+          "name": "Brake_Pedal",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": 128.0
+        }
+      ]
+    },
+    {
+      "messageID": 210,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Related",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Right_Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Left_Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 210,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Brake_Related",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Brake",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "Left_Brake",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 210,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Brake_Related",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Right_Brake",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Left_Brake",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 210,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Related",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Brake",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "Left_Brake",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 210,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Related",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Brake",
+          "rawBits": 64,
+          "rawValue": 64,
+          "value": 64.0
+        },
+        {
+          "name": "Left_Brake",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": 128.0
+        }
+      ]
+    },
+    {
+      "messageID": 210,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Related",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Brake",
+          "rawBits": 156,
+          "rawValue": 156,
+          "value": 156.0
+        },
+        {
+          "name": "Left_Brake",
+          "rawBits": 101,
+          "rawValue": 101,
+          "value": 101.0
+        }
+      ]
+    },
+    {
+      "messageID": 211,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Speed_Counter",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 211,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Speed_Counter",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "Brake_Cruise_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 211,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Speed_Counter",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Brake_Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 211,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Speed_Counter",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "Brake_Cruise_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 211,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Speed_Counter",
+          "rawBits": 16,
+          "rawValue": 16,
+          "value": 16.0
+        },
+        {
+          "name": "Brake_Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 64,
+          "rawValue": 64,
+          "value": 64.0
+        }
+      ]
+    },
+    {
+      "messageID": 211,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Speed_Counter",
+          "rawBits": 214,
+          "rawValue": 214,
+          "value": 214.0
+        },
+        {
+          "name": "Brake_Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 156,
+          "rawValue": 156,
+          "value": 156.0
+        }
+      ]
+    },
+    {
+      "messageID": 212,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "FR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 212,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "FL",
+          "rawBits": 65535,
+          "rawValue": 65535,
+          "value": 3879.672
+        },
+        {
+          "name": "FR",
+          "rawBits": 65535,
+          "rawValue": 65535,
+          "value": 3879.672
+        },
+        {
+          "name": "RL",
+          "rawBits": 65535,
+          "rawValue": 65535,
+          "value": 3879.672
+        },
+        {
+          "name": "RR",
+          "rawBits": 65535,
+          "rawValue": 65535,
+          "value": 3879.672
+        }
+      ]
+    },
+    {
+      "messageID": 212,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "FL",
+          "rawBits": 43690,
+          "rawValue": 43690,
+          "value": 2586.4480000000003
+        },
+        {
+          "name": "FR",
+          "rawBits": 43690,
+          "rawValue": 43690,
+          "value": 2586.4480000000003
+        },
+        {
+          "name": "RL",
+          "rawBits": 43690,
+          "rawValue": 43690,
+          "value": 2586.4480000000003
+        },
+        {
+          "name": "RR",
+          "rawBits": 43690,
+          "rawValue": 43690,
+          "value": 2586.4480000000003
+        }
+      ]
+    },
+    {
+      "messageID": 212,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "FL",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 1293.2240000000002
+        },
+        {
+          "name": "FR",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 1293.2240000000002
+        },
+        {
+          "name": "RL",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 1293.2240000000002
+        },
+        {
+          "name": "RR",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 1293.2240000000002
+        }
+      ]
+    },
+    {
+      "messageID": 212,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "FL",
+          "rawBits": 513,
+          "rawValue": 513,
+          "value": 30.369600000000002
+        },
+        {
+          "name": "FR",
+          "rawBits": 2052,
+          "rawValue": 2052,
+          "value": 121.47840000000001
+        },
+        {
+          "name": "RL",
+          "rawBits": 8208,
+          "rawValue": 8208,
+          "value": 485.91360000000003
+        },
+        {
+          "name": "RR",
+          "rawBits": 32832,
+          "rawValue": 32832,
+          "value": 1943.6544000000001
+        }
+      ]
+    },
+    {
+      "messageID": 212,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "FL",
+          "rawBits": 32753,
+          "rawValue": 32753,
+          "value": 1938.9776000000002
+        },
+        {
+          "name": "FR",
+          "rawBits": 4480,
+          "rawValue": 4480,
+          "value": 265.216
+        },
+        {
+          "name": "RL",
+          "rawBits": 11222,
+          "rawValue": 11222,
+          "value": 664.3424
+        },
+        {
+          "name": "RR",
+          "rawBits": 26012,
+          "rawValue": 26012,
+          "value": 1539.9104
+        }
+      ]
+    },
+    {
+      "messageID": 320,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Throttle_Pedal",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Not_Full_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Off_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Throttle_Cruise",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Throttle_Combo",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Throttle_Body",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Off_Throttle_2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 320,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Throttle_Pedal",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 100.000035
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 3,
+          "rawValue": 3,
+          "value": 3.0
+        },
+        {
+          "name": "Not_Full_Throttle",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 16383,
+          "rawValue": 16383,
+          "value": 16383.0
+        },
+        {
+          "name": "Off_Throttle",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Throttle_Cruise",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "Throttle_Combo",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "Throttle_Body",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "Off_Throttle_2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 127,
+          "rawValue": 127,
+          "value": 127.0
+        }
+      ]
+    },
+    {
+      "messageID": 320,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Throttle_Pedal",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 66.66669
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Not_Full_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 10922,
+          "rawValue": 10922,
+          "value": 10922.0
+        },
+        {
+          "name": "Off_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Throttle_Cruise",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Throttle_Combo",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Throttle_Body",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Off_Throttle_2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 320,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Throttle_Pedal",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 33.333345
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Not_Full_Throttle",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 5461,
+          "rawValue": 5461,
+          "value": 5461.0
+        },
+        {
+          "name": "Off_Throttle",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Throttle_Cruise",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "Throttle_Combo",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "Throttle_Body",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "Off_Throttle_2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 42,
+          "rawValue": 42,
+          "value": 42.0
+        }
+      ]
+    },
+    {
+      "messageID": 320,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Throttle_Pedal",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 0.392157
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Not_Full_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 2052,
+          "rawValue": 2052,
+          "value": 2052.0
+        },
+        {
+          "name": "Off_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Throttle_Cruise",
+          "rawBits": 16,
+          "rawValue": 16,
+          "value": 16.0
+        },
+        {
+          "name": "Throttle_Combo",
+          "rawBits": 32,
+          "rawValue": 32,
+          "value": 32.0
+        },
+        {
+          "name": "Throttle_Body",
+          "rawBits": 64,
+          "rawValue": 64,
+          "value": 64.0
+        },
+        {
+          "name": "Off_Throttle_2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 64,
+          "rawValue": 64,
+          "value": 64.0
+        }
+      ]
+    },
+    {
+      "messageID": 320,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Throttle_Pedal",
+          "rawBits": 241,
+          "rawValue": 241,
+          "value": 94.50983699999999
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 3,
+          "rawValue": 3,
+          "value": 3.0
+        },
+        {
+          "name": "Not_Full_Throttle",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 4480,
+          "rawValue": 4480,
+          "value": 4480.0
+        },
+        {
+          "name": "Off_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Throttle_Cruise",
+          "rawBits": 214,
+          "rawValue": 214,
+          "value": 214.0
+        },
+        {
+          "name": "Throttle_Combo",
+          "rawBits": 43,
+          "rawValue": 43,
+          "value": 43.0
+        },
+        {
+          "name": "Throttle_Body",
+          "rawBits": 156,
+          "rawValue": 156,
+          "value": 156.0
+        },
+        {
+          "name": "Off_Throttle_2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 50,
+          "rawValue": 50,
+          "value": 50.0
+        }
+      ]
+    },
+    {
+      "messageID": 321,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Engine_Torque",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Engine_Stop",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wheel_Torque",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 321,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Engine_Torque",
+          "rawBits": 32767,
+          "rawValue": 32767,
+          "value": 32767.0
+        },
+        {
+          "name": "Engine_Stop",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Wheel_Torque",
+          "rawBits": 4095,
+          "rawValue": 4095,
+          "value": 4095.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 4095,
+          "rawValue": 4095,
+          "value": 4095.0
+        }
+      ]
+    },
+    {
+      "messageID": 321,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Engine_Torque",
+          "rawBits": 10922,
+          "rawValue": 10922,
+          "value": 10922.0
+        },
+        {
+          "name": "Engine_Stop",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Wheel_Torque",
+          "rawBits": 2730,
+          "rawValue": 2730,
+          "value": 2730.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 2730,
+          "rawValue": 2730,
+          "value": 2730.0
+        }
+      ]
+    },
+    {
+      "messageID": 321,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Engine_Torque",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 21845.0
+        },
+        {
+          "name": "Engine_Stop",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wheel_Torque",
+          "rawBits": 1365,
+          "rawValue": 1365,
+          "value": 1365.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 1365,
+          "rawValue": 1365,
+          "value": 1365.0
+        }
+      ]
+    },
+    {
+      "messageID": 321,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Engine_Torque",
+          "rawBits": 513,
+          "rawValue": 513,
+          "value": 513.0
+        },
+        {
+          "name": "Engine_Stop",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wheel_Torque",
+          "rawBits": 2052,
+          "rawValue": 2052,
+          "value": 2052.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 16,
+          "rawValue": 16,
+          "value": 16.0
+        }
+      ]
+    },
+    {
+      "messageID": 321,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Engine_Torque",
+          "rawBits": 32753,
+          "rawValue": 32753,
+          "value": 32753.0
+        },
+        {
+          "name": "Engine_Stop",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wheel_Torque",
+          "rawBits": 384,
+          "rawValue": 384,
+          "value": 384.0
+        },
+        {
+          "name": "Engine_RPM",
+          "rawBits": 3030,
+          "rawValue": 3030,
+          "value": 3030.0
+        }
+      ]
+    },
+    {
+      "messageID": 324,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "OnOffButton",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SET_BUTTON",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RES_BUTTON",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Button",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 324,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "OnOffButton",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "SET_BUTTON",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "RES_BUTTON",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Button",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 324,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "OnOffButton",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SET_BUTTON",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "RES_BUTTON",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Button",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 324,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "OnOffButton",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "SET_BUTTON",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RES_BUTTON",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Button",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 324,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "OnOffButton",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SET_BUTTON",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RES_BUTTON",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Button",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 324,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "OnOffButton",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SET_BUTTON",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RES_BUTTON",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Button",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pedal_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 328,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Manual_Gear",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Transmission_Engine",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Gear",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Gear_2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Paddle_Shift",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 328,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Manual_Gear",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Transmission_Engine",
+          "rawBits": 32767,
+          "rawValue": 32767,
+          "value": 32767.0
+        },
+        {
+          "name": "Gear",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Gear_2",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Paddle_Shift",
+          "rawBits": 3,
+          "rawValue": 3,
+          "value": 3.0
+        }
+      ]
+    },
+    {
+      "messageID": 328,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Manual_Gear",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "Transmission_Engine",
+          "rawBits": 10922,
+          "rawValue": 10922,
+          "value": 10922.0
+        },
+        {
+          "name": "Gear",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "Gear_2",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "Paddle_Shift",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "messageID": 328,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Manual_Gear",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Transmission_Engine",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 21845.0
+        },
+        {
+          "name": "Gear",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Gear_2",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Paddle_Shift",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 328,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Manual_Gear",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Transmission_Engine",
+          "rawBits": 2052,
+          "rawValue": 2052,
+          "value": 2052.0
+        },
+        {
+          "name": "Gear",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Gear_2",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": 4.0
+        },
+        {
+          "name": "Paddle_Shift",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 328,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Manual_Gear",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Transmission_Engine",
+          "rawBits": 4480,
+          "rawValue": 4480,
+          "value": 4480.0
+        },
+        {
+          "name": "Gear",
+          "rawBits": 12,
+          "rawValue": 12,
+          "value": 12.0
+        },
+        {
+          "name": "Gear_2",
+          "rawBits": 9,
+          "rawValue": 9,
+          "value": 9.0
+        },
+        {
+          "name": "Paddle_Shift",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "messageID": 329,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 329,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 329,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 329,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 329,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 329,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 336,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure_Right",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Pressure_Left",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 336,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure_Right",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "Brake_Pressure_Left",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 336,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure_Right",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Brake_Pressure_Left",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 336,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure_Right",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "Brake_Pressure_Left",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 336,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure_Right",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Brake_Pressure_Left",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "messageID": 336,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure_Right",
+          "rawBits": 241,
+          "rawValue": 241,
+          "value": 241.0
+        },
+        {
+          "name": "Brake_Pressure_Left",
+          "rawBits": 127,
+          "rawValue": 127,
+          "value": 127.0
+        }
+      ]
+    },
+    {
+      "messageID": 338,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Runlights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Headlights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Highbeam",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wiper",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 338,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Brake_Light",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Runlights",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Headlights",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Highbeam",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Wiper",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 338,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Runlights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Headlights",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Highbeam",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wiper",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 338,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Brake_Light",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Runlights",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Headlights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Highbeam",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Wiper",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 338,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake_Light",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Runlights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Headlights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Highbeam",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wiper",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 338,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Brake_Light",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Runlights",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Headlights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Highbeam",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Wiper",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 352,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Brake_Lights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SET_1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 352,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure",
+          "rawBits": 65535,
+          "rawValue": 65535,
+          "value": 65535.0
+        },
+        {
+          "name": "Cruise_Brake_Lights",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "SET_1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 352,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure",
+          "rawBits": 43690,
+          "rawValue": 43690,
+          "value": 43690.0
+        },
+        {
+          "name": "Cruise_Brake_Lights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "SET_1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 352,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 21845.0
+        },
+        {
+          "name": "Cruise_Brake_Lights",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SET_1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 352,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure",
+          "rawBits": 513,
+          "rawValue": 513,
+          "value": 513.0
+        },
+        {
+          "name": "Cruise_Brake_Lights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SET_1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": 128.0
+        }
+      ]
+    },
+    {
+      "messageID": 352,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Brake_Pressure",
+          "rawBits": 32753,
+          "rawValue": 32753,
+          "value": 32753.0
+        },
+        {
+          "name": "Cruise_Brake_Lights",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "SET_1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": 4.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 101,
+          "rawValue": 101,
+          "value": 101.0
+        }
+      ]
+    },
+    {
+      "messageID": 353,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Cruise_Throttle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Distance_Swap",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Standstill",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Close_Distance",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Standstill_2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal5",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal6",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Button",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal7",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 353,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Cruise_Throttle",
+          "rawBits": 4095,
+          "rawValue": 4095,
+          "value": 4095.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Distance_Swap",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Standstill",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Close_Distance",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 4.999785
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 511,
+          "rawValue": 511,
+          "value": 511.0
+        },
+        {
+          "name": "Standstill_2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal5",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Signal6",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Button",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Signal7",
+          "rawBits": 31,
+          "rawValue": 31,
+          "value": 31.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 353,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Cruise_Throttle",
+          "rawBits": 2730,
+          "rawValue": 2730,
+          "value": 2730.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Distance_Swap",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Standstill",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Close_Distance",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 3.33319
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Standstill_2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal5",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Signal6",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Button",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Signal7",
+          "rawBits": 21,
+          "rawValue": 21,
+          "value": 21.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 353,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Cruise_Throttle",
+          "rawBits": 1365,
+          "rawValue": 1365,
+          "value": 1365.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Distance_Swap",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Standstill",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Close_Distance",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 1.666595
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 341,
+          "rawValue": 341,
+          "value": 341.0
+        },
+        {
+          "name": "Standstill_2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Signal5",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Signal6",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Button",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Signal7",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 353,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Cruise_Throttle",
+          "rawBits": 513,
+          "rawValue": 513,
+          "value": 513.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Distance_Swap",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Standstill",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Close_Distance",
+          "rawBits": 8,
+          "rawValue": 8,
+          "value": 0.156856
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 16,
+          "rawValue": 16,
+          "value": 16.0
+        },
+        {
+          "name": "Standstill_2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal5",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Signal6",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Button",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal7",
+          "rawBits": 8,
+          "rawValue": 8,
+          "value": 8.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": 128.0
+        }
+      ]
+    },
+    {
+      "messageID": 353,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Cruise_Throttle",
+          "rawBits": 4081,
+          "rawValue": 4081,
+          "value": 4081.0
+        },
+        {
+          "name": "Signal1",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal2",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Brake_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Distance_Swap",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Standstill",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal3",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Close_Distance",
+          "rawBits": 17,
+          "rawValue": 17,
+          "value": 0.333319
+        },
+        {
+          "name": "Signal4",
+          "rawBits": 470,
+          "rawValue": 470,
+          "value": 470.0
+        },
+        {
+          "name": "Standstill_2",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Fault",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Signal5",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Signal6",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Button",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": 4.0
+        },
+        {
+          "name": "Signal7",
+          "rawBits": 19,
+          "rawValue": 19,
+          "value": 19.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 101,
+          "rawValue": 101,
+          "value": 101.0
+        }
+      ]
+    },
+    {
+      "messageID": 354,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_RPM",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 354,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Brake",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_RPM",
+          "rawBits": 65535,
+          "rawValue": 65535,
+          "value": 65535.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        }
+      ]
+    },
+    {
+      "messageID": 354,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_RPM",
+          "rawBits": 43690,
+          "rawValue": 43690,
+          "value": 43690.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "messageID": 354,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Brake",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_RPM",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": 21845.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "messageID": 354,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_RPM",
+          "rawBits": 2052,
+          "rawValue": 2052,
+          "value": 2052.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 16,
+          "rawValue": 16,
+          "value": 16.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 354,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Brake",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_RPM",
+          "rawBits": 4480,
+          "rawValue": 4480,
+          "value": 4480.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 214,
+          "rawValue": 214,
+          "value": 214.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "messageID": 355,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Not_Ready_Startup",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated_Dash",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Set_Speed",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Far_Distance",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 355,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Not_Ready_Startup",
+          "rawBits": 3,
+          "rawValue": 3,
+          "value": 3.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated_Dash",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Set_Speed",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "Brake",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Far_Distance",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 75.0
+        }
+      ]
+    },
+    {
+      "messageID": 355,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Not_Ready_Startup",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated_Dash",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Set_Speed",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "Brake",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Far_Distance",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 50.0
+        }
+      ]
+    },
+    {
+      "messageID": 355,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Not_Ready_Startup",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Cruise_Activated_Dash",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Set_Speed",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Far_Distance",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 25.0
+        }
+      ]
+    },
+    {
+      "messageID": 355,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Not_Ready_Startup",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated_Dash",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Set_Speed",
+          "rawBits": 8,
+          "rawValue": 8,
+          "value": 8.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Brake",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Far_Distance",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 355,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Not_Ready_Startup",
+          "rawBits": 3,
+          "rawValue": 3,
+          "value": 3.0
+        },
+        {
+          "name": "Cruise_On",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Activated_Dash",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Cruise_Set_Speed",
+          "rawBits": 17,
+          "rawValue": 17,
+          "value": 17.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 3,
+          "rawValue": 3,
+          "value": 3.0
+        },
+        {
+          "name": "Brake",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Car_Follow",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Far_Distance",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 25.0
+        }
+      ]
+    },
+    {
+      "messageID": 356,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Command",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 356,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "LKAS_Command",
+          "rawBits": 8191,
+          "rawValue": -1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 356,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "LKAS_Command",
+          "rawBits": 2730,
+          "rawValue": 2730,
+          "value": -2730.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 356,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "LKAS_Command",
+          "rawBits": 5461,
+          "rawValue": -2731,
+          "value": 2731.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 356,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Command",
+          "rawBits": 1026,
+          "rawValue": 1026,
+          "value": -1026.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": 128.0
+        }
+      ]
+    },
+    {
+      "messageID": 356,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Command",
+          "rawBits": 127,
+          "rawValue": 127,
+          "value": -127.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Checksum",
+          "rawBits": 101,
+          "rawValue": 101,
+          "value": 101.0
+        }
+      ]
+    },
+    {
+      "messageID": 359,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "All_depart_2015",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Right_Line_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Left_Line_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig2All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Inactive_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart_Front",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig2Right_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Left_Depart_Front",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig3All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 359,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "All_depart_2015",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Line_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Left_Line_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig1All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig2All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Inactive_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig1Right_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig1Right_Depart_Front",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig2Right_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Left_Depart_Front",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig3All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 359,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "All_depart_2015",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Right_Line_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Left_Line_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig1All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig2All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Inactive_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig1Right_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart_Front",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig2Right_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Left_Depart_Front",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig3All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 359,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "All_depart_2015",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Line_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Left_Line_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig2All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Inactive_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig1Right_Depart_Front",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig2Right_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Left_Depart_Front",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig3All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 359,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "All_depart_2015",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Line_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Left_Line_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig2All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Inactive_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart_Front",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig2Right_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Left_Depart_Front",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig3All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 359,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "All_depart_2015",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Right_Line_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Left_Line_2017",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig2All_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LKAS_Inactive_2017",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LKAS_Active",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig1Right_Depart_Front",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Sig2Right_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Left_Depart_Front",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Sig3All_Depart",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 604,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "State",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_ADJACENT",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_ADJACENT",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_APPROACHING",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_APPROACHING",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 604,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "State",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_ADJACENT",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "L_ADJACENT",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_APPROACHING",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "L_APPROACHING",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_RCTA",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "L_RCTA",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 604,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 2,
+          "rawValue": 2,
+          "value": 2.0
+        },
+        {
+          "name": "State",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_ADJACENT",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_ADJACENT",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_APPROACHING",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_APPROACHING",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_RCTA",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 604,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "State",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_ADJACENT",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "L_ADJACENT",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_APPROACHING",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "L_APPROACHING",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_RCTA",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "L_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 604,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "State",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_ADJACENT",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_ADJACENT",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_APPROACHING",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_APPROACHING",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "R_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 604,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "State",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_ADJACENT",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_ADJACENT",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_APPROACHING",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_APPROACHING",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "R_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "L_RCTA",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 642,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SEATBELT_FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LEFT_BLINKER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RIGHT_BLINKER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 642,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        },
+        {
+          "name": "SEATBELT_FL",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LEFT_BLINKER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "RIGHT_BLINKER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 642,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        },
+        {
+          "name": "SEATBELT_FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LEFT_BLINKER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RIGHT_BLINKER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 642,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        },
+        {
+          "name": "SEATBELT_FL",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LEFT_BLINKER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "RIGHT_BLINKER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 642,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "SEATBELT_FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "LEFT_BLINKER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RIGHT_BLINKER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 642,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "COUNTER",
+          "rawBits": 7,
+          "rawValue": 7,
+          "value": 7.0
+        },
+        {
+          "name": "SEATBELT_FL",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "LEFT_BLINKER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "RIGHT_BLINKER",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 864,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Oil_Temp",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": -40.0
+        },
+        {
+          "name": "Coolant_Temp",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": -40.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Saved_Speed",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 864,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Oil_Temp",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 215.0
+        },
+        {
+          "name": "Coolant_Temp",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 215.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Saved_Speed",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        }
+      ]
+    },
+    {
+      "messageID": 864,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Oil_Temp",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 130.0
+        },
+        {
+          "name": "Coolant_Temp",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 130.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Saved_Speed",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        }
+      ]
+    },
+    {
+      "messageID": 864,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Oil_Temp",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 45.0
+        },
+        {
+          "name": "Coolant_Temp",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 45.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Saved_Speed",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        }
+      ]
+    },
+    {
+      "messageID": 864,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Oil_Temp",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": -36.0
+        },
+        {
+          "name": "Coolant_Temp",
+          "rawBits": 8,
+          "rawValue": 8,
+          "value": -32.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Saved_Speed",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": 128.0
+        }
+      ]
+    },
+    {
+      "messageID": 864,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Oil_Temp",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": 88.0
+        },
+        {
+          "name": "Coolant_Temp",
+          "rawBits": 17,
+          "rawValue": 17,
+          "value": -23.0
+        },
+        {
+          "name": "Cruise_Activated",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Saved_Speed",
+          "rawBits": 101,
+          "rawValue": 101,
+          "value": 101.0
+        }
+      ]
+    },
+    {
+      "messageID": 866,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 866,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 866,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 866,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 866,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 866,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": []
+    },
+    {
+      "messageID": 880,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Steering_Voltage_Flat",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 880,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Steering_Voltage_Flat",
+          "rawBits": 255,
+          "rawValue": 255,
+          "value": 255.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 2047,
+          "rawValue": -1,
+          "value": 1.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 15,
+          "rawValue": 15,
+          "value": 15.0
+        }
+      ]
+    },
+    {
+      "messageID": 880,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Steering_Voltage_Flat",
+          "rawBits": 170,
+          "rawValue": 170,
+          "value": 170.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 1365,
+          "rawValue": -683,
+          "value": 683.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 10,
+          "rawValue": 10,
+          "value": 10.0
+        }
+      ]
+    },
+    {
+      "messageID": 880,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Steering_Voltage_Flat",
+          "rawBits": 85,
+          "rawValue": 85,
+          "value": 85.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 682,
+          "rawValue": 682,
+          "value": -682.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 5,
+          "rawValue": 5,
+          "value": 5.0
+        }
+      ]
+    },
+    {
+      "messageID": 880,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Steering_Voltage_Flat",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": -128.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 880,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Steering_Voltage_Flat",
+          "rawBits": 241,
+          "rawValue": 241,
+          "value": 241.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 1712,
+          "rawValue": -336,
+          "value": 336.0
+        },
+        {
+          "name": "COUNTER",
+          "rawBits": 11,
+          "rawValue": 11,
+          "value": 11.0
+        }
+      ]
+    },
+    {
+      "messageID": 881,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Steering_Motor_Flat",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Steer_Torque_Output",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Steer_Error_1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Steering_Angle",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 881,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Steering_Motor_Flat",
+          "rawBits": 1023,
+          "rawValue": 1023,
+          "value": 32736.0
+        },
+        {
+          "name": "Steer_Torque_Output",
+          "rawBits": 2047,
+          "rawValue": -1,
+          "value": 32.0
+        },
+        {
+          "name": "Steer_Error_1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 2047,
+          "rawValue": -1,
+          "value": 1.0
+        },
+        {
+          "name": "Steering_Angle",
+          "rawBits": 65535,
+          "rawValue": -1,
+          "value": 0.033
+        }
+      ]
+    },
+    {
+      "messageID": 881,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Steering_Motor_Flat",
+          "rawBits": 682,
+          "rawValue": 682,
+          "value": 21824.0
+        },
+        {
+          "name": "Steer_Torque_Output",
+          "rawBits": 682,
+          "rawValue": 682,
+          "value": -21824.0
+        },
+        {
+          "name": "Steer_Error_1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 1365,
+          "rawValue": -683,
+          "value": 683.0
+        },
+        {
+          "name": "Steering_Angle",
+          "rawBits": 43690,
+          "rawValue": -21846,
+          "value": 720.918
+        }
+      ]
+    },
+    {
+      "messageID": 881,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Steering_Motor_Flat",
+          "rawBits": 341,
+          "rawValue": 341,
+          "value": 10912.0
+        },
+        {
+          "name": "Steer_Torque_Output",
+          "rawBits": 1365,
+          "rawValue": -683,
+          "value": 21856.0
+        },
+        {
+          "name": "Steer_Error_1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 682,
+          "rawValue": 682,
+          "value": -682.0
+        },
+        {
+          "name": "Steering_Angle",
+          "rawBits": 21845,
+          "rawValue": 21845,
+          "value": -720.885
+        }
+      ]
+    },
+    {
+      "messageID": 881,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Steering_Motor_Flat",
+          "rawBits": 513,
+          "rawValue": 513,
+          "value": 16416.0
+        },
+        {
+          "name": "Steer_Torque_Output",
+          "rawBits": 4,
+          "rawValue": 4,
+          "value": -128.0
+        },
+        {
+          "name": "Steer_Error_1",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 128,
+          "rawValue": 128,
+          "value": -128.0
+        },
+        {
+          "name": "Steering_Angle",
+          "rawBits": 16416,
+          "rawValue": 16416,
+          "value": -541.7280000000001
+        }
+      ]
+    },
+    {
+      "messageID": 881,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Steering_Motor_Flat",
+          "rawBits": 1009,
+          "rawValue": 1009,
+          "value": 32288.0
+        },
+        {
+          "name": "Steer_Torque_Output",
+          "rawBits": 384,
+          "rawValue": 384,
+          "value": -12288.0
+        },
+        {
+          "name": "Steer_Error_1",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "Steer_Torque_Sensor",
+          "rawBits": 1712,
+          "rawValue": -336,
+          "value": 336.0
+        },
+        {
+          "name": "Steering_Angle",
+          "rawBits": 39979,
+          "rawValue": -25557,
+          "value": 843.3810000000001
+        }
+      ]
+    },
+    {
+      "messageID": 884,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "DOOR_OPEN_FR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_Hatch",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 884,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "DOOR_OPEN_FR",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_FL",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_RL",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_RR",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_Hatch",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 884,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "DOOR_OPEN_FR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_FL",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_RL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RR",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_Hatch",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 884,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "DOOR_OPEN_FR",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RL",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_RR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_Hatch",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 884,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "DOOR_OPEN_FR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RR",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_Hatch",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 884,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "DOOR_OPEN_FR",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        },
+        {
+          "name": "DOOR_OPEN_FL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RL",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_RR",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        },
+        {
+          "name": "DOOR_OPEN_Hatch",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 977,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "UNITS",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 977,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "UNITS",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 977,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "UNITS",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 977,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "UNITS",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 977,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "UNITS",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 977,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "UNITS",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 1745,
+      "payload": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "signals": [
+        {
+          "name": "Units",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 1745,
+      "payload": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "signals": [
+        {
+          "name": "Units",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 1745,
+      "payload": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "signals": [
+        {
+          "name": "Units",
+          "rawBits": 1,
+          "rawValue": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "messageID": 1745,
+      "payload": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ],
+      "signals": [
+        {
+          "name": "Units",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 1745,
+      "payload": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "signals": [
+        {
+          "name": "Units",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "messageID": 1745,
+      "payload": [
+        241,
+        127,
+        128,
+        17,
+        214,
+        43,
+        156,
+        101
+      ],
+      "signals": [
+        {
+          "name": "Units",
+          "rawBits": 0,
+          "rawValue": 0,
+          "value": 0.0
+        }
+      ]
+    }
+  ]
+}

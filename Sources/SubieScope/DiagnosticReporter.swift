@@ -10,7 +10,10 @@ enum DiagnosticReporter {
                      "Demo: \(model.isDemo ? "yes" : "no")"]
         if model.mode == .obd {
             lines.append("Adapter: \(model.isDemo ? "simulated" : model.selectedAdapterLabel)")
-            if let info = model.obdInfo {
+            if let profile = model.activePassiveProfile {
+                lines.append("Vehicle profile: \(profile.title)")
+                lines.append("Bus protocol: CAN 500 kbit/s, 11-bit identifiers")
+            } else if let info = model.obdInfo {
                 lines.append("Adapter version: \(info.adapter)")
                 lines.append("Bus protocol: \(info.protocolName.isEmpty ? "unknown" : info.protocolName)")
                 lines.append("Supported values: \(info.supportedPIDs.count)")
@@ -27,7 +30,7 @@ enum DiagnosticReporter {
             lines.append("Cable: \(model.isDemo ? "simulated" : model.selectedPortLabel)")
             if let id = model.identity { lines.append("ECU ID: \(id.ecuID)") }
         }
-        lines.append("Samples per second: \(String(format: "%.1f", model.samplesPerSecond))")
+        lines.append("\(model.activePassiveProfile == nil ? "Samples" : "Diagnostic samples") per second: \(String(format: "%.1f", model.samplesPerSecond))")
         if let error = model.pollError { lines.append("Last poll error: \(error)") }
         return lines
     }
@@ -59,16 +62,20 @@ enum DiagnosticReporter {
         }
     }
 
-    /// Opens a new email to the developer with the report attached.
+    /// Lets the user save and review a report, then opens this fork's issue page.
+    /// The report is never uploaded or sent automatically.
     static func send(model: AppModel) {
         guard let url = build(model: model) else { return }
-        let subject = "SubieScope \(version()) diagnostic report"
-        let body = "Hi Marvin,\n\nHere is a diagnostic report from SubieScope. What happened (and what car and adapter or cable I use):\n\n\n"
-        if !Desktop.composeEmail(to: Links.supportEmail, subject: subject, body: body, attachment: url) {
-            // No mail app set up: leave the file where it can be found and say what to do with it.
-            Desktop.reveal(url)
-            alert("The report is ready",
-                  "\(Desktop.noMailApp), so the report is shown in \(Desktop.fileBrowser). Please email it to \(Links.supportEmail), or attach it to a report on GitHub.")
+        guard let destination = Desktop.chooseSaveLocation(suggestedName: url.lastPathComponent) else { return }
+        do {
+            try? FileManager.default.removeItem(at: destination)
+            try FileManager.default.copyItem(at: url, to: destination)
+            Desktop.reveal(destination)
+            alert("Review the saved report",
+                  "Review the saved report before sharing it on the issue tracker.")
+            if let issues = Links.issues { Desktop.open(issues) }
+        } catch {
+            alert("Could not save the report", error.localizedDescription)
         }
     }
 

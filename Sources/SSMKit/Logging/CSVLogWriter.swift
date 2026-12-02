@@ -24,13 +24,16 @@ public final class CSVLogWriter {
     private var pending = Data()
     private var start: Date?
 
-    public init(url: URL, columns: [Column]) throws {
+    /// An explicit origin preserves capture times when independent sources deliver rows out of order.
+    public init(url: URL, columns: [Column], startTime: Date? = nil, observationRows: Bool = false) throws {
+        self.start = startTime
         self.url = url
         self.columns = columns
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         FileManager.default.createFile(atPath: url.path, contents: nil)
         handle = try FileHandle(forWritingTo: url)
-        let header = (["Time (msec)"] + columns.map { Self.escape($0.header) }).joined(separator: ",") + "\r\n"
+        let timeHeader = observationRows ? RecordedLog.observationTimeHeader : "Time (msec)"
+        let header = ([timeHeader] + columns.map { Self.escape($0.header) }).joined(separator: ",") + "\r\n"
         pending.append(Data(header.utf8))
     }
 

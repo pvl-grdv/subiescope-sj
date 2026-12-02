@@ -161,12 +161,15 @@ enum Checks {
             var times: [Double] = []
             var closedAt: Double?
             var wasOpen = false
+            var lastThrottleTime: Double?
             for r in ds.rows {
-                guard let th = r["throttle"] else { continue }
-                if th > 20 { wasOpen = true; closedAt = nil }
-                if wasOpen && th < 3 && closedAt == nil { closedAt = r.t; wasOpen = false }
-                if let c = closedAt, let l = r["lambda"], l > 1.2 {
-                    times.append(r.t - c)
+                if let th = r.observation("throttle"), lastThrottleTime.map({ th.time > $0 }) ?? true {
+                    lastThrottleTime = th.time
+                    if th.value > 20 { wasOpen = true; closedAt = nil }
+                    if wasOpen && th.value < 3 && closedAt == nil { closedAt = th.time; wasOpen = false }
+                }
+                if let c = closedAt, let lambda = r.observation("lambda"), lambda.time >= c, lambda.value > 1.2 {
+                    times.append(lambda.time - c)
                     closedAt = nil
                 }
             }
@@ -633,6 +636,8 @@ enum Checks {
 
     // MARK: Charging
 
+    static let normalChargingVoltage = 13.4...14.9
+
     static func batteryEngineOff(_ ds: DataSet) -> [Finding] {
         guard let v = ds.mean("battery") else { return [] }
         if v >= 12.4 { return [Finding(.pass, "Battery is charged", "Engine off it should read 12.4 V or more (12.6 V when fully charged).", measured: fmt(v, 2, "V"))] }
@@ -649,7 +654,7 @@ enum Checks {
                             measured: fmt(v, 2, "V"))]
         }
         if v > 15.0 { return [Finding(.fail, "Overcharging", "Above 15 V damages the battery and electronics: voltage regulator fault.", measured: fmt(v, 2, "V"))] }
-        if v >= 13.4 { return [Finding(.pass, "Alternator is charging", "13.4–14.9 V is normal with the engine running.", measured: fmt(v, 2, "V"))] }
+        if v >= normalChargingVoltage.lowerBound { return [Finding(.pass, "Alternator is charging", "13.4–14.9 V is normal with the engine running.", measured: fmt(v, 2, "V"))] }
         return [Finding(v < 13.0 ? .fail : .warning, "Charging voltage is low",
                         "Check the alternator, its belt and the battery terminals. Some ECUs lower the charge voltage when the battery is full, so recheck after switching on loads.",
                         measured: fmt(v, 2, "V"))]

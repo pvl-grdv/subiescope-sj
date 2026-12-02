@@ -1,11 +1,12 @@
 /// How a value is shown on the dashboard: which kind of gauge, and how many cells of the grid it takes.
 enum GaugeStyle: String, Codable, CaseIterable, Identifiable {
-    case dial, digital, bar, graph
+    case dial, needle, digital, bar, graph
     var id: String { rawValue }
 
     var label: String {
         switch self {
         case .dial: return "Dial"
+        case .needle: return "Needle"
         case .digital: return "Digital"
         case .bar: return "Bar"
         case .graph: return "Graph"
@@ -14,7 +15,7 @@ enum GaugeStyle: String, Codable, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .dial: return "gauge.with.dots.needle.33percent"
+        case .dial, .needle: return "gauge.with.dots.needle.33percent"
         case .digital: return "textformat.123"
         case .bar: return "chart.bar.fill"
         case .graph: return "chart.xyaxis.line"

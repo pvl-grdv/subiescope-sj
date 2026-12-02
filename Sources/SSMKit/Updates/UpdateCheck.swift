@@ -72,24 +72,46 @@ public struct UpdateRelease: Equatable, Identifiable, Sendable {
     }
 }
 
-/// Asks GitHub for the newest SubieScope release.
-public enum UpdateCheck {
-    /// Drafts and pre-releases are never "latest", so this only ever answers a finished release.
-    static let latestRelease = URL(string: "https://api.github.com/repos/marvin-socialista/subiescope/releases/latest")!
+/// Repository selected by the distributor when building this application.
+package enum ProjectRepository {
+    static var slug: String? {
+        #if os(Windows)
+        guard let folder = Bundle.main.executableURL?.deletingLastPathComponent(),
+              let stored = try? String(contentsOf: folder.appendingPathComponent("repository.txt"), encoding: .utf8)
+        else { return nil }
+        #else
+        guard let stored = Bundle.main.object(forInfoDictionaryKey: "SubieScopeRepository") as? String else { return nil }
+        #endif
+        let value = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard value.range(of: #"\A[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\.{1,2}\z)[A-Za-z0-9._-]{1,100}\z"#,
+                          options: .regularExpression) != nil else { return nil }
+        return value
+    }
 
+    package static var url: URL? { slug.flatMap { URL(string: "https://github.com/\($0)") } }
+}
+
+/// Asks the configured GitHub repository for its newest published release.
+public enum UpdateCheck {
     public enum CheckError: Error, LocalizedError {
         case server(Int)
         case unreadable
+        case unconfigured
 
         public var errorDescription: String? {
             switch self {
             case .server(let status): return "GitHub answered with an error (\(status))."
+            case .unconfigured: return "This build has no release repository configured."
             case .unreadable: return "GitHub's answer could not be read."
             }
         }
     }
 
     public static func latest() async throws -> UpdateRelease {
+        guard let slug = ProjectRepository.slug,
+              let latestRelease = URL(string: "https://api.github.com/repos/\(slug)/releases/latest") else {
+            throw CheckError.unconfigured
+        }
         var request = URLRequest(url: latestRelease, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         let (data, response) = try await URLSession.shared.data(for: request)

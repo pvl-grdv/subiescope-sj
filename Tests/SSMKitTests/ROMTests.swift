@@ -90,11 +90,46 @@ struct ROMTests {
         #expect(same == rom)
     }
 
+    @Test func emptyChecksumTableCannotBeVerifiedOrCorrected() {
+        let rom = ROMImage(data: [UInt8](repeating: 0, count: ROMImage.Size.m1.rawValue))
+        #expect(throws: (any Error).self) { try SubaruChecksum.verifyPetrol(rom) }
+        #expect(throws: (any Error).self) { try SubaruChecksum.correctPetrol(rom) }
+    }
+
+    @Test func malformedRegionsCannotBeVerifiedOrCorrected() throws {
+        let start: UInt32 = 0x1000
+        let table = try #require(SubaruChecksum.Layout.petrol(for: .m1)).tableStart
+        for end in [start - 4, start, start + 3, UInt32(ROMImage.Size.m1.rawValue + 4)] {
+            var data = Self.makeROM().data
+            Self.putBE(&data, table + 4, end)
+            Self.putBE(&data, table + 8, SubaruChecksum.magic)
+            let rom = ROMImage(data: data)
+            #expect(throws: (any Error).self) { try SubaruChecksum.verifyPetrol(rom) }
+            #expect(throws: (any Error).self) { try SubaruChecksum.correctPetrol(rom) }
+        }
+    }
+
+    @Test func regionsSkippedByTheChecksumAlgorithmDoNotCountAsVerified() throws {
+        var data = Self.makeROM().data
+        let table = try #require(SubaruChecksum.Layout.petrol(for: .m1)).tableStart
+        Self.putBE(&data, table + 12, 0x1100)
+        Self.putBE(&data, table + 16, 0x1140)
+        let mixed = try #require(try SubaruChecksum.verifyPetrol(ROMImage(data: data)))
+        #expect(mixed.ok)
+        #expect(mixed.records.filter { !$0.isBlank }.count == 1)
+
+        Self.putBE(&data, table + 8, SubaruChecksum.magic)
+        let skipped = ROMImage(data: data)
+        #expect(throws: (any Error).self) { try SubaruChecksum.verifyPetrol(skipped) }
+        #expect(throws: (any Error).self) { try SubaruChecksum.correctPetrol(skipped) }
+    }
+
     @Test func allDisabledIsReportedAndLeftAlone() throws {
         var data = [UInt8](repeating: 0, count: ROMImage.Size.m1.rawValue)
         let table = SubaruChecksum.Layout.petrol(for: .m1)!.tableStart
         // First record is the whole-table disabled marker.
         Self.putBE(&data, table + 8, SubaruChecksum.magic)
+        data.replaceSubrange((table + 12)..<(table + 17 * 12), with: repeatElement(0xFF, count: 16 * 12))
         let rom = ROMImage(data: data)
         let report = try SubaruChecksum.verifyPetrol(rom)!
         #expect(report.allDisabled)

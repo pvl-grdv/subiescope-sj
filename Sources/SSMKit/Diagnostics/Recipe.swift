@@ -354,18 +354,30 @@ public struct RecipeBinding: Sendable {
     }
 
     /// Converts polled values (by parameter ID) into a row keyed by probe, in canonical units.
-    public func row(t: Double, values: [String: Double]) -> DataSet.Row {
+    public func row(t: Double, values: [String: Double], measurementTimes: [String: Double] = [:],
+                    carriedIDs: Set<String> = [], maximumMeasurementAge: TimeInterval? = nil) -> DataSet.Row {
         var v: [String: Double] = [:]
+        var times: [String: Double] = [:]
+        var carried = Set<String>()
         for (key, b) in bound {
             guard let raw = values[b.parameter.id], raw.isFinite else { continue }
-            v[key] = UnitNormalizer.convert(raw, from: b.conversion.units, to: b.probe.units) ?? raw
+            let value = UnitNormalizer.convert(raw, from: b.conversion.units, to: b.probe.units) ?? raw
+            guard value.isFinite else { continue }
+            v[key] = value
+            if let measured = measurementTimes[b.parameter.id] { times[key] = measured }
+            if carriedIDs.contains(b.parameter.id) { carried.insert(key) }
         }
-        return DataSet.Row(t: t, v: v)
+        return DataSet.Row(t: t, v: v, measurementTimes: times, carriedKeys: carried,
+                           maximumMeasurementAge: maximumMeasurementAge)
     }
 
     /// Maps a recorded log's columns onto the recipe's probes. With `useWideband`, a wideband gauge
     /// column in the log gets the role the recipe gives it; a log without one is read as usual.
-    public static func dataSet(for recipe: Recipe, log: RecordedLog, useWideband: Bool = false)
+    /// Sparse rows receive bounded context, with source times and carried keys
+    /// retained. The recorded log remains unchanged. CSV times are acquisition
+    /// frame completion times; a CSV cannot recover per-value wire timestamps.
+    public static func dataSet(for recipe: Recipe, log: RecordedLog, useWideband: Bool = false,
+                               maximumMeasurementAge: TimeInterval = 5)
         -> (DataSet, available: Set<String>, mixtureFromWideband: Bool) {
         var columnFor: [String: (Int, String, Probe)] = [:]
         let columns = log.columns.enumerated().map { i, c in
@@ -379,6 +391,7 @@ public struct RecipeBinding: Sendable {
         }
         var rows: [DataSet.Row] = []
         rows.reserveCapacity(log.rowCount)
+        var accumulator = CoherentSampleAccumulator(maximumAge: maximumMeasurementAge)
         for r in 0..<log.rowCount {
             var v: [String: Double] = [:]
             for (key, (i, units, probe)) in columnFor {
@@ -386,7 +399,11 @@ public struct RecipeBinding: Sendable {
                 guard raw.isFinite else { continue }
                 v[key] = UnitNormalizer.convert(raw, from: units, to: probe.units) ?? raw
             }
-            rows.append(DataSet.Row(t: log.time[r], v: v))
+            let snapshot = accumulator.ingest(Sample(time: Date(timeIntervalSinceReferenceDate: log.time[r]),
+                                                      values: v, roundTrip: 0))
+            rows.append(DataSet.Row(t: log.time[r], v: snapshot.values,
+                                    measurementTimes: snapshot.measurementTimes.mapValues(\.timeIntervalSinceReferenceDate),
+                                    carriedKeys: snapshot.carriedIDs, maximumMeasurementAge: snapshot.maximumAge))
         }
         return (DataSet(rows: rows), Set(columnFor.keys), gauge && recipe.widebandRole == .mixture && columnFor["lambda"] != nil)
     }

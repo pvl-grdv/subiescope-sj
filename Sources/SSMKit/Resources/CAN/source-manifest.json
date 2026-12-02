@@ -1,0 +1,33 @@
+{
+  "sourceRepository": "https://github.com/commaai/opendbc",
+  "revision": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+  "license": "MIT",
+  "licenseFile": "Upstream/LICENSE.opendbc",
+  "originals": [
+    {
+      "file": "Upstream/_subaru_preglobal_2015.dbc",
+      "sourceURL": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+      "gitBlobSHA": "68481791fb9d6f91945b05af1fc7f01175416dcd",
+      "sha256": "57b0cb2c84b29494820b4581be2db15fd3b127ac85794855c35254c159071e24",
+      "bytes": 8811
+    },
+    {
+      "file": "Upstream/subaru_forester_2017.dbc",
+      "sourceURL": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/subaru_forester_2017.dbc",
+      "gitBlobSHA": "34dc730a58bd3dfc78e40440171c8096e61315d7",
+      "sha256": "62bfbd810646aca067c68d345c2939f6f05926e88daff30014ff932798240de4",
+      "bytes": 776
+    },
+    {
+      "file": "Upstream/LICENSE.opendbc",
+      "sourceURL": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/LICENSE",
+      "gitBlobSHA": "f1fd199c632b14a8917580bbb2e2624291d6a428",
+      "sha256": "6543c4a66b46affddae1b9ae1e1992687f0b7191e74ba3a7235388b9f42a6d13",
+      "bytes": 1059
+    }
+  ],
+  "generatedFile": "forester-sj-2017-opendbc.json",
+  "messages": 28,
+  "signals": 145,
+  "changes": "Flattened IMPORT and normalized DBC metadata to JSON; units and formulas retained."
+}

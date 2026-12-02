@@ -13,12 +13,15 @@ extension AppModel {
     /// Whether the "Read ROM from car" button should be enabled right now.
     var canReadROMFromCar: Bool {
         guard advancedMode, connection.isConnected, !romReadInProgress else { return false }
-        return mode == .obd ? obdAdapterIsSTN == true : openPortSession != nil
+        return mode == .obd ? (obdSession?.client is ELM327 && obdAdapterIsSTN == true) : openPortSession != nil
     }
 
     /// A sentence explaining why reading is or is not available, for the ROM screen.
     var romReadAvailability: String {
         if !advancedMode { return "Turn on Advanced mode to read a ROM from the car." }
+        if mode == .obd && selectedAdapterKind == .openPort {
+            return "ROM reading is unavailable in the native OpenPort engine profile. This profile currently supports standard engine diagnostics."
+        }
         if mode != .obd {
             // With the SSM cable only a Tactrix OpenPort reaches the ECU's CAN side.
             if openPortSession != nil, connection.isConnected {
@@ -44,12 +47,19 @@ extension AppModel {
             obdAdapterIsSTN = nil
             return
         }
+        guard session.client is ELM327 else {
+            obdAdapterIsSTN = false
+            return
+        }
         guard !checkingAdapterType else { return }
+        let generation = connectionGeneration
         checkingAdapterType = true
-        defer { checkingAdapterType = false }
-        let isSTN = (try? await session.run { elm in
-            ISOTPELMTransport(channel: elm.channel).detectSTN() != nil
+        defer { if generation == connectionGeneration { checkingAdapterType = false } }
+        let isSTN = (try? await session.run { client in
+            guard let elm = client as? ELM327 else { return false }
+            return ISOTPELMTransport(channel: elm.channel).detectSTN() != nil
         }) ?? false
+        guard generation == connectionGeneration, session === obdSession, connection.isConnected else { return }
         obdAdapterIsSTN = isSTN
         log(isSTN
             ? "OBD adapter is STN-based; reading a ROM from the car is available"
@@ -60,11 +70,18 @@ extension AppModel {
     /// `romReadProgress` and `romReadStatus` as it goes. Live polling is paused for the duration and the
     /// adapter is put back to normal OBD when it finishes.
     func readROMFromCar() async -> ROMImage? {
+        guard advancedMode, !romReadInProgress else { return nil }
         if mode == .ssm { return await readROMThroughOpenPort() }
         guard let session = obdSession, mode == .obd, connection.isConnected else {
             romReadStatus = "Connect to the car in OBD-II mode first."
             return nil
         }
+        guard session.client is ELM327 else {
+            romReadStatus = "ROM reading is unavailable in the native OpenPort engine profile."
+            romReadError = romReadStatus
+            return nil
+        }
+        let generation = connectionGeneration
         guard let kernel = DensoSH7058CANReader.bundledKernel() else {
             romReadStatus = "The helper program for this ECU is missing from the app."
             romReadError = romReadStatus
@@ -83,7 +100,8 @@ extension AppModel {
 
         let cancel = romReadCancel
         do {
-            let result = try await session.run { [weak self] elm -> DensoSH7058CANReader.ReadResult in
+            let result = try await session.run { [weak self] client -> DensoSH7058CANReader.ReadResult in
+                guard let elm = client as? ELM327 else { throw DiagnosticTransportError.unavailable("This ROM procedure requires an ELM/STN adapter.") }
                 let transport = ISOTPELMTransport(channel: elm.channel)
                 guard transport.detectSTN() != nil else {
                     throw DensoSH7058CANReader.ReaderError.connectFailed(
@@ -94,18 +112,24 @@ extension AppModel {
                     transport: transport,
                     kernel: kernel,
                     isCancelled: { cancel.isCancelled },
-                    onProgress: { progress in Task { @MainActor in self?.romReadProgressUpdated(progress) } })
+                    onProgress: { progress in Task { @MainActor in
+                        guard let self, generation == self.connectionGeneration, self.romReadInProgress else { return }
+                        self.romReadProgressUpdated(progress)
+                    } })
                 return try reader.read()
             }
+            guard generation == connectionGeneration, session === obdSession, connection.isConnected else { return nil }
             romReadProgress = 1
             romReadInProgress = false
             romReadStatus = "Read complete: \(result.rom.byteCount / 1024) KB loaded into the editor."
             log("ROM read complete (\(result.rom.byteCount) bytes)"
                 + (result.calibrationID.map { ", CAL ID \($0)" } ?? "")
                 + (result.ecuID.map { ", ECU \($0)" } ?? ""))
-            await returnToNormalOBD()
+            await returnToNormalOBD(session: session, generation: generation)
+            guard generation == connectionGeneration else { return nil }
             return result.rom
         } catch {
+            guard generation == connectionGeneration, session === obdSession else { return nil }
             romReadInProgress = false
             let cancelled: Bool
             if case DensoSH7058CANReader.ReaderError.cancelled = error { cancelled = true } else { cancelled = false }
@@ -113,7 +137,7 @@ extension AppModel {
             romReadStatus = message
             romReadError = cancelled ? nil : message
             log("ROM read \(cancelled ? "stopped" : "failed"): \(message)")
-            await returnToNormalOBD()
+            await returnToNormalOBD(session: session, generation: generation)
             return nil
         }
     }
@@ -126,6 +150,7 @@ extension AppModel {
             romReadStatus = "Connect to the car with a Tactrix OpenPort first."
             return nil
         }
+        let generation = connectionGeneration
         guard let kernel = DensoSH7058CANReader.bundledKernel() else {
             romReadStatus = "The helper program for this ECU is missing from the app."
             romReadError = romReadStatus
@@ -152,9 +177,13 @@ extension AppModel {
                     transport: transport,
                     kernel: kernel,
                     isCancelled: { cancel.isCancelled },
-                    onProgress: { progress in Task { @MainActor in self?.romReadProgressUpdated(progress) } })
+                    onProgress: { progress in Task { @MainActor in
+                        guard let self, generation == self.connectionGeneration, self.romReadInProgress else { return }
+                        self.romReadProgressUpdated(progress)
+                    } })
                 return try reader.read()
             }
+            guard generation == connectionGeneration, session === openPortSession, connection.isConnected else { return nil }
             romReadProgress = 1
             romReadInProgress = false
             log("ROM read complete (\(result.rom.byteCount) bytes)"
@@ -165,6 +194,7 @@ extension AppModel {
             romReadStatus = "Read complete: \(result.rom.byteCount / 1024) KB loaded into the editor. Turn the ignition OFF and ON again before you reconnect."
             return result.rom
         } catch {
+            guard generation == connectionGeneration, session === openPortSession else { return nil }
             romReadInProgress = false
             let cancelled: Bool
             if case DensoSH7058CANReader.ReaderError.cancelled = error { cancelled = true } else { cancelled = false }
@@ -190,13 +220,16 @@ extension AppModel {
 
     /// Puts the adapter back into normal OBD-II mode and resumes live polling after a read. The read
     /// leaves the adapter configured for raw CAN, so the protocol has to be set up again.
-    private func returnToNormalOBD() async {
-        guard let session = obdSession, connection.isConnected else { return }
+    private func returnToNormalOBD(session: OBDSession, generation: UInt64) async {
+        guard generation == connectionGeneration, session === obdSession, connection.isConnected,
+              session.client is ELM327 else { return }
         do {
             try await session.run { try $0.start() }
+            guard generation == connectionGeneration, session === obdSession, connection.isConnected else { return }
             startPolling()
             log("Adapter returned to normal OBD-II mode after the read")
         } catch {
+            guard generation == connectionGeneration, session === obdSession else { return }
             log("Could not return to normal OBD-II mode after the read: \(error.localizedDescription). Reconnect to resume live data.")
             connection = .failed("The adapter needs reconnecting after the ROM read: \(error.localizedDescription)")
         }

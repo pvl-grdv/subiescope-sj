@@ -22,13 +22,15 @@ let windowsTargets: [Target] = []
 
 let package = Package(
     name: "SubieScope",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS("27.0")],
     products: [
         .executable(name: "SubieScope", targets: ["SubieScope"]),
         .executable(name: "subiescope-cli", targets: ["SubieScopeCLI"]),
+        .executable(name: "subiescope-diagnostics-helper", targets: ["SubieScopeDiagnosticsHelper"]),
         .library(name: "SSMKit", targets: ["SSMKit"]),
     ],
     targets: [
+        .target(name: "CJ2534", linkerSettings: [.linkedLibrary("dl", .when(platforms: [.linux]))]),
         .target(
             name: "CSerial",
             linkerSettings: [
@@ -42,8 +44,8 @@ let package = Package(
         ),
         .target(
             name: "SSMKit",
-            dependencies: ["CSerial"],
-            resources: [.copy("Resources/Definitions"), .copy("Resources/TroubleCodes"), .copy("Resources/ExtendedPIDs"), .copy("Resources/Kernels"), .copy("Resources/Cars")],
+            dependencies: ["CSerial", "CJ2534"],
+            resources: [.copy("Resources/Definitions"), .copy("Resources/TroubleCodes"), .copy("Resources/ExtendedPIDs"), .copy("Resources/Kernels"), .copy("Resources/Cars"), .copy("Resources/CAN"), .copy("Resources/DiagnosticCandidates"), .copy("../../configs/adc-only")],
             linkerSettings: [.linkedFramework("IOKit", .when(platforms: [.macOS]))]
         ),
         .executableTarget(
@@ -52,6 +54,10 @@ let package = Package(
             exclude: appExcludes,
             resources: appResources,
             linkerSettings: appLinkerSettings
+        ),
+        .executableTarget(
+            name: "SubieScopeDiagnosticsHelper",
+            dependencies: ["SSMKit", "CJ2534"]
         ),
         .executableTarget(
             name: "SubieScopeCLI",

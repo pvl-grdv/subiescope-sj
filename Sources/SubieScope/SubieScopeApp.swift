@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct SubieScopeApp: App {
+    @Environment(\.locale) private var locale
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.shared
 
@@ -11,6 +12,8 @@ struct SubieScopeApp: App {
         Window("SubieScope", id: "main") {
             ContentView()
                 .environment(model)
+                .environment(model.ssm4Source)
+                .environment(model.diagnosticWorkspace)
                 .frame(minWidth: 1020, minHeight: 640)
         }
         .defaultSize(width: 1280, height: 820)
@@ -22,9 +25,11 @@ struct SubieScopeApp: App {
                     .disabled(model.checkingForUpdates)
             }
             CommandGroup(replacing: .help) {
-                Button("SubieScope on GitHub") { NSWorkspace.shared.open(Links.repository) }
-                Button("Report a Problem…") { NSWorkspace.shared.open(Links.issues) }
-                Button("Send Diagnostic Report…") { DiagnosticReporter.send(model: model) }
+                if let repository = Links.repository, let issues = Links.issues {
+                    Button("SubieScope on GitHub") { NSWorkspace.shared.open(repository) }
+                    Button("Report a Problem…") { NSWorkspace.shared.open(issues) }
+                }
+                Button("Prepare Report for GitHub…") { DiagnosticReporter.send(model: model) }
                 Button("Save Diagnostic Report…") { DiagnosticReporter.save(model: model) }
                 Button("Show Log in Finder") { DiagnosticReporter.revealLog() }
                 Divider()
@@ -35,16 +40,20 @@ struct SubieScopeApp: App {
                     .keyboardShortcut("o", modifiers: [.command])
             }
             CommandMenu("Car") {
-                Button(model.connection.isConnected ? "Disconnect" : "Connect") {
-                    if model.connection.isConnected { model.disconnect() } else { Task { await model.connect() } }
+                Button(model.connection == .connecting ? "Cancel Connection" : (model.connection.isConnected ? "Disconnect" : "Connect")) {
+                    if model.connection.isConnected || model.connection == .connecting { model.disconnect() } else { Task { await model.connect() } }
                 }
                 .keyboardShortcut("k", modifiers: [.command])
                 Button(model.isRecording ? "Stop Recording" : "Start Recording") { model.toggleRecording() }
                     .keyboardShortcut("r", modifiers: [.command])
-                    .disabled(!model.connection.isConnected)
+                    .disabled(!model.isRecording && !model.canStartRecording)
                 Divider()
-                Button("Read Trouble Codes") { Task { await model.readTroubleCodes() } }
-                    .disabled(!model.connection.isConnected)
+                Button("Read Trouble Codes") {
+                    model.diagnosticWorkspace.showCodeCatalog = false
+                    model.section = .diagnostics
+                    Task { await model.readTroubleCodes() }
+                }
+                .disabled(!model.connection.isConnected || model.diagnosticWorkspace.isShowingSaved)
                 Divider()
                 Button("Setup Wizard…") { model.showWizard = true }
                     .disabled(model.connection == .connecting)
@@ -59,7 +68,7 @@ struct SubieScopeApp: App {
             }
             CommandGroup(after: .sidebar) {
                 ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { index, section in
-                    Button(section.title) { model.section = section }
+                    Button(section.desktopTitle(in: locale)) { model.section = section }
                         .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command])
                 }
             }
@@ -68,6 +77,8 @@ struct SubieScopeApp: App {
         Settings {
             SettingsView()
                 .environment(model)
+                .environment(model.ssm4Source)
+                .environment(model.diagnosticWorkspace)
         }
     }
 }

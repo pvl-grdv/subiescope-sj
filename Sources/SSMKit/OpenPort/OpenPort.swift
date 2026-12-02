@@ -60,6 +60,8 @@ public final class OpenPort: @unchecked Sendable {
     public var log: ((String) -> Void)?
 
     private let port: SerialPort
+    private let leaseOwner = UUID()
+    private var ownsLease = false
     private var ready = false
     private var buffer: [UInt8] = []
     private var sequence = 1000
@@ -87,18 +89,30 @@ public final class OpenPort: @unchecked Sendable {
     /// Opens the cable and checks that it answers. Leaves every channel closed.
     public func open() throws {
         close()
-        // The speed means nothing here: it is USB all the way to the cable.
-        try port.open(baud: 115_200, parity: "N", stopBits: 1)
+        guard OpenPortDeviceLease.acquireLegacy(path: path, owner: leaseOwner) else {
+            throw DiagnosticTransportError.unavailable("Another OpenPort session is still active or closing. Wait for it to finish before switching connection modes.")
+        }
+        ownsLease = true
         do {
+            // The speed means nothing here: it is USB all the way to the cable.
+            try port.open(baud: 115_200, parity: "N", stopBits: 1)
             try handshake()
             ready = true
         } catch {
             port.close()
+            releaseLease()
             throw error
         }
     }
 
+    private func releaseLease() {
+        guard ownsLease else { return }
+        OpenPortDeviceLease.releaseLegacy(path: path, owner: leaseOwner)
+        ownsLease = false
+    }
+
     public func close() {
+        defer { releaseLease() }
         guard port.isOpen else { return }
         if ready {
             // Closes every channel and switches every output off, so nothing is left running.

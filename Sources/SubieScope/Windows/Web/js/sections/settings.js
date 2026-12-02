@@ -217,8 +217,8 @@ function AboutTab() {
           onClick=${() => send('settings.checkForUpdates')}>Check for Updates…<//>
       <//>
       <${Row} label="Help">
-        <${Link} href=${about.repositoryLink}>SubieScope on GitHub<//>
-        <${Link} href=${about.issuesLink}>Report a Problem…<//>
+        ${about.repositoryLink && html`<${Link} href=${about.repositoryLink}>SubieScope on GitHub<//>`}
+        ${about.issuesLink && html`<${Link} href=${about.issuesLink}>Report a Problem…<//>`}
       <//>
       <${Row} label="Diagnostic report">
         <${Button} title=${about.sendReportHelp} onClick=${() => send('settings.sendReport')}>Send…<//>

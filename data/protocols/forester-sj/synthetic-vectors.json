@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic_offline_arithmetic_vectors",
+  "provenance": "invented_for_documentation; not captured evidence",
+  "catalogue_path": "data/protocols/forester-sj/can-catalog.json",
+  "upstream_commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+  "generated_dbc_git_blob_sha1": "a6f8551fc0ffa00cf670a23d213fd0379194ef9a",
+  "scope": "selected-field arithmetic and strict declared-DLC policy examples; no vehicle or whole-message validity claim",
+  "caveats": [
+    "Payloads are synthetic; unused bytes are arbitrary zeros, not reconstructed missing capture bytes.",
+    "No counter, checksum, source/bus, timing, or physical signal behavior is validated.",
+    "Never transmit or replay these payloads.",
+    "Strict-DLC examples suppress field output even when the shorter payload contains all currently defined bits.",
+    "No runtime decoder or test harness consumes these examples in this change."
+  ],
+  "vectors": [
+    {
+      "id": "intel_unsigned",
+      "provenance": "synthetic_invented_offline_arithmetic",
+      "captured": false,
+      "arbitration_id": 209,
+      "arbitration_id_hex": "0x0D1",
+      "message": "Brake_Pedal",
+      "payload_hex": "64008000",
+      "payload_length_bytes": 4,
+      "declared_dlc": 4,
+      "minimum_payload_bytes_for_defined_signals": 3,
+      "length_policy": "strict_match_to_declared_dlc_without_padding",
+      "expected_status": "selected_field_arithmetic_only",
+      "expected_signal_values": [
+        {
+          "signal": "Speed",
+          "raw_unsigned_bits": 100,
+          "raw_integer_after_signedness": 100,
+          "physical_value_decimal": "5.625",
+          "unit": "KPH",
+          "value_choice": null,
+          "source": {
+            "generated": {
+              "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+              "line": 54
+            },
+            "upstream": {
+              "repository": "commaai/opendbc",
+              "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+              "file": "_subaru_preglobal_2015.dbc",
+              "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+              "line": 50,
+              "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L50"
+            }
+          }
+        },
+        {
+          "signal": "Brake_Pedal",
+          "raw_unsigned_bits": 128,
+          "raw_integer_after_signedness": 128,
+          "physical_value_decimal": "128",
+          "unit": "",
+          "value_choice": null,
+          "source": {
+            "generated": {
+              "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+              "line": 55
+            },
+            "upstream": {
+              "repository": "commaai/opendbc",
+              "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+              "file": "_subaru_preglobal_2015.dbc",
+              "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+              "line": 51,
+              "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L51"
+            }
+          }
+        }
+      ],
+      "explanation": "Unsigned little-endian speed: 0x0064 = 100; 100 * 0.05625 = 5.625. Brake_Pedal raw byte 0x80 = 128.",
+      "integrity_status": "not_validated",
+      "message_definition_source": {
+        "generated": {
+          "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+          "line": 53
+        },
+        "upstream": {
+          "repository": "commaai/opendbc",
+          "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+          "file": "_subaru_preglobal_2015.dbc",
+          "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+          "line": 49,
+          "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L49"
+        }
+      }
+    },
+    {
+      "id": "intel_signed_negative_factor",
+      "provenance": "synthetic_invented_offline_arithmetic",
+      "captured": false,
+      "arbitration_id": 208,
+      "arbitration_id_hex": "0x0D0",
+      "message": "G_Sensor",
+      "payload_hex": "9CFF000000000000",
+      "payload_length_bytes": 8,
+      "declared_dlc": 8,
+      "minimum_payload_bytes_for_defined_signals": 8,
+      "length_policy": "strict_match_to_declared_dlc_without_padding",
+      "expected_status": "selected_field_arithmetic_only",
+      "expected_signal_values": [
+        {
+          "signal": "Steering_Angle",
+          "raw_unsigned_bits": 65436,
+          "raw_integer_after_signedness": -100,
+          "physical_value_decimal": "10",
+          "unit": "",
+          "value_choice": null,
+          "source": {
+            "generated": {
+              "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+              "line": 49
+            },
+            "upstream": {
+              "repository": "commaai/opendbc",
+              "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+              "file": "_subaru_preglobal_2015.dbc",
+              "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+              "line": 45,
+              "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L45"
+            }
+          }
+        }
+      ],
+      "explanation": "Little-endian 0xFF9C is signed -100; -100 * -0.1 = 10.",
+      "integrity_status": "not_validated",
+      "message_definition_source": {
+        "generated": {
+          "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+          "line": 48
+        },
+        "upstream": {
+          "repository": "commaai/opendbc",
+          "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+          "file": "_subaru_preglobal_2015.dbc",
+          "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+          "line": 44,
+          "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L44"
+        }
+      }
+    },
+    {
+      "id": "motorola_signed",
+      "provenance": "synthetic_invented_offline_arithmetic",
+      "captured": false,
+      "arbitration_id": 2,
+      "arbitration_id_hex": "0x002",
+      "message": "Steering",
+      "payload_hex": "FF9C000000000000",
+      "payload_length_bytes": 8,
+      "declared_dlc": 8,
+      "minimum_payload_bytes_for_defined_signals": 5,
+      "length_policy": "strict_match_to_declared_dlc_without_padding",
+      "expected_status": "selected_field_arithmetic_only",
+      "expected_signal_values": [
+        {
+          "signal": "Steering_Angle",
+          "raw_unsigned_bits": 65436,
+          "raw_integer_after_signedness": -100,
+          "physical_value_decimal": "-10",
+          "unit": "degree",
+          "value_choice": null,
+          "source": {
+            "generated": {
+              "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+              "line": 44
+            },
+            "upstream": {
+              "repository": "commaai/opendbc",
+              "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+              "file": "_subaru_preglobal_2015.dbc",
+              "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+              "line": 40,
+              "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L40"
+            }
+          }
+        }
+      ],
+      "explanation": "Motorola start 7/width 16 reads bytes FF 9C as raw 0xFF9C; signed -100 * 0.1 = -10.",
+      "integrity_status": "not_validated",
+      "message_definition_source": {
+        "generated": {
+          "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+          "line": 43
+        },
+        "upstream": {
+          "repository": "commaai/opendbc",
+          "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+          "file": "_subaru_preglobal_2015.dbc",
+          "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+          "line": 39,
+          "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L39"
+        }
+      }
+    },
+    {
+      "id": "intel_signed_cross_byte",
+      "provenance": "synthetic_invented_offline_arithmetic",
+      "captured": false,
+      "arbitration_id": 881,
+      "arbitration_id_hex": "0x371",
+      "message": "Steering_Torque",
+      "payload_hex": "000000E0FD000000",
+      "payload_length_bytes": 8,
+      "declared_dlc": 8,
+      "minimum_payload_bytes_for_defined_signals": 7,
+      "length_policy": "strict_match_to_declared_dlc_without_padding",
+      "expected_status": "selected_field_arithmetic_only",
+      "expected_signal_values": [
+        {
+          "signal": "Steer_Torque_Sensor",
+          "raw_unsigned_bits": 2031,
+          "raw_integer_after_signedness": -17,
+          "physical_value_decimal": "17",
+          "unit": "",
+          "value_choice": null,
+          "source": {
+            "generated": {
+              "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+              "line": 267
+            },
+            "upstream": {
+              "repository": "commaai/opendbc",
+              "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+              "file": "subaru_forester_2017.dbc",
+              "path": "opendbc/dbc/generator/subaru/subaru_forester_2017.dbc",
+              "line": 17,
+              "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/subaru_forester_2017.dbc#L17"
+            }
+          }
+        }
+      ],
+      "explanation": "Bits 29..39 contain raw 0x7EF = 2031; signed 11-bit value is -17; -17 * -1 = 17.",
+      "integrity_status": "not_validated",
+      "message_definition_source": {
+        "generated": {
+          "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+          "line": 263
+        },
+        "upstream": {
+          "repository": "commaai/opendbc",
+          "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+          "file": "subaru_forester_2017.dbc",
+          "path": "opendbc/dbc/generator/subaru/subaru_forester_2017.dbc",
+          "line": 13,
+          "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/subaru_forester_2017.dbc#L13"
+        }
+      }
+    },
+    {
+      "id": "explicit_enum",
+      "provenance": "synthetic_invented_offline_arithmetic",
+      "captured": false,
+      "arbitration_id": 328,
+      "arbitration_id_hex": "0x148",
+      "message": "Transmission",
+      "payload_hex": "0000000000000E00",
+      "payload_length_bytes": 8,
+      "declared_dlc": 8,
+      "minimum_payload_bytes_for_defined_signals": 8,
+      "length_policy": "strict_match_to_declared_dlc_without_padding",
+      "expected_status": "selected_field_arithmetic_only",
+      "expected_signal_values": [
+        {
+          "signal": "Gear",
+          "raw_unsigned_bits": 14,
+          "raw_integer_after_signedness": 14,
+          "physical_value_decimal": "14",
+          "unit": "",
+          "value_choice": "R",
+          "source": {
+            "generated": {
+              "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+              "line": 110
+            },
+            "upstream": {
+              "repository": "commaai/opendbc",
+              "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+              "file": "_subaru_preglobal_2015.dbc",
+              "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+              "line": 106,
+              "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L106"
+            }
+          }
+        }
+      ],
+      "explanation": "Byte 6 low nibble is 14; the explicit VAL_ label is R. No enumeration is inferred for other fields.",
+      "integrity_status": "not_validated",
+      "message_definition_source": {
+        "generated": {
+          "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+          "line": 106
+        },
+        "upstream": {
+          "repository": "commaai/opendbc",
+          "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+          "file": "_subaru_preglobal_2015.dbc",
+          "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+          "line": 102,
+          "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L102"
+        }
+      }
+    },
+    {
+      "id": "strict_dlc_reject_brake_type",
+      "provenance": "synthetic_invented_offline_arithmetic",
+      "captured": false,
+      "arbitration_id": 211,
+      "arbitration_id_hex": "0x0D3",
+      "message": "Brake_Type",
+      "payload_hex": "00000000000000",
+      "payload_length_bytes": 7,
+      "declared_dlc": 8,
+      "minimum_payload_bytes_for_defined_signals": 7,
+      "length_policy": "strict_match_to_declared_dlc_without_padding",
+      "expected_status": "reject_dlc_mismatch",
+      "expected_signal_values": [],
+      "explanation": "Seven synthetic bytes contain all currently defined bits, but fail a strict comparison with the declared eight-byte DLC.",
+      "integrity_status": "not_validated",
+      "message_definition_source": {
+        "generated": {
+          "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+          "line": 63
+        },
+        "upstream": {
+          "repository": "commaai/opendbc",
+          "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+          "file": "_subaru_preglobal_2015.dbc",
+          "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+          "line": 59,
+          "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L59"
+        }
+      }
+    },
+    {
+      "id": "strict_dlc_reject_brake_pressure",
+      "provenance": "synthetic_invented_offline_arithmetic",
+      "captured": false,
+      "arbitration_id": 336,
+      "arbitration_id_hex": "0x150",
+      "message": "Brake_Pressure",
+      "payload_hex": "6400",
+      "payload_length_bytes": 2,
+      "declared_dlc": 8,
+      "minimum_payload_bytes_for_defined_signals": 2,
+      "length_policy": "strict_match_to_declared_dlc_without_padding",
+      "expected_status": "reject_dlc_mismatch",
+      "expected_signal_values": [],
+      "explanation": "Two synthetic bytes contain all currently defined bits, but fail a strict comparison with the declared eight-byte DLC.",
+      "integrity_status": "not_validated",
+      "message_definition_source": {
+        "generated": {
+          "path": "data/opendbc/generated/subaru_forester_2017_generated.dbc",
+          "line": 116
+        },
+        "upstream": {
+          "repository": "commaai/opendbc",
+          "commit": "341fb3d99334f1245018d89ca6aae981f07a63ae",
+          "file": "_subaru_preglobal_2015.dbc",
+          "path": "opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc",
+          "line": 112,
+          "url": "https://github.com/commaai/opendbc/blob/341fb3d99334f1245018d89ca6aae981f07a63ae/opendbc/dbc/generator/subaru/_subaru_preglobal_2015.dbc#L112"
+        }
+      }
+    }
+  ]
+}

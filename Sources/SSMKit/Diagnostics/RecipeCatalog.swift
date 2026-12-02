@@ -247,7 +247,7 @@ public enum RecipeCatalog {
                        tips: [Tip(when: { ($0["rpm"] ?? 0) > 50 }, "Switch the engine off (keep the ignition ON) for this step.")],
                        demo: .engineOff),
             RecipeStep("Start the engine", "Start the engine and let it idle.",
-                       goal: .hold(seconds: 10, Condition("Engine idling") { ($0["rpm"] ?? 0) > 500 }), watch: [Watch("battery", expected: 13.4...14.9)],
+                       goal: .hold(seconds: 10, Condition("Engine idling") { ($0["rpm"] ?? 0) > 500 }), watch: [Watch("battery", expected: Checks.normalChargingVoltage)],
                        demo: .idle),
             RecipeStep("Switch on the loads", "Switch on the headlights (high beam), the blower on full and the rear window heater.",
                        goal: .collect(seconds: 15, whenever: Condition("Engine running") { ($0["rpm"] ?? 0) > 500 }),

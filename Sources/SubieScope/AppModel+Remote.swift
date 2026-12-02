@@ -7,13 +7,14 @@ extension AppModel {
     static let remoteHelp = [
         "Commands (subiescope-cli remote <command>):",
         "  status                 connection state, adapter, protocol, speed",
-        "  adapters               Bluetooth adapters in range, USB ports and the Wi-Fi address",
+        "  adapters               native OpenPort, Bluetooth adapters, USB ports and the Wi-Fi address",
         "  select <name>          choose an adapter by (part of) its name, or 'demo'",
-        "                         'wifi' or 'wifi <address:port>' for a Wi-Fi adapter, a /dev/ path for a serial port",
+        "                         'openport [standardOBD|foresterSJ]' or 'wifi <address:port>' or an ELM /dev/ path",
         "  connect / disconnect   connect the selected adapter, or let go",
-        "  send <request>         send one raw request and print the reply, e.g. send 010C or send 22 10B4",
-        "                         AT commands too (ATSH7A2). Read-only services only.",
-        "  release                put the adapter back to normal (header, filters) and resume live polling",
+        "  send <request>         ELM adapters only: send a read request, e.g. send 010C or send 22 10B4",
+        "                         AT commands too (ATSH7A2). Native OpenPort does not emulate ELM commands.",
+        "  release                ELM adapters only: restore headers/filters and resume live polling",
+        "  resume                 resume diagnostic polling paused by a J2534 receive backlog",
         "  values                 the latest live values",
         "  pick <name>            add a value to the dashboard and the log by (part of) its name",
         "  codes                  read trouble codes",
@@ -67,11 +68,26 @@ extension AppModel {
             func mark(_ id: String) -> String { id == selectedAdapterID ? "  (selected)" : "" }
             var lines = bleAdapters.map { "\($0.name)\(mark($0.id))  rssi \($0.rssi)" }
             if lines.isEmpty { lines = ["No Bluetooth adapters in range. \(bleStatus.message ?? "Is it plugged in with the ignition ON?")"] }
-            lines += ports.map { "\(Self.usbAdapterLabel($0))\(mark(Self.usbAdapterID($0)))" }
+            if Self.nativeOpenPortAvailable { lines.append("\(Self.nativeOpenPortLabel)\(mark(Self.nativeOpenPortID)); connect exactly one OpenPort") }
+            lines += elmSerialPorts.map { "\(Self.usbAdapterLabel($0))\(mark(Self.usbAdapterID($0)))" }
             lines.append("\(wifiAdapterLabel)\(mark(wifiAdapterID))")
             return lines
         case "select":
+            guard !connection.isConnected && connection != .connecting else { return ["Disconnect or cancel the current connection before changing adapters."] }
             let wanted = argument.lowercased()
+            guard !wanted.isEmpty else { return ["Choose an adapter: select openport, select demo, or adapters to list choices."] }
+            let words = wanted.split(whereSeparator: \.isWhitespace)
+            if words.first == "openport" || wanted == Self.nativeOpenPortID {
+                guard Self.nativeOpenPortAvailable else { return ["OpenPort 2.0 is available on macOS only."] }
+                if words.count > 1 {
+                    guard words.count == 2, let profile = PassiveCANProfile(selection: String(words[1])) else {
+                        return ["Choose a vehicle profile: " + PassiveCANProfile.allCases.map(\.rawValue).joined(separator: ", ")]
+                    }
+                    passiveCANProfile = profile
+                }
+                selectedAdapterID = Self.nativeOpenPortID
+                return ["Selected \(Self.nativeOpenPortLabel) · \(passiveCANProfile.title). Connect exactly one OpenPort."]
+            }
             if wanted == "demo" { selectedAdapterID = Self.demoOBDID; return ["Selected the demo adapter."] }
             if wanted == "wifi" || wanted.hasPrefix("wifi ") {
                 let address = argument.dropFirst(4).trimmingCharacters(in: .whitespaces)
@@ -80,6 +96,7 @@ extension AppModel {
                 return ["Selected the \(wifiAdapterLabel)."]
             }
             if wanted.hasPrefix("/dev/") {
+                guard !isOpenPort(argument) else { return ["Use select openport for this cable; it is not an ELM327 serial adapter."] }
                 selectedAdapterID = OBDAdapterLink.serial(path: argument).id
                 return ["Selected the serial port \(argument)."]
             }
@@ -88,7 +105,7 @@ extension AppModel {
                 return ["Selected \(match.name)."]
             }
             refreshPorts()
-            if let port = ports.first(where: { $0.displayName.lowercased().contains(wanted) }) {
+            if let port = elmSerialPorts.first(where: { $0.displayName.lowercased().contains(wanted) }) {
                 selectedAdapterID = Self.usbAdapterID(port)
                 return ["Selected \(Self.usbAdapterLabel(port))."]
             }
@@ -102,20 +119,35 @@ extension AppModel {
             return ["Disconnected."]
         case "send": return await remoteSend(argument)
         case "release": return await remoteRelease()
+        case "resume":
+            guard diagnosticPollingPaused, connection.isConnected else { return ["Diagnostic polling is not paused."] }
+            resumeDiagnosticPolling()
+            return ["Requested diagnostic polling to resume."]
         case "values":
             if latest.isEmpty { return ["No live values yet."] }
             return parameters.compactMap { p in
                 latest[p.id].map { "\(p.displayName): \($0)" + (conversion(for: p).map { " \($0.displayUnits)" } ?? "") }
             }
         case "pick":
-            guard let match = parameters.first(where: { $0.displayName.lowercased().contains(argument.lowercased()) }) else {
+            guard !argument.isEmpty else { return ["Choose a parameter name or ID: pick <parameter>"] }
+            let name = argument.lowercased()
+            let obd = OBDParameters.catalog.first { $0.id.lowercased() == name || $0.name.lowercased() == name }
+            let mapped = obd.flatMap { broadcastChannel(for: $0.id) }.flatMap { parametersByID[$0.id] }
+            guard let match = mapped ?? parameters.first(where: { $0.id.lowercased() == name })
+                ?? parameters.first(where: { $0.displayName.lowercased() == name })
+                ?? parameters.first(where: { $0.displayName.lowercased().contains(name) }) else {
                 return ["No value matching \"\(argument)\". Available: " + parameters.prefix(60).map(\.displayName).joined(separator: ", ")]
             }
             if !dashboardIDs.contains(match.id) { dashboardIDs.append(match.id) }
             loggedIDs.insert(match.id)
             return ["Added \(match.displayName) (\(match.id))."]
         case "codes":
+            guard connection.isConnected else { return ["Not connected. Use: connect"] }
+            let generation = connectionGeneration
             await readTroubleCodes()
+            if case .failed(let message) = connection { return ["Connection failed: \(message)"] }
+            guard generation == connectionGeneration, connection.isConnected else { return ["The connection changed before trouble codes were read."] }
+            if case .failed(let message) = codeReadState { return ["Could not read trouble codes: \(message)"] }
             return ["Confirmed: \(currentCodes.map(\.code).joined(separator: " ").nonEmpty ?? "none")",
                     "Pending: \(memorizedCodes.map(\.code).joined(separator: " ").nonEmpty ?? "none")"]
         default: return ["Unknown command \"\(command)\".", ""] + Self.remoteHelp
@@ -124,12 +156,24 @@ extension AppModel {
 
     private func remoteStatus() -> [String] {
         var lines = ["Mode: \(mode.title)", "Connection: \(connection)", "Adapter: \(selectedAdapterLabel)"]
-        if let info = obdInfo {
+        if diagnosticPollingPaused {
+            lines.append("Diagnostic polling paused. \(DiagnosticTransportError.preSendBacklog.localizedDescription)")
+        }
+        if let profile = activePassiveProfile ?? selectedForesterProfile {
+            lines.append("Vehicle profile: \(profile.title)")
+        }
+        if activePassiveProfile != nil {
+            lines.append("Protocol: CAN 500 kbit/s · 11-bit identifiers")
+            let items = polledItems
+            let broadcasts = items.filter { broadcastChannel(for: $0.parameter.id) != nil }.count
+            let diagnostics = items.filter { broadcastChannel(for: $0.parameter.id) == nil && $0.parameter.id != AEMWideband.parameterID }.count
+            lines.append("Selected: \(broadcasts) broadcast, \(diagnostics) diagnostic")
+        } else if let info = obdInfo {
             lines.append("Adapter version: \(info.adapter)")
             lines.append("Protocol: \(info.protocolName.isEmpty ? "unknown" : info.protocolName)")
             lines.append("Supported values: \(info.supportedPIDs.count)")
         }
-        if connection.isConnected { lines.append(String(format: "Speed: %.1f samples/s", samplesPerSecond)) }
+        if connection.isConnected && activePassiveProfile == nil { lines.append(String(format: "Speed: %.1f samples/s", samplesPerSecond)) }
         if remoteHold { lines.append("Live polling is paused for your raw requests. Use: release") }
         return lines
     }
@@ -140,6 +184,10 @@ extension AppModel {
             return ["Refused: \(reason)"]
         }
         guard connection.isConnected, let session = obdSession else { return ["Not connected. Use: connect"] }
+        guard session.client is ELM327 else {
+            return ["Native OpenPort accepts typed diagnostic operations, not ELM text or AT commands. Use codes or values; raw send is unavailable for this profile."]
+        }
+        let generation = connectionGeneration
         // Raw requests change the adapter's state (headers, filters), so live polling waits until 'release'.
         if !remoteHold {
             remoteHold = true
@@ -147,24 +195,39 @@ extension AppModel {
         }
         let text = request.filter { !$0.isWhitespace }
         do {
-            let lines = try await session.run { elm in try elm.send(text, timeout: 3) }
+            let lines = try await session.run { client in
+                guard let elm = client as? ELM327 else { throw DiagnosticTransportError.unavailable("Raw ELM commands are unavailable for this adapter.") }
+                return try elm.send(text, timeout: 3)
+            }
+            guard generation == connectionGeneration, session === obdSession else { return ["The connection changed before the reply arrived."] }
             return lines.isEmpty ? ["(no reply)"] : lines
         } catch {
+            guard generation == connectionGeneration, session === obdSession else { return ["The connection changed before the request completed."] }
+            handleNativeFault(error, session: session, generation: generation)
             return ["Error: \(error.localizedDescription)"]
         }
     }
 
     private func remoteRelease() async -> [String] {
         guard remoteHold, let session = obdSession else { return ["Nothing to release."] }
-        _ = try? await session.run { elm in
-            _ = try? elm.send("ATSH7DF")
-            _ = try? elm.send("ATAR")
-            _ = try? elm.send("ATCAF1")
-            return true
+        guard session.client is ELM327 else { return ["ELM header and filter resets are unavailable for the native OpenPort profile."] }
+        let generation = connectionGeneration
+        do {
+            try await session.run { client in
+                guard let elm = client as? ELM327 else { throw DiagnosticTransportError.unavailable("This adapter does not accept ELM commands.") }
+                _ = try elm.send("ATSH7DF")
+                _ = try elm.send("ATAR")
+                _ = try elm.send("ATCAF1")
+            }
+            guard generation == connectionGeneration, session === obdSession, connection.isConnected else { return ["The connection changed; polling was not resumed."] }
+            remoteHold = false
+            startPolling()
+            return ["Released: header and filters reset, live polling resumed."]
+        } catch {
+            guard generation == connectionGeneration, session === obdSession else { return ["The connection changed; polling was not resumed."] }
+            handleNativeFault(error, session: session, generation: generation)
+            return ["Could not restore the ELM adapter: \(error.localizedDescription). Polling remains paused; disconnect when ready."]
         }
-        remoteHold = false
-        startPolling()
-        return ["Released: header and filters reset, live polling resumed."]
     }
 }
 

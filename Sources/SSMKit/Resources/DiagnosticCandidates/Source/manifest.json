@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "attribution": "Vehicle signal definitions by OBDb contributors (https://github.com/OBDb), CC BY-SA 4.0.",
+  "modifications": "Selected 24 explicit-address CVT/AWD, ABS and TPMS commands; normalized into SubieScope definitions with original signal IDs, numerical formats, units and source conditions. Added candidate-only metadata and a read-once policy for TPMS identifiers. No target-vehicle compatibility is asserted.",
+  "originalFiles": [
+    {
+      "file": "Source/default.json",
+      "sourcePath": "signalsets/v3/default.json",
+      "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+      "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "36fc3f4acc4e388e7b7f4dbead3df7c0b5c30ecafd64704fa0987ccd344dbddc",
+      "gitBlobSHA": "b45a2aeb66d3a2eb4632e7041ade1ba6b5e68fc3",
+      "bytes": 46884
+    },
+    {
+      "file": "LICENSE-CC-BY-SA-4.0.txt",
+      "sourcePath": "LICENSE",
+      "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/LICENSE",
+      "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "8cb7fbf0c30ba8728f4d6d276238b43554f41f8b435e23141a54f58560f5844c",
+      "gitBlobSHA": "c0338f7a5f59e3bbcbc6f144d164d4f61b32fc62",
+      "bytes": 20145
+    },
+    {
+      "file": "Source/Fixtures/2025-cvt-temperature.yaml",
+      "sourcePath": "tests/test_cases/2025/commands/7A3.7AB.2210D2.yaml",
+      "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2025/commands/7A3.7AB.2210D2.yaml",
+      "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "058fbea0700f9f2e1ab9cad45397d8fe9b62c8df5ad2e1e4e61da24e104551de",
+      "gitBlobSHA": "f7b8e7be5bd7c67ee484d1ead655c94378e6aa1a",
+      "bytes": 175
+    },
+    {
+      "file": "Source/Fixtures/2025-awd-current.yaml",
+      "sourcePath": "tests/test_cases/2025/commands/7A3.7AB.2212B5.yaml",
+      "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2025/commands/7A3.7AB.2212B5.yaml",
+      "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "2cf940a6761f3938f041d774106491be5a7a94b99fc4d1c94f91feae4ec82d95",
+      "gitBlobSHA": "625397aeee06ccb35c36e11f92da10c27e728aba",
+      "bytes": 316
+    },
+    {
+      "file": "Source/Fixtures/2015-steering-angle.yaml",
+      "sourcePath": "tests/test_cases/2015/commands/7B0.7B8.221029|t=64,fc=1.yaml",
+      "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2015/commands/7B0.7B8.221029|t=64,fc=1.yaml",
+      "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "1dd0ae8141a69b7d1c4936b7b00f14c2cbb5adf116f74b973c49c6b5aa0b1bdd",
+      "gitBlobSHA": "26f0f9ecce7430265f09b465aec14e09cfa818d6",
+      "bytes": 811
+    },
+    {
+      "file": "Source/Fixtures/2016-tire-pressure.yaml",
+      "sourcePath": "tests/test_cases/2016/commands/753.75B.221022|t=64,fc=1.yaml",
+      "sourceURL": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2016/commands/753.75B.221022|t=64,fc=1.yaml",
+      "revision": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "75c1037759c1fb4774b3e539aca54acdc61a280dfac13c5688dd0441fe80f403",
+      "gitBlobSHA": "72aa162c29eddb7c4e92a0fe8efb2c6d2e157a36",
+      "bytes": 961
+    }
+  ]
+}

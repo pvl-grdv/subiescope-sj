@@ -17,6 +17,30 @@ public struct Sample: Sendable {
     public var values: [String: Double]
     /// Seconds the poll took on the wire.
     public var roundTrip: TimeInterval
+    /// Per-value reception time. Absence means `time` (legacy SSM/ELM samples).
+    public var measurementTimes: [String: Date] = [:]
+
+    public init(time: Date, values: [String: Double], roundTrip: TimeInterval,
+                measurementTimes: [String: Date] = [:]) {
+        self.time = time
+        self.values = values
+        self.roundTrip = roundTrip
+        self.measurementTimes = measurementTimes
+    }
+
+    /// Adds an independently acquired measurement. A later arrival advances the frame's
+    /// reference time without assigning that later time to existing ECU observations.
+    public mutating func addMeasurement(id: String, value: Double, measuredAt: Date) {
+        guard measuredAt.timeIntervalSinceReferenceDate.isFinite else { return }
+        if measuredAt > time {
+            for existingID in values.keys where measurementTimes[existingID] == nil {
+                measurementTimes[existingID] = time
+            }
+            time = measuredAt
+        }
+        values[id] = value
+        measurementTimes[id] = measuredAt
+    }
 }
 
 /// Owns the cable. All I/O runs on one serial queue: the polling loop re-enqueues
@@ -301,7 +325,7 @@ public final class SSMSession: @unchecked Sendable {
             if !round.missing.isEmpty { reportRefused(plan) }
             let values = plan.evaluate(round.bytes, missing: round.missing)
             consecutiveErrors = 0
-            onSample(Sample(time: started, values: values, roundTrip: Date().timeIntervalSince(started)))
+            onSample(Sample(time: Date(), values: values, roundTrip: Date().timeIntervalSince(started)))
         } catch {
             consecutiveErrors += 1
             // Start over with a fresh request after a hiccup in the stream.

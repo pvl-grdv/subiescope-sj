@@ -91,7 +91,17 @@ public struct FreezeFrame: Equatable, Sendable {
         // Which values the frame holds: the same lists of 32 that service 01 has.
         var held: Set<UInt8> = []
         var base: UInt8 = 0x00
-        while let mask = try? data(of: base, from: car), mask.count >= 4 {
+        while true {
+            let mask: [UInt8]
+            do {
+                guard let data = try data(of: base, from: car), data.count >= 4 else { break }
+                mask = data
+            } catch {
+                // A native helper fault is terminal. Do not turn it into a
+                // missing bitmap and start the legacy fallback request list.
+                if let native = car as? DiagnosticOBDClient, !native.transport.isOpen { throw error }
+                break
+            }
             let list = OBDParameters.supportedPIDs(base: base, mask: mask)
             held.formUnion(list)
             guard list.contains(base &+ 0x20), base < 0xE0 else { break }
@@ -111,6 +121,7 @@ public struct FreezeFrame: Equatable, Sendable {
                 }
                 failures = 0
             } catch {
+                if let native = car as? DiagnosticOBDClient, !native.transport.isOpen { throw error }
                 // One value that fails should not cost the others. Two in a row is a link that is
                 // gone, and waiting for every value in turn would hold everything else up.
                 failures += 1

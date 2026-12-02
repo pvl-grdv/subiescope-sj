@@ -1,0 +1,228 @@
+# Forester CAN recordings and diagnostic candidates
+
+The macOS app uses public Forester definitions to decode recorded and live
+broadcast frames and to inspect diagnostic candidates. Vehicle compatibility
+is assessed separately for each signal and ECU.
+
+## Data sources and entry points
+
+| Data | Entry point | Meaning |
+|---|---|---|
+| Recorded broadcast CAN | Logs → Import CAN Capture… | Apply the Forester SJ map to a local recording and inspect its observations and frame quality |
+| Live Forester dashboard | OBD-II → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
+| Mode 22 diagnostic candidates | Diagnostics → ECU Tools | Select one explicit request/reply route and definition, then choose Read Once or Monitor |
+| Standard OBD live data | OBD-II → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
+| Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
+
+A broadcast arbitration ID such as `0x140` is not a Mode 22 data identifier.
+The native diagnostic helper returns reassembled ISO-TP application payloads;
+the offline CAN decoder reads individual CAN data frames. The two bit layouts
+and identity namespaces remain separate. CAN series are not matched to SSM
+parameters by their display names and do not silently enter diagnostic recipes.
+
+## Recorded CAN workflow
+
+Open a text recording in classic candump compact format:
+
+```text
+(1.000000) can0 140#0000E80300000000
+(1.010000) can0 0D4#6400C8002C019001
+```
+
+These bytes are invented arithmetic examples, not captured vehicle messages.
+They have no checksum, physical or vehicle validation and are never transmitted
+by this viewer. Compressed archives, openpilot `rlog`, CAN FD, RTR and diagnostic
+adapter journals are not supported as decodable input in this first version.
+Unsupported records are counted separately where their format is recognized.
+
+Choose a signal by its source interface, message and original DBC field name.
+The chart uses real observations. Its cursor reports the last observation at
+or before the selected time, together with its age. A frame from another ID
+does not refresh that value's timestamp. Missing data is not replaced by zero.
+Clock reversals are reported; retained points are ordered by timestamp with
+input order preserved for ties. Original timestamp text remains available for
+export because a floating-point epoch timestamp can round small intervals.
+
+The viewer can export the selected signal's retained decoded observations as CSV. This export is a
+research table with source identity, raw value and actual observation time;
+it is not a dense RomRaider log or a copy of every original CAN frame. Keep the
+original recording to revisit frames outside the preview or unknown fields.
+The CSV also carries the source filename, partial-capture flag, stop reasons
+and retained frame/observation counts. Its default filename includes `-partial`
+when the import stopped at a limit; renaming the file does not remove the
+qualification stored in its rows. Private directory paths are not exported.
+
+### Bounded import and rendering
+
+Import streams the source file in 64 KiB chunks outside MainActor. Default
+limits are 250,000 admitted classic data frames, 64 MiB of input, 500,000
+decoded observations, 512 distinct series, 1,024 inventory entries and 512
+bytes per input line. Inventory retains at most three payload examples per
+interface/ID/format/DLC key. Limits stop the entire recording at a coherent
+prefix and the viewer reports why it stopped; it does not independently trim
+fast signals and imply that the remainder is complete.
+
+The chart renders a bounded selection of actual points from the retained
+series, preserving extrema within its display buckets. It reports displayed
+versus retained point counts. Cursor lookup and CSV export use the retained
+observations, not that display reduction. The file on disk is not modified.
+
+Large recordings therefore open as a bounded preview. This increment does not
+provide a persistent whole-file index, arbitrary-window loading or a complete
+multi-million-frame analysis in one import. Parser counts describe only the
+inspected prefix. They cannot establish how many frames the recording device
+lost before it wrote the file.
+
+### Profile, lengths and units
+
+The base map comes from the public [commaai/opendbc source at
+341fb3d99334f1245018d89ca6aae981f07a63ae](https://github.com/commaai/opendbc/tree/341fb3d99334f1245018d89ca6aae981f07a63ae).
+Upstream `values.py` maps Forester 2017–2018 preglobal to
+`subaru_forester_2017_generated`. Its two source DBCs, exact Git hashes, MIT
+notice and deterministic normalized JSON are bundled under
+`Sources/SSMKit/Resources/CAN`.
+
+The upstream map has 28 messages and 145 fields, including five Motorola and 140 Intel
+fields. The decoder preserves signedness, exact source scale/offset values,
+declared ranges and explicit enum labels. It never infers a physical unit from
+a field name. Empty unit strings remain unspecified. Declared range excursions
+are flagged, not clamped. Source `[0|0]` bounds are treated as unspecified;
+the original metadata remains present.
+
+Payload length must exactly match the selected message definition. A shorter
+or longer payload remains in the inventory as a mismatch and produces no
+ordinary measurements, even if some listed fields fit within it. Zero padding
+and silent DBC edits are not used. Distinct standard/extended frame formats and
+source interfaces remain separate. A numerical ID match does not establish
+physical bus applicability or correct vehicle identity.
+
+`CVT_Ratio` (`0x149`) and `Fuel` (`0x362`) have no signal definitions in the
+pinned source. The combined map adds requested engine RPM to `0x149`. The `0x362` payload remains available as raw bytes. The existence of a named
+counter or checksum field does not prove integrity: checksum validation,
+counter progression and target signal calibration are not evaluated here.
+
+## Diagnostic candidate workflow
+
+The separate catalog adapts [OBDb/Subaru-Forester at
+dc607d172e52c4d575463457e0ff19828b982e0a](https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json).
+Its data and source fixture retain CC-BY-SA-4.0 attribution, license and a
+description of the normalization. The application decoder is independently
+written code under the repository's code license.
+
+| Group | Request → reply | Commands / signals |
+|---|---|---:|
+| CVT / AWD | `7A3 → 7AB` | 17 / 17 |
+| ABS | `7B0 → 7B8` | 5 / 5 |
+| TPMS | `753 → 75B` | 2 / 8 |
+
+Every selected command has an explicit source reply address. No address is
+inferred as request ID plus eight. The catalog remains separate from the
+inherited merged extended-PID definitions, so conflicting formulas are not
+silently replaced. Upstream `dbg` / `dbgfilter` conditions are preserved as
+research status and never converted into positive MY2017 compatibility.
+
+Selecting or importing a definition sends nothing. After an explicit native
+connection, Read Once requests the selected DID; Monitor repeats only that
+read through the existing shared serial queue and request budget. TPMS sensor
+identification is Read Once only. Source `freq` metadata does not authorize an
+automatic polling schedule. Three pressure fields with unit `unknown` stay
+unknown; an unusual upstream eight-bit ratio definition is preserved rather
+than guessed into a different formula.
+
+A positive reply establishes communication with that route. It does not
+automatically match the formula to the connected ECU. Establish the module's
+identity/calibration and compare against an independent reading before
+promoting a research definition into a supported vehicle profile.
+
+## Live Forester SJ dashboard
+
+On macOS, disconnect any current session, choose **OBD-II → OpenPort 2.0**, and
+select **Vehicle profile → Forester SJ**. The live gauges and the offline CAN
+viewer share one map. Base definitions for the 2017–18 SJ supply measured
+engine RPM from standard CAN ID `0x140` and estimated road speed from the
+four wheel speeds in `0x0D4`. The same base map defines two light-switch
+indications in `0x152` (Stalk). Both fields describe the switch position. Actual illumination
+and electrical load require independent measurements.
+
+| Dashboard and Logger | Field in the recorded CAN viewer | Broadcast source |
+|---|---|---|
+| Parking Light Switch | `Runlights` | `0x152`, byte 7 bit 2 (DBC start bit 58) |
+| Headlight Switch | `Headlights` | `0x152`, byte 7 bit 3 (DBC start bit 59) |
+
+Add each switch with **Dashboard → Add Gauge** or select it in **Logger**.
+The initial eight-channel layout and existing saved selections are preserved.
+A switch reads 0 (off) or 1 (on) for a fresh frame and clears when stale.
+
+The engine and transmission signals below are specific to the North American
+MY2017 FB25/TR580. Their interpretation on other SJ variants requires
+separate validation. Matching a broadcast ID alone cannot establish
+the vehicle's market or powertrain. For another or unidentified vehicle,
+**General OBD-II** discovers its supported standard engine PIDs. Offline CAN
+Capture always uses the Forester SJ map. For captures from an unidentified vehicle, use
+the frame bytes and timestamps until the source of each signal is established.
+
+| Display | Broadcast source | Unit or interpretation |
+|---|---|---|
+| Engine oil / coolant temperature | `0x360`, bytes 2 and 3 | °C, each independently unavailable at raw `FF` |
+| CVT fluid temperature | `0x368`, byte 3 | °C reported by the TCM. A displayed 80 °C may also be its substitute value in a sensor fault. |
+| Requested engine RPM | `0x149`, byte 2 | Request from the transmission, which may be present when actual RPM is zero |
+| Cold shift-pattern request | `0x360`, byte 6 bit 3 | Engine requests a shift pattern for cold coolant |
+| AT OIL TEMP command | `0x368`, byte 1 bits 7–6 | Transmission requests lamp on for the encoded state `01`. Lamp illumination is independently observable at the cluster. |
+
+For the cold-shift and lamp commands, compare asserted states with an independent vehicle observation. Byte and bit numbering starts at zero.
+A missing channel keeps its own gauge blank, and a gauge clears when its source
+stops updating for 500 ms. Temperatures and speed follow the unit preference.
+
+Choose **Add Gauge** in Dashboard. A source label identifies broadcast, standard
+OBD-II and factory SSM4 readings. On the NA MY2017 FB25 CVT, you can put
+broadcast CVT fluid temperature and an engine fuel-trim gauge on the same screen. Measured engine RPM, coolant and engine oil use the
+profile's broadcasts where available. Wheel-mean speed and the standard OBD
+vehicle-speed PID are distinct measurements. An explicitly chosen factory
+reading keeps its own diagnostic source.
+
+The Forester session opens a raw 500 kbit/s channel first. With only broadcast
+gauges selected, opening the dashboard sends zero ECU requests. The first
+selected diagnostic read opens ISO-TP on the same OpenPort. The helper
+continues delivering broadcast frames while it waits for an ECU reply. Removing
+the last requested gauge stops dashboard polling. During recording, checked
+diagnostic channels in **Logger** also contribute requests. Explicit operations
+such as **Identify ECUs** can initiate their own requests. Native diagnostic
+polling waits at least 200 ms after each diagnostic exchange before the next
+request. Broadcast reception continues during this interval.
+
+The read-only dashboard stops on an invalid adapter voltage or a value outside
+10.5–16.0 V. Three successive decreasing readings with a total drop of at
+least 0.15 V also stop the session if any of the three is outside the normal
+charging range of 13.4–14.9 V. This check uses the measured supply directly.
+The helper stops on overflow or transport failure. The controller may still acknowledge bus traffic while receiving
+broadcasts. The pinned driver reports that firmware 1.17.4877 accepts and
+ignores SNIFF_MODE. [OpenPort protocol notes](https://github.com/bisak/openport-j2534/blob/364440ee8652035415971ab0692aa1cb80b23fae/docs/PROTOCOL.md)
+
+Select channels in **Logger** and start a recording to compare sources. Trip CSVs
+retain timestamps for each observation, rounded to milliseconds. A column stays
+empty on rows where its channel supplied no new measurement. Reopen the trip
+under **Recorded Logs**, or inspect a raw candump file offline with
+`subiescope-cli recording thermal frames.log`.
+
+## Reproducibility and acceptance evidence
+
+```sh
+python3 scripts/generate-forester-can-profile.py --check
+python3 scripts/generate-can-reference.py --check
+python3 scripts/generate-diagnostic-candidates.py --check
+swift test --filter CAN
+swift test --filter DiagnosticCandidateCatalog
+```
+
+The CAN oracle fixture is independently generated by the original pinned
+opendbc parser and bit extractor from the original DBC files: 168 synthetic
+frames and 870 field expectations. It tests arithmetic against upstream code,
+not a roundtrip through this implementation's own encoder. Other tests cover
+strict DLC, sparse timestamps, unknown IDs, bounded import and cancellation.
+None of the public fixtures contain private captures or vehicle identity data.
+
+The macOS workflow checks generated sources, compiles and tests the application,
+then uploads a verified app archive only after the packaging and test gates
+succeed. Its final run result is the evidence for that exact source commit.
+Compilation, package verification and offline tests do not replace a physical
+Mac UI review, Instruments profiling or an adapter/vehicle test.

@@ -1,0 +1,738 @@
+{
+  "schema_version": 1,
+  "evidence_type": "observed_on_the_published_DTU_CAN_LOG_reference_vehicle",
+  "vehicle_as_published": "2017 Subaru Forester",
+  "dataset_doi": "10.11583/DTU.24805506.v1",
+  "definition_catalog": "data/protocols/forester-sj/can-catalog.json",
+  "upstream_dbc_sha256": "0f7d0860fef0cbf091d7c6f4cf585667d7a1a350e3ba6a0284328fa6d1e7b2d7",
+  "signal_semantics_independently_validated": false,
+  "frames": 11180587,
+  "distinct_ids": 54,
+  "observed_interfaces": [
+    "can0"
+  ],
+  "observed_frame_format": "standard",
+  "not_observed_dbc_ids": [
+    "0x167"
+  ],
+  "messages": [
+    {
+      "arbitration_id": 2,
+      "arbitration_id_hex": "0x002",
+      "upstream_name": "Steering",
+      "declared_dlc": 8,
+      "frames_observed": 680598,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 680598
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 112,
+      "arbitration_id_hex": "0x070",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 340308,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340308
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 117,
+      "arbitration_id_hex": "0x075",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 340291,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340291
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 128,
+      "arbitration_id_hex": "0x080",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 340307,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340307
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 208,
+      "arbitration_id_hex": "0x0D0",
+      "upstream_name": "G_Sensor",
+      "declared_dlc": 8,
+      "frames_observed": 340291,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340291
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 209,
+      "arbitration_id_hex": "0x0D1",
+      "upstream_name": "Brake_Pedal",
+      "declared_dlc": 4,
+      "frames_observed": 340291,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "4": 340291
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 210,
+      "arbitration_id_hex": "0x0D2",
+      "upstream_name": "Brake_2",
+      "declared_dlc": 8,
+      "frames_observed": 340290,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340290
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 211,
+      "arbitration_id_hex": "0x0D3",
+      "upstream_name": "Brake_Type",
+      "declared_dlc": 8,
+      "frames_observed": 340290,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "7": 340290
+      },
+      "dbc_length_conflict": true,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 212,
+      "arbitration_id_hex": "0x0D4",
+      "upstream_name": "Wheel_Speeds",
+      "declared_dlc": 8,
+      "frames_observed": 340290,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340290
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 320,
+      "arbitration_id_hex": "0x140",
+      "upstream_name": "Throttle",
+      "declared_dlc": 8,
+      "frames_observed": 680663,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 680663
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 321,
+      "arbitration_id_hex": "0x141",
+      "upstream_name": "Engine",
+      "declared_dlc": 8,
+      "frames_observed": 680663,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 680663
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 324,
+      "arbitration_id_hex": "0x144",
+      "upstream_name": "CruiseControl",
+      "declared_dlc": 8,
+      "frames_observed": 340332,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340332
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 328,
+      "arbitration_id_hex": "0x148",
+      "upstream_name": "Transmission",
+      "declared_dlc": 8,
+      "frames_observed": 680994,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 680994
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 329,
+      "arbitration_id_hex": "0x149",
+      "upstream_name": "CVT_Ratio",
+      "declared_dlc": 8,
+      "frames_observed": 680994,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 680994
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 336,
+      "arbitration_id_hex": "0x150",
+      "upstream_name": "Brake_Pressure",
+      "declared_dlc": 8,
+      "frames_observed": 340290,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "2": 340290
+      },
+      "dbc_length_conflict": true,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 338,
+      "arbitration_id_hex": "0x152",
+      "upstream_name": "Stalk",
+      "declared_dlc": 8,
+      "frames_observed": 401947,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 401947
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 340,
+      "arbitration_id_hex": "0x154",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 8254,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "7": 8254
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 342,
+      "arbitration_id_hex": "0x156",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 401782,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 401782
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 352,
+      "arbitration_id_hex": "0x160",
+      "upstream_name": "ES_Brake",
+      "declared_dlc": 8,
+      "frames_observed": 136109,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136109
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 353,
+      "arbitration_id_hex": "0x161",
+      "upstream_name": "ES_Distance",
+      "declared_dlc": 8,
+      "frames_observed": 136109,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136109
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 354,
+      "arbitration_id_hex": "0x162",
+      "upstream_name": "ES_Status",
+      "declared_dlc": 8,
+      "frames_observed": 136109,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136109
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 355,
+      "arbitration_id_hex": "0x163",
+      "upstream_name": "ES_DashStatus",
+      "declared_dlc": 8,
+      "frames_observed": 136109,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136109
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 356,
+      "arbitration_id_hex": "0x164",
+      "upstream_name": "ES_LKAS",
+      "declared_dlc": 8,
+      "frames_observed": 340275,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340275
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 359,
+      "arbitration_id_hex": "0x167",
+      "upstream_name": "ES_LDW",
+      "declared_dlc": 8,
+      "frames_observed": 0,
+      "files_observed": 0,
+      "observed_dlc_counts": {},
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 554,
+      "arbitration_id_hex": "0x22A",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 136109,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136109
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 604,
+      "arbitration_id_hex": "0x25C",
+      "upstream_name": "BSD_RCTA",
+      "declared_dlc": 8,
+      "frames_observed": 113421,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 113421
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 640,
+      "arbitration_id_hex": "0x280",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 338695,
+      "files_observed": 16,
+      "observed_dlc_counts": {
+        "8": 338695
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 641,
+      "arbitration_id_hex": "0x281",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 6784,
+      "files_observed": 16,
+      "observed_dlc_counts": {
+        "8": 6784
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 642,
+      "arbitration_id_hex": "0x282",
+      "upstream_name": "Dashlights",
+      "declared_dlc": 8,
+      "frames_observed": 160710,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 160710
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 805,
+      "arbitration_id_hex": "0x325",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 68053,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 68053
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 864,
+      "arbitration_id_hex": "0x360",
+      "upstream_name": "Engine_Temp",
+      "declared_dlc": 8,
+      "frames_observed": 136136,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136136
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 865,
+      "arbitration_id_hex": "0x361",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 136136,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136136
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 866,
+      "arbitration_id_hex": "0x362",
+      "upstream_name": "Fuel",
+      "declared_dlc": 8,
+      "frames_observed": 136136,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136136
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 872,
+      "arbitration_id_hex": "0x368",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 136198,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136198
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 880,
+      "arbitration_id_hex": "0x370",
+      "upstream_name": "Steering_Torque_2",
+      "declared_dlc": 8,
+      "frames_observed": 136088,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 136088
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 881,
+      "arbitration_id_hex": "0x371",
+      "upstream_name": "Steering_Torque",
+      "declared_dlc": 8,
+      "frames_observed": 340219,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340219
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 882,
+      "arbitration_id_hex": "0x372",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 68050,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 68050
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 884,
+      "arbitration_id_hex": "0x374",
+      "upstream_name": "BodyInfo",
+      "declared_dlc": 8,
+      "frames_observed": 8075,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 8075
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 885,
+      "arbitration_id_hex": "0x375",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 8362,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 8362
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 886,
+      "arbitration_id_hex": "0x376",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 160780,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "1": 160780
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 888,
+      "arbitration_id_hex": "0x378",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 8041,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 8041
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 977,
+      "arbitration_id_hex": "0x3D1",
+      "upstream_name": "Dash_State2",
+      "declared_dlc": 8,
+      "frames_observed": 80359,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 80359
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1398,
+      "arbitration_id_hex": "0x576",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 340304,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 340304
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1632,
+      "arbitration_id_hex": "0x660",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 16078,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 16078
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1743,
+      "arbitration_id_hex": "0x6CF",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 6700,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 6700
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1744,
+      "arbitration_id_hex": "0x6D0",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 40178,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 40178
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1745,
+      "arbitration_id_hex": "0x6D1",
+      "upstream_name": "Dash_State",
+      "declared_dlc": 8,
+      "frames_observed": 6698,
+      "files_observed": 20,
+      "observed_dlc_counts": {
+        "8": 6698
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1785,
+      "arbitration_id_hex": "0x6F9",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 6814,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "5": 6814
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1786,
+      "arbitration_id_hex": "0x6FA",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 6806,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "5": 6806
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1787,
+      "arbitration_id_hex": "0x6FB",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 6805,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "5": 6805
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1788,
+      "arbitration_id_hex": "0x6FC",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 68066,
+      "files_observed": 17,
+      "observed_dlc_counts": {
+        "8": 68066
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1895,
+      "arbitration_id_hex": "0x767",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 50,
+      "files_observed": 11,
+      "observed_dlc_counts": {
+        "8": 50
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1903,
+      "arbitration_id_hex": "0x76F",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 100,
+      "files_observed": 11,
+      "observed_dlc_counts": {
+        "8": 100
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1986,
+      "arbitration_id_hex": "0x7C2",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 25,
+      "files_observed": 11,
+      "observed_dlc_counts": {
+        "8": 25
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    },
+    {
+      "arbitration_id": 1994,
+      "arbitration_id_hex": "0x7CA",
+      "upstream_name": null,
+      "declared_dlc": null,
+      "frames_observed": 25,
+      "files_observed": 11,
+      "observed_dlc_counts": {
+        "8": 25
+      },
+      "dbc_length_conflict": false,
+      "message_presence_does_not_validate_fields": true
+    }
+  ],
+  "dataset_url": "https://doi.org/10.11583/DTU.24805506.v1",
+  "attribution": "Brooke Elizabeth Kidmose (2023), can-log, Technical University of Denmark.",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "verification_tool": "tools/verify_forester_capture_overlay.py"
+}

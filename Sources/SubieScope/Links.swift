@@ -2,11 +2,9 @@ import Foundation
 import SSMKit
 
 enum Links {
-    static let repository = URL(string: "https://github.com/marvin-socialista/subiescope")!
-    static let issues = URL(string: "https://github.com/marvin-socialista/subiescope/issues")!
-    static let releases = URL(string: "https://github.com/marvin-socialista/subiescope/releases")!
-    /// Where diagnostic reports are sent.
-    static let supportEmail = "mail@marvinvisser.nl"
+    static var repository: URL? { ProjectRepository.url }
+    static var issues: URL? { repository?.appendingPathComponent("issues") }
+    static var releases: URL? { repository?.appendingPathComponent("releases") }
 }
 
 enum About {

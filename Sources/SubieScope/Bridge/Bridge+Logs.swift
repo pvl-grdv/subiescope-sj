@@ -195,7 +195,7 @@ extension Bridge {
             guard let playback = model.playback else { return nil }
             let log = playback.log
             let moment = playback.snapshotTime
-            let row = log.row(at: moment)
+            let row = playback.snapshotRow
             return LogCursorState(
                 playhead: playback.playhead.finite ?? 0,
                 time: "\(formatLogTime(playback.playhead)) / \(formatLogTime(playback.duration))",

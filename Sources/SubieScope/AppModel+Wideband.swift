@@ -2,7 +2,7 @@ import Foundation
 import SSMKit
 
 /// A separate AEM wideband gauge, read on its own serial port while the car is connected. Its reading
-/// rides along with every sample from the car, so it shows up on the gauges, in the trends and in
+/// rides along with the next sample from the car, so it shows up on the gauges, in the trends and in
 /// the recorded log like any other value. Works in both connection modes.
 extension AppModel {
     /// The gauge as a parameter to log, when it is turned on.
@@ -86,6 +86,7 @@ extension AppModel {
         simulatedWideband = nil
         widebandState = nil
         latest[AEMWideband.parameterID] = nil
+        latestMeasurementTimes[AEMWideband.parameterID] = nil
     }
 
     private func widebandStateChanged(_ state: WidebandReader.State) {
@@ -107,8 +108,11 @@ extension AppModel {
         guard let reader = widebandReader, let parameter = parametersByID[AEMWideband.parameterID] else { return }
         let inTest = recipeRun.flatMap { $0.isRunning ? $0.binding.widebandConversion : nil }
         guard let conversion = inTest ?? conversion(for: parameter) else { return }
-        // A gauge that went quiet shows as a gap, not as its last number.
-        if !reader.add(to: &sample, conversion: conversion) { latest[parameter.id] = nil }
+        // A duplicate stays visible until it expires, without becoming another log/chart point.
+        if !reader.add(to: &sample, conversion: conversion), reader.lambda(at: sample.time) == nil {
+            latest[parameter.id] = nil
+            latestMeasurementTimes[parameter.id] = nil
+        }
     }
 
     // MARK: Status

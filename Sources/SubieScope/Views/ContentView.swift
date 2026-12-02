@@ -3,21 +3,25 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
+    @Environment(SSM4ReferenceSource.self) private var source
+    @Environment(DiagnosticWorkspace.self) private var workspace
+    @Environment(\.locale) private var locale
+    @State private var blocksState = DiagnosticBlocksState()
 
     var body: some View {
         @Bindable var model = model
         NavigationSplitView {
             List(selection: $model.section) {
                 Section("Car") {
-                    ForEach([AppSection.dashboard, .logger, .diagnostics, .recipes, .ecuInfo]) { section in
+                    ForEach([AppSection.dashboard, .logger, .ecuInfo, .diagnostics, .recipes]) { section in
                         // The tag must be the outermost modifier or the row can't be selected.
-                        Label(section.title, systemImage: section.symbol)
+                        Label(section.desktopTitle(in: locale), systemImage: section.symbol)
                             .badge(section == .diagnostics ? badgeCount : 0)
                             .tag(section)
                     }
                 }
                 Section("Files") {
-                    Label(AppSection.logs.title, systemImage: AppSection.logs.symbol).tag(AppSection.logs)
+                    Label(AppSection.logs.desktopTitle(in: locale), systemImage: AppSection.logs.symbol).tag(AppSection.logs)
                     Label(AppSection.dyno.title, systemImage: AppSection.dyno.symbol).tag(AppSection.dyno)
                     if model.advancedMode {
                         Label(AppSection.rom.title, systemImage: AppSection.rom.symbol).tag(AppSection.rom)
@@ -37,19 +41,38 @@ struct ContentView: View {
                 switch model.section {
                 case .dashboard: DashboardView()
                 case .logger: LoggerView()
-                case .recipes: RecipesView()
-                case .diagnostics: DiagnosticsView()
-                case .ecuInfo: ECUInfoView()
-                case .logs: LogsView()
+                case .recipes:
+                    diagnosticPage {
+                        if workspace.isShowingSaved {
+                            DiagnosticArchiveSection(section: .checks)
+                        } else {
+                            DiagnosticChecksView()
+                        }
+                    }
+                case .diagnostics:
+                    diagnosticPage { DiagnosticCodesView() }
+                case .ecuInfo:
+                    diagnosticPage {
+                        if workspace.isShowingSaved {
+                            DiagnosticArchiveSection()
+                        } else {
+                            DiagnosticBlocksView(state: blocksState)
+                        }
+                    }
+                case .logs: RecordingsWorkspaceView()
                 case .dyno: DynoView()
                 case .rom: if model.advancedMode { ROMView() } else { AdvancedLockedView() }
                 case .console: ConsoleView()
                 }
             }
-            .navigationTitle(model.section.title)
+            .navigationTitle(model.section.desktopTitle(in: locale))
             .toolbar { MainToolbar() }
         }
         .tint(.scopeBlue)
+        .task {
+            workspace.restore()
+            await source.restore()
+        }
         .sheet(isPresented: $model.showCableSetup) {
             CableSetupView().environment(model)
         }
@@ -73,8 +96,16 @@ struct ContentView: View {
         }
     }
 
+    private func diagnosticPage<Body: View>(@ViewBuilder body: () -> Body) -> some View {
+        VStack(spacing: 0) {
+            DiagnosticSnapshotHeader()
+            Divider()
+            body()
+        }
+    }
+
     private var badgeCount: Int {
-        model.currentCodes.count + model.memorizedCodes.count
+        workspace.isShowingSaved ? 0 : model.currentCodes.count + model.memorizedCodes.count
     }
 }
 
@@ -138,8 +169,9 @@ struct RecordButton: View {
                 Label("Record", systemImage: "record.circle")
             }
         }
-        .help(model.isRecording ? "Stop recording (⌘R)" : "Record the logged parameters to a CSV file (⌘R)")
-        .disabled(!model.connection.isConnected || model.loggedIDs.isEmpty)
+        .accessibilityLabel(model.isRecording ? "Stop Recording" : "Start Recording")
+        .help(model.isRecording ? "Stop recording (⌘R)" : "Record readings to a CSV file (⌘R)")
+        .disabled(!model.isRecording && !model.canStartRecording)
     }
 }
 
@@ -211,5 +243,18 @@ struct AdvancedModeDisclaimer: View {
         }
         .padding(22)
         .frame(width: 560)
+    }
+}
+
+extension AppSection {
+    func desktopTitle(in locale: Locale) -> String {
+        let russian = locale.language.languageCode?.identifier == "ru"
+        switch self {
+        case .ecuInfo: return russian ? "Блоки" : "Blocks"
+        case .diagnostics: return russian ? "Ошибки" : "Trouble Codes"
+        case .recipes: return russian ? "Проверки" : "Checks"
+        case .logs: return russian ? "Записи" : "Recorded Logs"
+        default: return title
+        }
     }
 }

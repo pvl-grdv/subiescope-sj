@@ -119,7 +119,8 @@ public enum VirtualDyno {
             ParameterDefinition(id: "\(i)", name: c.name, kind: .standard, conversions: [Conversion(units: c.units, expression: "x")])
         }
         func find(_ concept: String) -> Int? { ParameterResolver.resolve(concept, in: params).flatMap { Int($0.id) } }
-        guard let rpm = find("Engine Speed") else { return nil }
+        let broadcastRPM = log.observationRows ? log.columns.firstIndex { $0.header == "CAN · Measured Engine RPM (rpm)" } : nil
+        guard let rpm = find("Engine Speed") ?? broadcastRPM else { return nil }
         let throttle = find("Throttle Opening Angle") ?? find("Accelerator Pedal Angle")
         func withUnits(_ i: Int?) -> (Int, String)? { i.map { ($0, log.columns[$0].units) } }
         return Columns(rpm: rpm, throttle: throttle, knock: find("Feedback Knock Correction"), speed: withUnits(find("Vehicle Speed")),
@@ -127,32 +128,92 @@ public enum VirtualDyno {
                        atm: withUnits(find("Atmospheric Pressure")), boost: withUnits(find("Manifold Relative Pressure")))
     }
 
+    /// One actual RPM acquisition with bounded context from other columns. The
+    /// context retains its source times; a battery/throttle row never becomes an
+    /// additional RPM observation for acceleration or sample-rate calculations.
+    private struct RPMObservation {
+        var row: Int
+        var time: Double
+        var rpm: Double
+        var context: CoherentSampleSnapshot
+        var interrupted: Bool
+
+        func value(_ column: Int, maximumAge: TimeInterval = 5) -> Double? {
+            let key = String(column)
+            guard let measured = context.measurementTimes[key],
+                  context.time.timeIntervalSince(measured) <= maximumAge else { return nil }
+            return context.values[key]
+        }
+    }
+
+    private static func rpmObservations(in log: RecordedLog, columns c: Columns,
+                                        rows: ClosedRange<Int>? = nil) -> [RPMObservation] {
+        guard log.rowCount > 0 else { return [] }
+        let range = rows ?? 0...(log.rowCount - 1)
+        guard range.lowerBound >= 0, range.upperBound < log.rowCount else { return [] }
+        let selected: [Int?] = [c.rpm, c.throttle, c.knock, c.speed?.0, c.iat?.0, c.atm?.0, c.boost?.0]
+        let indices = selected.compactMap { $0 }
+        let rpmKey = String(c.rpm)
+        var accumulator = CoherentSampleAccumulator(maximumAge: 5)
+        var out: [RPMObservation] = []
+        var interrupted = false
+        var lastRPMTime: Double?
+        var lastEventTime: Double?
+        // Include earlier rows solely to establish context at a selected range's
+        // start. Only actual RPM measurements inside that range enter the result.
+        for i in 0...range.upperBound {
+            let t = log.time[i]
+            guard t.isFinite else {
+                accumulator.reset()
+                interrupted = true
+                continue
+            }
+            if let lastEventTime, t < lastEventTime { interrupted = true }
+            lastEventTime = t
+            if let lastRPMTime, t - lastRPMTime > accumulator.maximumAge { interrupted = true }
+            var values: [String: Double] = [:]
+            for column in indices where log.values[column][i].isFinite { values[String(column)] = log.values[column][i] }
+            let snapshot = accumulator.ingest(Sample(time: Date(timeIntervalSinceReferenceDate: t), values: values, roundTrip: 0))
+            if let throttle = c.throttle, (snapshot.values[String(throttle)] ?? 0) < 85 { interrupted = true }
+            guard snapshot.updatedIDs.contains(rpmKey), let rpm = snapshot.values[rpmKey] else { continue }
+            if range.contains(i) {
+                out.append(RPMObservation(row: i, time: t, rpm: rpm, context: snapshot, interrupted: interrupted))
+            }
+            lastRPMTime = t
+            interrupted = false
+        }
+        return out
+    }
+
     /// Row ranges of full-throttle pulls where rpm keeps rising (at least 1.5 s, 1,500 rpm).
     public static func findPulls(in log: RecordedLog) -> [ClosedRange<Int>] {
         guard let c = columns(log) else { return [] }
         var pulls: [ClosedRange<Int>] = []
-        var start: Int?
+        var start: RPMObservation?
+        var previous: RPMObservation?
         var peak = 0.0
-        func close(_ end: Int) {
-            if let s = start, end > s, log.time[end] - log.time[s] >= 1.5,
-               log.values[c.rpm][end] - log.values[c.rpm][s] >= 1500 {
-                pulls.append(s...end)
+        func close() {
+            if let s = start, let end = previous, end.row > s.row, end.time - s.time >= 1.5,
+               end.rpm - s.rpm >= 1500 {
+                pulls.append(s.row...end.row)
             }
             start = nil
         }
-        for i in 0..<log.rowCount {
-            let rpm = log.values[c.rpm][i]
-            let wot = c.throttle.map { log.values[$0][i] >= 85 } ?? true
-            if wot && rpm.isFinite {
-                if start == nil { start = i; peak = rpm }
+        for observation in rpmObservations(in: log, columns: c) {
+            if observation.interrupted { close() }
+            let rpm = observation.rpm
+            let wot = c.throttle.map { (observation.value($0) ?? 0) >= 85 } ?? true
+            if wot {
+                if start == nil { start = observation; peak = rpm }
                 // A drop of more than 150 rpm means a shift or lift: end of this pull.
-                if rpm < peak - 150 { close(i - 1); start = i; peak = rpm }
+                if rpm < peak - 150 { close(); start = observation; peak = rpm }
                 peak = max(peak, rpm)
             } else if start != nil {
-                close(i - 1)
+                close()
             }
+            previous = observation
         }
-        if start != nil { close(log.rowCount - 1) }
+        if start != nil { close() }
         return pulls
     }
 
@@ -160,9 +221,12 @@ public enum VirtualDyno {
     public static func detectGear(log: RecordedLog, rows: ClosedRange<Int>, settings: DynoSettings) -> Int? {
         guard let c = columns(log), let (si, units) = c.speed else { return nil }
         var ratios: [Double] = []
-        for i in rows {
-            let rpm = log.values[c.rpm][i]
-            guard let kmh = UnitNormalizer.convert(log.values[si][i], from: units, to: "km/h"), kmh > 15, rpm > 1000 else { continue }
+        for observation in rpmObservations(in: log, columns: c, rows: rows) {
+            let rpm = observation.rpm
+            // Road speed changes quickly during a pull; do not compare RPM with
+            // a several-second-old speed when selecting a gear.
+            guard let speed = observation.value(si, maximumAge: 0.5),
+                  let kmh = UnitNormalizer.convert(speed, from: units, to: "km/h"), kmh > 15, rpm > 1000 else { continue }
             ratios.append(kmh / 3.6 / rpm)
         }
         guard let observed = Stats.mean(ratios) else { return nil }
@@ -172,10 +236,13 @@ public enum VirtualDyno {
     }
 
     public static func run(log: RecordedLog, rows: ClosedRange<Int>, settings: DynoSettings, id: Int = 0) -> DynoRun? {
-        guard let c = columns(log), rows.count >= 8 else { return nil }
+        guard let c = columns(log) else { return nil }
+        let observations = rpmObservations(in: log, columns: c, rows: rows)
+        guard observations.count >= 8 else { return nil }
         let gear = settings.gear ?? detectGear(log: log, rows: rows, settings: settings) ?? 3
-        let t = rows.map { log.time[$0] }
-        let rpm = rows.map { log.values[c.rpm][$0] }
+        let t = observations.map(\.time)
+        guard zip(t, t.dropFirst()).allSatisfy({ $0.0 < $0.1 }) else { return nil }
+        let rpm = observations.map(\.rpm)
         let v = rpm.map { settings.speed(rpm: $0, gear: gear) }
 
         // Air density from intake temperature and atmospheric pressure when logged.
@@ -184,9 +251,13 @@ public enum VirtualDyno {
         let rho = atm * 1000 / (287.05 * (iat + 273.15))
 
         var points: [DynoPoint] = []
-        let half = 0.4
+        let intervals = zip(t, t.dropFirst()).map { $0.1 - $0.0 }
+        // Sparse polling still uses a local fit of real observations. Widen its
+        // window at low RPM cadence, with a 2 s half-window ceiling. The quality
+        // report below retains the real cadence and marks low-rate runs for retry.
+        let half = max(0.4, min(2, 2 * (Stats.percentile(intervals, 0.5) ?? 0.2)))
         for i in 0..<t.count {
-            // Local quadratic fit of speed over ±0.4 s; its slope at t[i] is the acceleration.
+            // Local quadratic fit of speed; its slope at t[i] is acceleration.
             var sx = 0.0, sx2 = 0.0, sx3 = 0.0, sx4 = 0.0, sy = 0.0, sxy = 0.0, sx2y = 0.0, n = 0.0
             for j in 0..<t.count where abs(t[j] - t[i]) <= half {
                 let x = t[j] - t[i], y = v[j]
@@ -206,7 +277,8 @@ public enum VirtualDyno {
             let power = force * speed
             let omega = rpm[i] * 2 * .pi / 60
             // An empty cell in the log is not a number, and one of those would spoil the average of its whole bin.
-            let boost = c.boost.flatMap { col, units in UnitNormalizer.convert(log.values[col][rows.lowerBound + i], from: units, to: "kPa") }
+            let boost = c.boost.flatMap { col, units in observations[i].value(col, maximumAge: 0.5)
+                .flatMap { UnitNormalizer.convert($0, from: units, to: "kPa") } }
                 .flatMap { $0.isFinite ? $0 : nil }
             points.append(DynoPoint(rpm: rpm[i], wheelPower: power, torque: omega > 0 ? power / omega : 0, boost: boost))
         }
@@ -226,19 +298,20 @@ public enum VirtualDyno {
         }
         guard smoothed.count >= 3 else { return nil }
         var run = DynoRun(id: id, startTime: t.first ?? 0, duration: (t.last ?? 0) - (t.first ?? 0), gear: gear, points: smoothed, settings: settings)
-        run.quality = quality(log: log, rows: rows, columns: c, gear: gear, settings: settings)
+        run.quality = quality(log: log, rows: rows, columns: c, observations: observations, gear: gear, settings: settings)
         return run
     }
 
-    static func quality(log: RecordedLog, rows: ClosedRange<Int>, columns c: Columns, gear: Int, settings: DynoSettings) -> PullQuality {
+    private static func quality(log: RecordedLog, rows: ClosedRange<Int>, columns c: Columns,
+                                observations: [RPMObservation], gear: Int, settings: DynoSettings) -> PullQuality {
         var issues: [String] = []
         var verdict = PullQuality.Verdict.good
         func flag(_ v: PullQuality.Verdict, _ text: String) {
             verdict = max(verdict, v)
             issues.append(text)
         }
-        let rpm = rows.map { log.values[c.rpm][$0] }
-        let duration = log.time[rows.upperBound] - log.time[rows.lowerBound]
+        let rpm = observations.map(\.rpm)
+        let duration = (observations.last?.time ?? 0) - (observations.first?.time ?? 0)
         let startRPM = rpm.first ?? 0, endRPM = rpm.max() ?? 0
 
         if startRPM > 3500 {
@@ -254,11 +327,11 @@ public enum VirtualDyno {
         if let th = c.throttle, let lowest = rows.map({ log.values[th][$0] }).filter(\.isFinite).min(), lowest < 95 {
             flag(.usable, "The throttle dipped to \(Int(lowest)) %. Keep the pedal flat on the floor for the whole pull.")
         }
-        let rate = Double(rows.count - 1) / max(duration, 0.001)
+        let rate = Double(observations.count - 1) / max(duration, 0.001)
         if rate < 6 {
-            flag(.retry, String(format: "Only %.1f samples per second: too few for a smooth curve. Log fewer parameters and keep Fast poll on.", rate))
+            flag(.retry, String(format: "Only %.1f RPM samples per second: too few for a smooth curve. Log fewer values and repeat with a suitable sample rate.", rate))
         } else if rate < 10 {
-            flag(.usable, String(format: "%.1f samples per second. Logging fewer parameters gives a smoother curve.", rate))
+            flag(.usable, String(format: "%.1f RPM samples per second. Logging fewer parameters gives a smoother curve.", rate))
         }
         var dips = 0
         var peak = 0.0
@@ -272,9 +345,11 @@ public enum VirtualDyno {
         // Wheelspin or clutch slip shows as rpm running away from road speed.
         if let (si, units) = c.speed {
             let expected = settings.speed(rpm: 1, gear: gear)
-            let ratios = rows.compactMap { i -> Double? in
-                guard let kmh = UnitNormalizer.convert(log.values[si][i], from: units, to: "km/h"), kmh > 20 else { return nil }
-                return kmh / 3.6 / log.values[c.rpm][i] / expected
+            let ratios = observations.compactMap { observation -> Double? in
+                guard let speed = observation.value(si, maximumAge: 0.5),
+                      let kmh = UnitNormalizer.convert(speed, from: units, to: "km/h"),
+                      kmh > 20, observation.rpm > 0 else { return nil }
+                return kmh / 3.6 / observation.rpm / expected
             }
             if let lo = ratios.min(), lo < 0.9 {
                 flag(.retry, "Engine speed ran ahead of road speed: wheelspin or a slipping clutch. Use a higher gear, or check the clutch.")

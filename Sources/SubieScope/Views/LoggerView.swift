@@ -2,8 +2,6 @@ import SSMKit
 import SwiftUI
 
 struct LoggerView: View {
-    @Environment(AppModel.self) private var model
-
     var body: some View {
         HStack(spacing: 0) {
             ParameterBrowser()
@@ -17,8 +15,8 @@ struct LoggerView: View {
 
 struct ParameterBrowser: View {
     @Environment(AppModel.self) private var model
-    @State private var query = ""
-    @State private var showOnlyLogged = false
+    @SceneStorage("logger.search") private var query = ""
+    @SceneStorage("logger.showOnlyLogged") private var showOnlyLogged = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,17 +36,19 @@ struct ParameterBrowser: View {
                         Button("Log Nothing") { model.loggedIDs = [] }
                         Button("Log Dashboard Gauges") { model.loggedIDs = Set(model.dashboardIDs) }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Label("Logging Options", systemImage: "ellipsis.circle")
+                            .labelStyle(.iconOnly)
                     }
                     .menuStyle(.borderlessButton)
                     .fixedSize()
+                    .help("Choose which parameters to log")
                 }
             }
             .padding(10)
             Divider()
             List {
                 if !model.connection.isConnected {
-                    Text("Offline: showing every parameter in the definitions. After connecting, only the ones your ECU supports remain.")
+                    Text("Offline. Parameters are listed for the selected connection and vehicle profile.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -64,13 +64,7 @@ struct ParameterBrowser: View {
             }
             .listStyle(.inset)
             Divider()
-            HStack {
-                Text(speedHint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
-            .padding(8)
+            ParameterPollingSummary()
         }
     }
 
@@ -78,23 +72,53 @@ struct ParameterBrowser: View {
         model.parameters.filter { model.loggedIDs.contains($0.id) }.count
     }
 
-    private var speedHint: String {
-        let bytes = model.parameters.filter { $0.kind != .external && model.loggedIDs.union(model.dashboardIDs).contains($0.id) }
-            .reduce(0) { $0 + max(1, $1.addresses.count) }
-        let rate = model.samplesPerSecond > 0 ? String(format: " · %.1f samples/s", model.samplesPerSecond) : ""
-        return "\(bytes) addresses polled\(rate). Fewer parameters log faster."
-    }
-
     private var sections: [(title: String, items: [ParameterDefinition])] {
         let filtered = model.parameters.filter { p in
             (!showOnlyLogged || model.loggedIDs.contains(p.id))
                 && (query.isEmpty || p.name.localizedCaseInsensitiveContains(query) || p.id.localizedCaseInsensitiveContains(query))
+        }
+        let isOpenPort = model.mode == .obd && model.selectedAdapterID == AppModel.nativeOpenPortID && !model.isPlayingBack
+        if isOpenPort || (model.isPlayingBack && model.playback?.isObservationRecording == true) {
+            let groups = Dictionary(grouping: filtered, by: { model.readingSourceLabel($0) })
+            return groups.keys.sorted().map { ($0, groups[$0] ?? []) }
         }
         let groups: [(String, ParameterKind)] = [
             ("Wideband Gauge", .external), ("Standard", .standard), ("ECU Specific (Extended)", .extended),
             ("Calculated", .calculated), ("Switches", .switchBit),
         ]
         return groups.map { title, kind in (title, filtered.filter { $0.kind == kind }) }.filter { !$0.items.isEmpty }
+    }
+}
+
+/// Keep the changing sample rate out of the parameter browser's list and filters.
+private struct ParameterPollingSummary: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        HStack {
+            Text(speedHint)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer()
+        }
+        .padding(8)
+    }
+
+    private var speedHint: String {
+        if model.activePassiveProfile != nil {
+            let selectedIDs = Set(model.dashboardIDs).union(model.isRecording ? model.loggedIDs : [])
+            let selected = model.parameters.filter { selectedIDs.contains($0.id) }
+            let broadcasts = selected.filter { model.broadcastChannel(for: $0.id) != nil }.count
+            let diagnostics = selected.filter {
+                model.broadcastChannel(for: $0.id) == nil && $0.kind != .external
+            }.count
+            return "\(broadcasts) broadcast channels · \(diagnostics) diagnostic parameters"
+        }
+        let polledIDs = model.loggedIDs.union(model.dashboardIDs)
+        let bytes = model.parameters.lazy.filter { $0.kind != .external && polledIDs.contains($0.id) }
+            .reduce(0) { $0 + max(1, $1.addresses.count) }
+        let rate = model.samplesPerSecond > 0 ? String(format: " · %.1f samples/s", model.samplesPerSecond) : ""
+        return "\(bytes) addresses polled\(rate). Fewer parameters log faster."
     }
 }
 
@@ -112,7 +136,7 @@ struct ParameterRow: View {
         let onDashboard = model.dashboardIDs.contains(parameter.id)
         let conversion = model.conversion(for: parameter)
         HStack(spacing: 8) {
-            Toggle(isOn: logged) { EmptyView() }
+            Toggle("Log \(parameter.displayName)", isOn: logged)
                 .toggleStyle(.checkbox)
                 .labelsHidden()
                 .help("Log this parameter")
@@ -127,11 +151,7 @@ struct ParameterRow: View {
             }
             .help(parameter.description)
             Spacer(minLength: 4)
-            if let value = model.latest[parameter.id] {
-                Text(parameter.kind == .switchBit ? (value != 0 ? "ON" : "OFF") : (conversion?.formatted(value) ?? ""))
-                    .monospacedDigit()
-                    .foregroundStyle(.primary)
-            }
+            ParameterLiveValue(parameter: parameter)
             if parameter.kind != .switchBit {
                 if parameter.conversions.count > 1 {
                     Menu(conversion?.displayUnits ?? "") {
@@ -142,6 +162,8 @@ struct ParameterRow: View {
                     .menuStyle(.borderlessButton)
                     .fixedSize()
                     .font(.caption)
+                    .accessibilityLabel("Units for \(parameter.displayName)")
+                    .accessibilityValue(conversion?.displayUnits ?? "")
                 } else {
                     Text(conversion?.displayUnits ?? "")
                         .font(.caption)
@@ -151,13 +173,32 @@ struct ParameterRow: View {
             Button {
                 if onDashboard { model.dashboardIDs.removeAll { $0 == parameter.id } } else { model.dashboardIDs.append(parameter.id) }
             } label: {
-                Image(systemName: onDashboard ? "gauge.with.dots.needle.bottom.50percent.badge.minus" : "gauge.with.dots.needle.bottom.50percent.badge.plus")
+                Label(onDashboard ? "Remove from Dashboard" : "Add to Dashboard",
+                      systemImage: onDashboard ? "gauge.with.dots.needle.bottom.50percent.badge.minus" : "gauge.with.dots.needle.bottom.50percent.badge.plus")
+                    .labelStyle(.iconOnly)
                     .foregroundStyle(onDashboard ? Color.scopeBlue : .secondary)
             }
             .buttonStyle(.borderless)
+            .accessibilityLabel(onDashboard ? "Remove \(parameter.displayName) from Dashboard" : "Add \(parameter.displayName) to Dashboard")
             .help(onDashboard ? "Remove from Dashboard" : "Add to Dashboard")
         }
         .contentShape(Rectangle())
+    }
+}
+
+/// Only the reading depends on incoming samples; the row's controls stay stable.
+private struct ParameterLiveValue: View {
+    @Environment(AppModel.self) private var model
+    let parameter: ParameterDefinition
+
+    var body: some View {
+        let value = model.latest[parameter.id]
+        let conversion = model.conversion(for: parameter)
+        Text(value.map { parameter.kind == .switchBit ? ($0 != 0 ? "ON" : "OFF") : (conversion?.formatted($0) ?? "") } ?? "–")
+            .monospacedDigit()
+            .foregroundStyle(.primary)
+            .accessibilityLabel(parameter.displayName)
+            .accessibilityValue(ReadingAccessibility.value(value, parameter: parameter, conversion: conversion))
     }
 }
 
@@ -196,16 +237,18 @@ struct LiveTrends: View {
 
 struct RecordingBar: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 12) {
             if model.isRecording, let url = model.recordingURL {
                 Image(systemName: "record.circle.fill")
                     .foregroundStyle(.red)
-                    .symbolEffect(.pulse)
+                    .symbolEffect(.pulse, isActive: !reduceMotion)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Recording \(url.lastPathComponent)").font(.callout.weight(.medium))
-                    Text("\(model.recordedRows) rows · \(String(format: "%.1f", model.samplesPerSecond)) samples/s")
+                    Text(model.activePassiveProfile != nil ? "\(model.recordedRows) rows" : "\(model.recordedRows) rows · \(String(format: "%.1f", model.samplesPerSecond)) samples/s")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -220,7 +263,8 @@ struct RecordingBar: View {
             Button(model.isRecording ? "Stop" : "Record") { model.toggleRecording() }
                 .buttonStyle(.borderedProminent)
                 .tint(model.isRecording ? .red : .scopeBlue)
-                .disabled(!model.connection.isConnected || model.loggedIDs.isEmpty)
+                .accessibilityLabel(model.isRecording ? "Stop Recording" : "Start Recording")
+                .disabled(!model.isRecording && !model.canStartRecording)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -254,6 +298,9 @@ struct TrendRow: View {
         }
         .padding(10)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(parameter.displayName)
+        .accessibilityValue(ReadingAccessibility.value(model.latest[parameter.id], parameter: parameter, conversion: conversion))
     }
 }
 

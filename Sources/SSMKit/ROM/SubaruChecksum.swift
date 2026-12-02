@@ -49,7 +49,7 @@ public enum SubaruChecksum {
         public let stored: UInt32
         /// The value the region's bytes actually produce now.
         public let computed: UInt32
-        /// A record that covers no region (both addresses zero) or is the "disabled" marker.
+        /// A record excluded from checksum coverage because its range is empty or its checksum is disabled.
         public let isBlank: Bool
         public var matches: Bool { isBlank || stored == computed }
     }
@@ -65,7 +65,13 @@ public enum SubaruChecksum {
 
     enum ChecksumError: Error, LocalizedError {
         case tableOutOfRange
-        var errorDescription: String? { "The checksum table does not fit in this ROM; the size or type is wrong." }
+        case noActiveRegions
+        var errorDescription: String? {
+            switch self {
+            case .tableOutOfRange: return "The checksum table contains an invalid range for this ROM."
+            case .noActiveRegions: return "The checksum table contains no active regions."
+            }
+        }
     }
 
     // MARK: Reading
@@ -77,12 +83,17 @@ public enum SubaruChecksum {
     /// Looks at every record and reports what matches, without changing anything.
     public static func verify(_ rom: ROMImage, layout: Layout) throws -> Report {
         let data = rom.data
-        let tableEnd = layout.tableStart + layout.recordCount * 12
-        guard layout.tableStart >= 0, tableEnd <= data.count else { throw ChecksumError.tableOutOfRange }
+        guard layout.tableStart >= 0, layout.tableStart <= data.count, layout.recordCount > 0,
+              layout.recordCount <= (data.count - layout.tableStart) / 12 else {
+            throw ChecksumError.tableOutOfRange
+        }
 
         var records: [Record] = []
         var offset = layout.addressOffset
-        var allDisabled = false
+        // This marker disables the whole table, including any unused tail records.
+        let first = layout.tableStart
+        let allDisabled = beWord(data, first) == 0 && beWord(data, first + 4) == 0
+            && beWord(data, first + 8) == Self.magic
 
         for record in 0..<layout.recordCount {
             let base = layout.tableStart + record * 12
@@ -91,23 +102,22 @@ public enum SubaruChecksum {
             let storedDiff = beWord(data, base + 8)
 
             // A record with both addresses zero carries no region; from here on treat addresses as flat.
-            if storedLo == 0 && storedHi == 0 { offset = 0 }
-
-            let lo = UInt32(truncatingIfNeeded: Int(storedLo) + offset)
-            let hi = UInt32(truncatingIfNeeded: Int(storedHi) + offset)
-
-            // The whole-table "disabled" marker: first record, no region, and the magic in the diff slot.
-            if record == 0 && lo == 0 && hi == 0 && storedDiff == Self.magic {
-                allDisabled = true
+            let emptyRange = storedLo == 0 && storedHi == 0
+            if allDisabled || emptyRange {
+                offset = 0
+            } else {
+                guard storedLo < storedHi, (storedHi - storedLo).isMultiple(of: 4),
+                      offset >= -Int(storedLo), offset <= data.count - Int(storedHi) else {
+                    throw ChecksumError.tableOutOfRange
+                }
             }
 
-            let blank = (lo == 0 && hi == 0)
+            let skipChecksum = allDisabled || emptyRange || storedDiff == Self.magic
             var sum: UInt32 = 0
-            if !blank && storedDiff != Self.magic {
-                var j = Int(lo)
-                let end = Int(hi)
+            if !skipChecksum {
+                var j = Int(storedLo) + offset
+                let end = Int(storedHi) + offset
                 while j < end {
-                    guard j >= 0, j + 4 <= data.count else { throw ChecksumError.tableOutOfRange }
                     sum = sum &+ beWord(data, j)
                     j += 4
                 }
@@ -115,8 +125,9 @@ public enum SubaruChecksum {
             let computed = Self.magic &- sum
 
             records.append(Record(index: record, startAddress: storedLo, endAddress: storedHi,
-                                  stored: storedDiff, computed: blank ? storedDiff : computed, isBlank: blank))
+                                  stored: storedDiff, computed: skipChecksum ? storedDiff : computed, isBlank: skipChecksum))
         }
+        guard allDisabled || records.contains(where: { !$0.isBlank }) else { throw ChecksumError.noActiveRegions }
         return Report(records: records, allDisabled: allDisabled)
     }
 

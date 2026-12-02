@@ -5,13 +5,9 @@ import FoundationNetworking
 
 /// Where the RomRaider logger definitions live on this Mac, and how to get them.
 ///
-/// The file has no explicit license, so SubieScope doesn't ship it: it downloads
-/// the official v370 file on first launch (from a pinned mirror, verified by
-/// checksum, with romraider.com as fallback) into Application Support.
+/// The official v370 archive is fetched into Application Support and checked against its pinned digest.
 public enum DefinitionsStore {
     public static let fileName = "logger_METRIC_EN_v370.xml"
-    // Hosted in the SubieScope repo (definitions/), pinned to a commit and verified by checksum.
-    static let mirror = URL(string: "https://raw.githubusercontent.com/marvin-socialista/subiescope/35773756d1750d7762bd605215afe19d9a8a7c13/definitions/logger_METRIC_EN_v370.xml")!
     /// SHA-256 of the official file with CR characters removed.
     static let sha256LF = "1fb44a6438bf64979ea44e4302306d598da3bd33009da13cf383d7acaa5a964c"
     static let forumPage = URL(string: "https://www.romraider.com/forum/")!
@@ -47,14 +43,7 @@ public enum DefinitionsStore {
     /// Downloads and installs the definitions. Returns the installed file.
     @discardableResult
     public static func download() async throws -> URL {
-        let data: Data
-        do {
-            let (d, response) = try await URLSession.shared.data(from: mirror)
-            guard (response as? HTTPURLResponse)?.statusCode == 200, verify(d) else { throw DownloadError.checksum }
-            data = d
-        } catch {
-            data = try await downloadFromForum()
-        }
+        let data = try await downloadFromForum()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent(fileName)
         try data.write(to: url, options: .atomic)

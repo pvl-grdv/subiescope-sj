@@ -71,7 +71,17 @@ final class AppModel {
     static let historySeconds: Double = 60
 
     // MARK: Navigation
-    var section: AppSection = .dashboard
+    var section: AppSection = .dashboard {
+        didSet {
+            #if os(macOS)
+            diagnosticWorkspace.navigation.section = section.rawValue
+            #endif
+        }
+    }
+    #if os(macOS)
+    let ssm4Source = SSM4ReferenceSource()
+    let diagnosticWorkspace = DiagnosticWorkspace()
+    #endif
 
     // MARK: Ports and connection
     var ports: [SerialPortInfo] = []
@@ -80,6 +90,8 @@ final class AppModel {
         didSet { if selectedPortID != Self.demoPortID { UserDefaults.standard.set(selectedPortID, forKey: "selectedPort") } }
     }
     var connection: ConnectionState = .disconnected
+    /// Invalidates all asynchronous work from an earlier connection attempt.
+    @ObservationIgnored var connectionGeneration: UInt64 = 0
     var identity: ECUIdentity?
     var isDemo = false
     private var session: SSMSession?
@@ -127,7 +139,7 @@ final class AppModel {
         session?.overCAN == true ? "Not needed over CAN" : (fastPoll ? "On" : "Off")
     }
     /// The sentence under that setting, on both fronts.
-    static let openPortCANNote = "How a Tactrix OpenPort 2.0 talks to the ECU. The K-line gives every value. CAN gives two to three times as many readings per second, on Subarus from about 2008 on, but on the one car it has been tried on the ECU keeps its ECU specific values to itself that way (the 4-byte IAM and knock corrections, among others): the app says which values it left out. Changing this while connected connects again over the other line."
+    static let openPortCANNote = "Select the transport for legacy Subaru SSM. Available readings depend on the ECU and its definitions; some ECU-specific values may be unavailable over CAN. Changing this while connected reconnects over the selected line. For native OpenPort engine OBD-II, choose OBD-II and OpenPort 2.0."
     /// Whether the cable in use, or the one chosen to connect with, is a Tactrix OpenPort: that is
     /// when the choice between the K-line and CAN means something.
     var openPortIsTheCable: Bool {
@@ -153,7 +165,12 @@ final class AppModel {
     var bleAdapters: [BLEAdapter] = []
     var bleStatus: BLEStatus = .idle
     var selectedAdapterID: String? {
-        didSet { if selectedAdapterID != Self.demoOBDID { UserDefaults.standard.set(selectedAdapterID, forKey: "selectedAdapter") } }
+        didSet {
+            if selectedAdapterID != Self.demoOBDID { UserDefaults.standard.set(selectedAdapterID, forKey: "selectedAdapter") }
+            if oldValue != selectedAdapterID && (oldValue == Self.nativeOpenPortID || selectedAdapterID == Self.nativeOpenPortID) {
+                reloadAdapterSelection()
+            }
+        }
     }
     /// Address of a Wi-Fi adapter, as typed: "192.168.0.10:35000" is what nearly all of them use.
     var wifiAddress: String = UserDefaults.standard.string(forKey: "wifiAdapterAddress") ?? OBDAdapterLink.network(address: "").address {
@@ -165,6 +182,15 @@ final class AppModel {
     }
     var obdInfo: OBDInfo?
     var obdSession: OBDSession?
+    @ObservationIgnored private var selectionReady = false
+    var passiveCANProfile: PassiveCANProfile = .standardOBD {
+        didSet {
+            UserDefaults.standard.set(passiveCANProfile.rawValue, forKey: PassiveCANProfile.preferenceKey)
+            if passiveCANProfile != oldValue && selectedAdapterID == Self.nativeOpenPortID { reloadAdapterSelection() }
+        }
+    }
+    var activePassiveProfile: PassiveCANProfile?
+    @ObservationIgnored var passiveDashboardTask: Task<Void, Never>?
     /// Something worth knowing about the car's answers (values it does not report), shown on the dashboard.
     var obdNotice: String?
     /// Command line remote control (developer): the control socket, and whether raw requests paused live polling.
@@ -175,7 +201,9 @@ final class AppModel {
         didSet {
             UserDefaults.standard.set(extendedValuesOn, forKey: "extendedValues")
             applyOBDParameters()
-            if extendedValuesOn && connection.isConnected && mode == .obd { Task { await discoverExtendedValues() } }
+            if extendedValuesOn && connection.isConnected && mode == .obd && obdSession?.client.allowsAutomaticProbing == true {
+                Task { await discoverExtendedValues() }
+            }
         }
     }
     /// IDs of the extended values this car answered, and a sentence about how the search went.
@@ -267,6 +295,7 @@ final class AppModel {
     var parameters: [ParameterDefinition] = []
     var parametersByID: [String: ParameterDefinition] = [:]
     var codeDefinitions: [DiagnosticCodeDefinition] = []
+    var ssm4LoggerReads: [String: SSM4FactoryRead] = [:]
 
     // MARK: Selection (persisted)
     var loggedIDs: Set<String> = [] { didSet { persistSelection(); selectionChanged() } }
@@ -282,7 +311,7 @@ final class AppModel {
     var tileConfigs: [String: TileConfig] = [:] {
         didSet {
             guard !suppressPersist, let data = try? JSONEncoder().encode(tileConfigs) else { return }
-            UserDefaults.standard.set(data, forKey: "tileConfigs" + mode.keySuffix)
+            UserDefaults.standard.set(data, forKey: "tileConfigs" + selectionSuffix)
         }
     }
     /// Pressures in kPa, bar or psi whatever the units setting says.
@@ -295,11 +324,14 @@ final class AppModel {
 
     // MARK: Live data
     var latest: [String: Double] = [:]
+    /// Actual acquisition times; cached readings keep their original time.
+    var latestMeasurementTimes: [String: Date] = [:]
     var history: [String: [ChartPoint]] = [:]
     var extremes: [String: ClosedRange<Double>] = [:]
     var samplesPerSecond: Double = 0
     var lastRoundTrip: TimeInterval = 0
     var pollError: String?
+    var diagnosticPollingPaused = false
     private var sampleCounter = 0
     private var pointCounter = 0
     private var rateWindow: [Date] = []
@@ -316,6 +348,8 @@ final class AppModel {
     var recordingURL: URL?
     var recordingStart: Date?
     var recordedRows = 0
+    @ObservationIgnored var passiveRecordingStartUptime: TimeInterval?
+    @ObservationIgnored private var recordedIDs: Set<String> = []
     private var writer: CSVLogWriter?
     /// Parameter and units of each column of the file being recorded.
     var recordedColumnKeys: [String] { writer?.columns.map { $0.id + $0.conversion.units } ?? [] }
@@ -355,27 +389,52 @@ final class AppModel {
                 if !ConnectionMode.hasChosen { mode = .ssm }
             }
         }
-        let saved = Self.savedSelection(for: mode)
-        loggedIDs = saved.logged
-        dashboardIDs = saved.dashboard
-        unitChoice = saved.units
-        tileConfigs = saved.tiles
         selectedPortID = defaults.string(forKey: "selectedPort")
-        selectedAdapterID = defaults.string(forKey: "selectedAdapter")
+        let savedAdapter = defaults.string(forKey: "selectedAdapter")
+        let legacyPassiveAdapter = savedAdapter == Self.passiveOpenPortID
+        passiveCANProfile = PassiveCANProfile.restore(from: defaults, legacyPassiveAdapter: legacyPassiveAdapter)
+        if legacyPassiveAdapter {
+            defaults.set(Self.nativeOpenPortID, forKey: "selectedAdapter")
+            selectedAdapterID = Self.nativeOpenPortID
+        } else {
+            selectedAdapterID = savedAdapter
+        }
+        restoreSelection()
+        selectionReady = true
         if case .network = selectedLink, let address = selectedLink?.address { wifiAddress = address }
         loadDefinitions()
         if definitions == nil && mode == .ssm {
             Task { await downloadDefinitions() }
         }
         refreshPorts()
-        if mode == .obd && !safeStart { startBLEScan() }
+        if mode == .obd && selectedAdapterKind == .bluetooth && !safeStart { startBLEScan() }
+        #if os(macOS)
+        // A normal launch reopens the workspace offline. Keep explicit automation
+        // launches (e.g. a simulated cable with -autoConnect YES) supported.
+        let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        let connectOnLaunch = arguments["autoConnect"] != nil && autoConnect
+        #else
+        let connectOnLaunch = autoConnect
+        #endif
         applyRemoteControl()
         applyDefaultSelection()
-        if let raw = defaults.string(forKey: "section"), let s = AppSection(rawValue: raw) { section = s }
-        if section == .rom && !advancedMode { section = .dashboard }   // the ROM editor is behind Advanced mode
+        let requestedSection = defaults.string(forKey: "section").flatMap(AppSection.init(rawValue:))
+        #if os(macOS)
+        let explicitSection = (arguments["section"] as? String).flatMap(AppSection.init(rawValue:))
+        let previousSection = diagnosticWorkspace.navigation.section.flatMap(AppSection.init(rawValue:))
+        if explicitSection != nil { diagnosticWorkspace.closeSnapshot() }
+        section = explicitSection ?? previousSection ?? requestedSection ?? .dashboard
+        if section == .rom && !advancedMode { section = .dashboard }
+        diagnosticWorkspace.navigation.section = section.rawValue
+        diagnosticWorkspace.restore()
+        #else
+        section = requestedSection ?? .dashboard
+        if section == .rom && !advancedMode { section = .dashboard }
+        #endif
         // Demo only: start with a simulated fault (e.g. -demoFault vacuumLeak).
         if let raw = defaults.string(forKey: "demoFault"), let fault = DemoFault(rawValue: raw) { demoFault = fault }
-        if autoConnect && !safeStart && (mode == .obd ? selectedAdapterID != nil : selectedPortID != nil) {
+        if connectOnLaunch && !safeStart && !(mode == .obd && selectedAdapterKind == .openPort)
+            && (mode == .obd ? selectedAdapterID != nil : selectedPortID != nil) {
             Task { await connect() }
         } else if !defaults.bool(forKey: "setupWizardDone") {
             showWizard = true
@@ -457,7 +516,7 @@ final class AppModel {
     /// The standard gauges and logged values, when nothing usable is saved: nothing at all, or only values
     /// this connection type does not have (saved once when the definitions were not there yet).
     func applyDefaultSelection() {
-        guard !parameters.isEmpty else { return }   // nothing to choose from yet; this runs again when there is
+        guard selectedForesterProfile == nil, !parameters.isEmpty else { return }   // nothing to choose from yet; this runs again when there is
         let known: (String) -> Bool = { id in
             self.parametersByID[id] != nil || (self.definitions != nil && self.equivalentID(for: id) != nil)
         }
@@ -578,6 +637,7 @@ final class AppModel {
     /// A parameter in the current set that measures the same thing as `id` (same
     /// name apart from RomRaider's 1/2/4-byte variant markers).
     func equivalentID(for id: String) -> String? {
+        if let mapped = broadcastChannel(for: id), parametersByID[mapped.id] != nil { return mapped.id }
         guard let name = allDefinitionNames[id] else { return nil }
         let key = Self.baseName(name)
         return parameters.first { Self.baseName($0.name) == key }?.id
@@ -634,23 +694,50 @@ final class AppModel {
         return conversions.first { imperial.contains($0.units.lowercased()) } ?? conversions.first
     }
 
-    private func persistSelection() {
-        guard !suppressPersist else { return }
-        let d = UserDefaults.standard
-        let suffix = mode.keySuffix
-        d.set(Array(loggedIDs).sorted(), forKey: "loggedIDs" + suffix)
-        d.set(dashboardIDs, forKey: "dashboardIDs" + suffix)
-        d.set(unitChoice, forKey: "unitChoice" + suffix)
+    private var selectionSuffix: String {
+        mode.keySuffix + (selectedForesterProfile == nil ? "" : PassiveCANProfile.foresterLayoutSuffix)
     }
 
-    /// Gauges, logged parameters and units are remembered separately for each connection mode.
-    static func savedSelection(for mode: ConnectionMode) -> (logged: Set<String>, dashboard: [String], units: [String: String], tiles: [String: TileConfig]) {
+    private func persistSelection() {
+        guard selectionReady, !suppressPersist else { return }
         let d = UserDefaults.standard
-        let suffix = mode.keySuffix
-        return (Set(d.stringArray(forKey: "loggedIDs" + suffix) ?? []),
-                d.stringArray(forKey: "dashboardIDs" + suffix) ?? [],
-                (d.dictionary(forKey: "unitChoice" + suffix) as? [String: String]) ?? [:],
-                d.data(forKey: "tileConfigs" + suffix).flatMap { try? JSONDecoder().decode([String: TileConfig].self, from: $0) } ?? [:])
+        d.set(Array(loggedIDs).sorted(), forKey: "loggedIDs" + selectionSuffix)
+        d.set(dashboardIDs, forKey: "dashboardIDs" + selectionSuffix)
+        d.set(unitChoice, forKey: "unitChoice" + selectionSuffix)
+    }
+
+    private func reloadAdapterSelection() {
+        guard selectionReady, !suppressPersist, mode == .obd, !connection.isConnected, connection != .connecting else { return }
+        restoreSelection()
+        if !isPlayingBack { applyOBDParameters(); applyDefaultSelection(); resetLive() }
+    }
+
+    func restoreSelection() {
+        let previous = suppressPersist
+        suppressPersist = true
+        defer { suppressPersist = previous }
+        let d = UserDefaults.standard
+        let suffix = selectionSuffix
+        let channels = selectedForesterProfile == nil ? [] : PassiveCANChannel.originalThermalLayout
+        let defaults = channels.map(\.id)
+        func canonical(_ id: String) -> String { broadcastChannel(for: id)?.id ?? id }
+        loggedIDs = Set((d.stringArray(forKey: "loggedIDs" + suffix) ?? defaults).map(canonical))
+        var seen = Set<String>()
+        dashboardIDs = (d.stringArray(forKey: "dashboardIDs" + suffix) ?? defaults).map(canonical).filter { seen.insert($0).inserted }
+        unitChoice = d.dictionary(forKey: "unitChoice" + suffix) as? [String: String] ?? [:]
+        tileConfigs = d.data(forKey: "tileConfigs" + suffix).flatMap { try? JSONDecoder().decode([String: TileConfig].self, from: $0) }
+            ?? Dictionary(uniqueKeysWithValues: channels.filter { !$0.isSwitch }.map { ($0.id, TileConfig(style: .needle, size: .small)) })
+        for id in Set(unitChoice.keys).union(tileConfigs.keys) {
+            let mapped = canonical(id)
+            if mapped != id {
+                let units = unitChoice.removeValue(forKey: id)
+                let config = tileConfigs.removeValue(forKey: id)
+                if unitChoice[mapped] == nil {
+                    unitChoice[mapped] = units.map { ["F", "C"].contains($0) ? "°" + $0 : $0 }
+                }
+                if tileConfigs[mapped] == nil { tileConfigs[mapped] = config }
+            }
+        }
     }
 
     // MARK: Ports
@@ -703,9 +790,11 @@ final class AppModel {
             return
         }
         disconnect()
+        let generation = connectionGeneration
         playback?.pause()
         connection = .connecting
         pollError = nil
+        var connectingSession: SSMSession?
         do {
             var path = portID
             var throughOpenPort = isOpenPort(portID)
@@ -725,11 +814,12 @@ final class AppModel {
             }
             let overCAN = throughOpenPort && openPortCAN
             let session = SSMSession(portPath: path, openPort: throughOpenPort, overCAN: overCAN)
+            connectingSession = session
             session.fastPoll = fastPoll
             session.onRefused = { [weak self, weak session] ids in
                 // Not from a connection that has ended since.
                 Task { @MainActor in
-                    guard let self, let session, session === self.session else { return }
+                    guard let self, let session, generation == self.connectionGeneration, session === self.session else { return }
                     self.ssmValuesRefused(ids)
                 }
             }
@@ -737,11 +827,17 @@ final class AppModel {
                 // The cable's own conversation says the most when something does not work.
                 trafficLogBudget = 600
                 session.openPort?.log = { [weak self] line in
-                    Task { @MainActor in self?.logOpenPort(line) }
+                    Task { @MainActor in
+                        guard let self, generation == self.connectionGeneration else { return }
+                        self.logOpenPort(line)
+                    }
                 }
             }
             session.transport.traffic = { [weak self] direction, bytes in
-                Task { @MainActor in self?.logTraffic(direction, bytes) }
+                Task { @MainActor in
+                    guard let self, generation == self.connectionGeneration else { return }
+                    self.logTraffic(direction, bytes)
+                }
             }
             if let demo = demoECU {
                 session.transport.onBreak = { demo.ecu.simulateBreak() }
@@ -753,10 +849,15 @@ final class AppModel {
                 log("Opening \(isDemo ? "demo ECU on \(path)" : path) at 4800 baud\(throughOpenPort ? " through a Tactrix OpenPort 2.0" : "")")
             }
             let identity = try await session.connect()
+            guard generation == connectionGeneration, session === self.session, !Task.isCancelled else {
+                session.close()
+                return
+            }
             self.identity = identity
             log("ECU answered: ECU ID \(identity.ecuID), system ID \(identity.systemIDString), \(identity.capabilities.count) capability bytes")
             if let cable = session.openPort {
                 let volts = try? await session.run { _ in try cable.batteryVoltage() }
+                guard generation == connectionGeneration, session === self.session else { return }
                 log("Tactrix OpenPort firmware \(cable.firmware ?? "?")" + (volts.map { String(format: ", car battery %.1f V", $0) } ?? ""))
             }
             applyDefinitions()
@@ -766,13 +867,19 @@ final class AppModel {
             startWideband()
             startPolling()
             await readECUDetails()
+            guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
             await readTroubleCodes()
+            guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
             // Demo and screenshot automation: -startRecipe <id>
             if let id = UserDefaults.standard.string(forKey: "startRecipe"), let recipe = RecipeCatalog.recipe(id: id), recipeRun == nil {
                 section = .recipes
                 startRecipe(recipe)
             }
         } catch {
+            guard generation == connectionGeneration else {
+                connectingSession?.close()
+                return
+            }
             log("Connect failed: \(error.localizedDescription)")
             connection = .failed(error.localizedDescription)
             session?.close()
@@ -785,7 +892,20 @@ final class AppModel {
     }
 
     func disconnect() {
+        connectionGeneration &+= 1
         pollEpoch += 1
+        restartTask?.cancel()
+        restartTask = nil
+        romReadCancel.cancel()
+        romReadInProgress = false
+        checkingAdapterType = false
+        if let passiveDashboardTask {
+            passiveDashboardTask.cancel()
+            self.passiveDashboardTask = nil
+            activePassiveProfile = nil
+            applyOBDParameters()
+            resetLive()
+        }
         stopRecording()
         session?.stopPolling()
         session?.close()
@@ -801,9 +921,12 @@ final class AppModel {
         if let run = recipeRun, run.isRunning { stopRecipe(analyze: true) }
         if connection == .connected { log("Disconnected") }
         connection = .disconnected
+        if codeReadState == .reading { codeReadState = .idle }
+        identity = nil
         engineStatus = nil
         showPlaybackIfOpen()
         freezeFrame = nil
+        freezeFrameError = nil
         vin = nil
         vinState = "–"
         samplesPerSecond = 0
@@ -821,7 +944,7 @@ final class AppModel {
 
     var polledItems: [PollItem] {
         if let run = recipeRun, run.isRunning { return run.binding.pollItems }
-        let ids = loggedIDs.union(dashboardIDs)
+        let ids = activePassiveProfile != nil && !isRecording ? Set(dashboardIDs) : loggedIDs.union(dashboardIDs)
         return parameters.filter { ids.contains($0.id) }.compactMap { p in
             conversion(for: p).map { PollItem(parameter: p, conversion: $0) }
         }
@@ -873,17 +996,22 @@ final class AppModel {
         pollEpoch += 1
         if let ids {
             for id in ids {
+                latest[id] = nil
                 extremes[id] = nil
                 history[id] = nil
+                latestMeasurementTimes[id] = nil
             }
         } else {
+            latest = [:]
             extremes = [:]
             history = [:]
+            latestMeasurementTimes = [:]
         }
     }
 
     func resetLive() {
         latest = [:]
+        latestMeasurementTimes = [:]
         history = [:]
         extremes = [:]
         liveStart = Date()
@@ -896,34 +1024,45 @@ final class AppModel {
         extremes[id] = latest[id].flatMap { $0.isFinite ? $0...$0 : nil }
     }
 
-    func ingest(_ sample: Sample) {
+    func ingest(_ sample: Sample, diagnostic: Bool = true) {
         var sample = sample
-        addWideband(to: &sample)
-        pollError = nil
-        latest.merge(sample.values) { _, new in new }
-        lastRoundTrip = sample.roundTrip
-        let t = sample.time.timeIntervalSince(liveStart)
-        for (id, value) in sample.values where value.isFinite {
-            pointCounter += 1
-            var series = history[id, default: []]
-            series.append(ChartPoint(id: pointCounter, t: t, value: value))
-            if let first = series.first, t - first.t > Self.historySeconds {
-                series.removeFirst(series.firstIndex { t - $0.t <= Self.historySeconds } ?? 0)
-            }
-            history[id] = series
-            if let range = extremes[id] {
-                extremes[id] = min(range.lowerBound, value)...max(range.upperBound, value)
-            } else {
-                extremes[id] = value...value
+        if activePassiveProfile == nil { addWideband(to: &sample) }
+        if diagnostic {
+            pollError = nil
+            lastRoundTrip = sample.roundTrip
+        }
+        // A timestamp without a factory value is an explicit unavailable reply, even if the
+        // previous measurement is recent. Other channels may simply be awaiting their next poll.
+        for id in sample.measurementTimes.keys where sample.values[id] == nil && ssm4LoggerReads[id] != nil {
+            sample.values[id] = .nan
+        }
+        var freshRows: [Date: [String: Double]] = [:]
+        for (id, value) in sample.values {
+            let measuredAt = sample.measurementTimes[id] ?? sample.time
+            if let previous = latestMeasurementTimes[id], measuredAt < previous { continue }
+            latest[id] = value.isFinite ? value : nil
+            // A calculated sample may carry previously acquired inputs; do not plot them again.
+            if latestMeasurementTimes[id] == measuredAt { continue }
+            latestMeasurementTimes[id] = measuredAt
+            guard value.isFinite else { continue }
+            appendLivePoint(id: id, value: value, at: measuredAt)
+            if activePassiveProfile != nil, isRecording, recordedIDs.contains(id), let recordingStart, measuredAt >= recordingStart {
+                freshRows[measuredAt, default: [:]][id] = value
             }
         }
-        rateWindow.append(sample.time)
-        rateWindow.removeAll { sample.time.timeIntervalSince($0) > 3 }
-        if let first = rateWindow.first, rateWindow.count > 1 {
-            samplesPerSecond = Double(rateWindow.count - 1) / max(0.001, sample.time.timeIntervalSince(first))
+        if diagnostic {
+            rateWindow.append(sample.time)
+            rateWindow.removeAll { sample.time.timeIntervalSince($0) > 3 }
+            if let first = rateWindow.first, rateWindow.count > 1 {
+                samplesPerSecond = Double(rateWindow.count - 1) / max(0.001, sample.time.timeIntervalSince(first))
+            }
         }
         if let writer {
-            writer.append(time: sample.time, values: sample.values)
+            if activePassiveProfile != nil {
+                for time in freshRows.keys.sorted() { writer.append(time: time, values: freshRows[time] ?? [:]) }
+            } else {
+                writer.append(time: sample.time, values: sample.values)
+            }
             recordedRows = writer.rowCount
         }
         if let run = recipeRun, run.isRunning, run.ingest(sample) {
@@ -931,11 +1070,37 @@ final class AppModel {
         }
     }
 
+    func appendLivePoint(id: String, value: Double, at measuredAt: Date) {
+        let t = measuredAt.timeIntervalSince(liveStart)
+        pointCounter += 1
+        history[id, default: []].append(ChartPoint(id: pointCounter, t: t, value: value))
+        if let series = history[id], let first = series.first, t - first.t > Self.historySeconds,
+           let firstFresh = series.firstIndex(where: { t - $0.t <= Self.historySeconds }) {
+            history[id]?.removeFirst(firstFresh)
+        }
+        if extremes[id]?.contains(value) != true {
+            let range = extremes[id]
+            extremes[id] = min(range?.lowerBound ?? value, value)...max(range?.upperBound ?? value, value)
+        }
+    }
+
     func pollFailed(_ error: Error, fatal: Bool) {
         pollError = error.localizedDescription
         log("Poll error: \(error.localizedDescription)")
         if fatal {
+            if codeReadState == .reading { codeReadState = .failed(error.localizedDescription) }
+            connectionGeneration &+= 1
             pollEpoch += 1
+            restartTask?.cancel()
+            restartTask = nil
+            romReadCancel.cancel()
+            romReadInProgress = false
+            if activePassiveProfile != nil {
+                passiveDashboardTask?.cancel()
+                passiveDashboardTask = nil
+                activePassiveProfile = nil
+                resetLive()
+            }
             stopRecording()
             connection = .failed(mode == .obd ? "Lost contact with the adapter: \(error.localizedDescription)"
                                                : "Lost contact with the ECU: \(error.localizedDescription)")
@@ -955,19 +1120,43 @@ final class AppModel {
         isRecording ? stopRecording() : startRecording()
     }
 
+    var recordingColumns: [CSVLogWriter.Column] {
+        if activePassiveProfile != nil {
+            return parameters.filter { loggedIDs.contains($0.id) }.compactMap { p in
+                if let channel = broadcastChannel(for: p.id) { return channel.observationColumn }
+                return conversion(for: p).map { CSVLogWriter.Column(id: p.id, title: p.name, conversion: $0) }
+            }
+        }
+        return polledItems.filter { loggedIDs.contains($0.parameter.id) }.map {
+            CSVLogWriter.Column(id: $0.parameter.id, title: $0.parameter.name, conversion: $0.conversion)
+        }
+    }
+
+    var canStartRecording: Bool { connection.isConnected && !recordingColumns.isEmpty }
+
     func startRecording() {
-        guard connection.isConnected else { return }
-        let items = polledItems.filter { loggedIDs.contains($0.parameter.id) }
-        guard !items.isEmpty else { return }
+        guard connection.isConnected, !isRecording else { return }
+        let columns = recordingColumns
+        guard !columns.isEmpty else { return }
+        let start = Date()
+        let mixed = activePassiveProfile != nil
+        let filename: String
+        if mixed {
+            let dated = CSVLogWriter.defaultFileName(date: start, prefix: "openport").dropLast(4)
+            filename = "\(dated)_\(UUID().uuidString.prefix(8)).csv"
+        } else {
+            filename = CSVLogWriter.defaultFileName()
+        }
         do {
-            let url = logsFolder.appendingPathComponent(CSVLogWriter.defaultFileName())
-            writer = try CSVLogWriter(url: url, columns: items.map {
-                CSVLogWriter.Column(id: $0.parameter.id, title: $0.parameter.name, conversion: $0.conversion)
-            })
+            let url = logsFolder.appendingPathComponent(filename)
+            writer = try CSVLogWriter(url: url, columns: columns, startTime: mixed ? start : nil, observationRows: mixed)
+            recordedIDs = Set(columns.map(\.id))
+            if mixed { passiveRecordingStartUptime = ProcessInfo.processInfo.systemUptime }
             recordingURL = url
-            recordingStart = Date()
+            recordingStart = start
             recordedRows = 0
             isRecording = true
+            if mixed { selectionChanged() }
             log("Recording to \(url.path)")
         } catch {
             pollError = "Could not create log file: \(error.localizedDescription)"
@@ -978,8 +1167,25 @@ final class AppModel {
         guard isRecording else { return }
         writer?.close()
         writer = nil
+        recordedIDs = []
+        passiveRecordingStartUptime = nil
         isRecording = false
+        if activePassiveProfile != nil { selectionChanged() }
         log("Saved \(recordedRows) rows to \(recordingURL?.lastPathComponent ?? "log")")
+    }
+
+    /// One row per observed broadcast. Other columns stay empty even if their gauges are still fresh.
+    func recordPassiveObservations(_ observations: [(time: TimeInterval, readings: ForesterThermalReadings)],
+                                   profile: PassiveCANProfile, wallClockOrigin: Date) {
+        guard let writer, let start = passiveRecordingStartUptime else { return }
+        for observation in observations where observation.time >= start {
+            var values: [String: Double] = [:]
+            for channel in profile.channels where recordedIDs.contains(channel.id) {
+                values[channel.id] = channel.value(in: observation.readings)
+            }
+            if !values.isEmpty { writer.append(time: wallClockOrigin.addingTimeInterval(observation.time), values: values) }
+        }
+        if writer.rowCount != recordedRows { recordedRows = writer.rowCount }
     }
 
     /// A CSV has a fixed header, so a change in logged parameters starts a new file.
@@ -997,23 +1203,45 @@ final class AppModel {
     func readTroubleCodes() async {
         if mode == .obd { await readOBDTroubleCodes(); return }
         guard let session, connection.isConnected else { return }
+        let generation = connectionGeneration
         let defs = codeDefinitions
         guard !defs.isEmpty else {
             codeReadState = .failed("The loaded definitions contain no trouble codes.")
             return
         }
         codeReadState = .reading
+        #if os(macOS)
+        let snapshotContext = diagnosticWorkspace.context(model: self, source: ssm4Source)
+        #endif
         do {
             let report = try await session.run { client in try TroubleCodeReport.read(with: client, definitions: defs) }
+            guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
             currentCodes = report.current
             memorizedCodes = report.memorized
+            #if os(macOS)
+            let capturedAt = Date()
+            let groups = [("Current", report.current), ("Memorized", report.memorized)]
+            diagnosticWorkspace.recordEngineCodes(context: snapshotContext, id: "engine-ssm", title: "Engine · Subaru SSM",
+                                                  capturedAt: capturedAt, groups: groups)
+            #endif
             await readFreezeFrameThroughOpenPort()
+            guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
+            #if os(macOS)
+            if let frame = freezeFrame {
+                diagnosticWorkspace.recordEngineCodes(context: snapshotContext, id: "engine-ssm", title: "Engine · Subaru SSM",
+                                                      capturedAt: capturedAt, groups: groups, frame: frame,
+                                                      lines: freezeFrameLines, note: frame.summary)
+            }
+            #endif
             if let identity {
-                engineStatus = try? await session.run { client in try EngineDiagnostics.readStatus(with: client, identity: identity) }
+                let status = try? await session.run { client in try EngineDiagnostics.readStatus(with: client, identity: identity) }
+                guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
+                engineStatus = status
             }
             codeReadState = .read(Date())
             log("Trouble codes: \(currentCodes.count) current, \(memorizedCodes.count) memorized")
         } catch {
+            guard generation == connectionGeneration, session === self.session else { return }
             codeReadState = .failed(error.localizedDescription)
             log("Reading trouble codes failed: \(error.localizedDescription)")
         }
@@ -1022,16 +1250,20 @@ final class AppModel {
     func clearTroubleCodes() async {
         if mode == .obd { await clearOBDTroubleCodes(); return }
         guard let session, connection.isConnected else { return }
+        let generation = connectionGeneration
         clearState = "Clearing…"
         do {
             try await session.run { client in try ClearMemory.perform(with: client) }
+            guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
             clearState = "Memory cleared. Turn the ignition OFF, wait 10 seconds, then turn it back ON."
             log("Clear memory command accepted")
             currentCodes = []
             memorizedCodes = []
             freezeFrame = nil
+            freezeFrameError = nil
             codeReadState = .idle
         } catch {
+            guard generation == connectionGeneration, session === self.session else { return }
             clearState = "Clearing failed: \(error.localizedDescription)"
         }
     }
@@ -1041,6 +1273,8 @@ final class AppModel {
     /// What the engine was doing when the ECU stored a trouble code, from the last read of the codes.
     /// Nil when the ECU has none, and with a cable that cannot ask for it (a KKL cable).
     var freezeFrame: FreezeFrame?
+    /// An optional freeze-frame failure does not invalidate a completed trouble-code report.
+    var freezeFrameError: String?
 
     /// The freeze frame's values in the units the app is set to.
     var freezeFrameLines: [FreezeFrame.Line] {
@@ -1054,11 +1288,16 @@ final class AppModel {
     /// A car without CAN on its diagnostic plug has nothing to say there, which is no error.
     private func readFreezeFrameThroughOpenPort() async {
         freezeFrame = nil
+        freezeFrameError = nil
         guard let session = openPortSession else { return }
+        let generation = connectionGeneration
         do {
-            freezeFrame = try await session.readFreezeFrame()
+            let frame = try await session.readFreezeFrame()
+            guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
+            freezeFrame = frame
             log(freezeFrame.map { "Freeze frame: stored for \($0.code), \($0.readings.count) values" } ?? "Freeze frame: none stored")
         } catch {
+            guard generation == connectionGeneration, session === self.session else { return }
             log("Freeze frame not read: \(error.localizedDescription)")
         }
     }
@@ -1097,12 +1336,18 @@ final class AppModel {
 
     private func readECUDetails() async {
         guard let session, let identity else { return }
-        engineStatus = try? await session.run { client in try EngineDiagnostics.readStatus(with: client, identity: identity) }
+        let generation = connectionGeneration
+        let status = try? await session.run { client in try EngineDiagnostics.readStatus(with: client, identity: identity) }
+        guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
+        engineStatus = status
         if EngineDiagnostics.supportsVIN(identity) {
             do {
-                vin = try await session.run { client in try EngineDiagnostics.readVIN(with: client) }
+                let value = try await session.run { client in try EngineDiagnostics.readVIN(with: client) }
+                guard generation == connectionGeneration, session === self.session, connection.isConnected else { return }
+                vin = value
                 vinState = vin ?? "Not programmed (normal for JDM cars)"
             } catch {
+                guard generation == connectionGeneration, session === self.session else { return }
                 vinState = "Could not read: \(error.localizedDescription)"
             }
         } else {
@@ -1133,6 +1378,9 @@ final class AppModel {
     }
 
     func openLog(_ url: URL) async {
+        #if os(macOS)
+        diagnosticWorkspace.navigation.showingSnapshots = false
+        #endif
         if playback?.url == url { return }
         closePlayback()
         do {
@@ -1141,10 +1389,14 @@ final class AppModel {
                 playbackError = "\(url.lastPathComponent) contains no log rows."
                 return
             }
-            let all = (definitions?.parameterSet(for: nil).parameters ?? []) + [AEMWideband.definition]
+            var all = (definitions?.parameterSet(for: nil).parameters ?? []) + [AEMWideband.definition]
+            if log.observationRows {
+                all = OBDParameters.allParameters + ssm4LoggerReads.values.map(\.loggerParameter) + all
+            }
             let playback = LogPlayback(url: url, log: log, definitions: all)
             playback.onPlayhead = { [weak self] t in self?.applyPlayback(at: t) }
             self.playback = playback
+            lastPlaybackRow = -1
             playbackError = nil
             if !connection.isConnected {
                 showPlaybackParameters()
@@ -1181,12 +1433,12 @@ final class AppModel {
     private func applyPlayback(at t: Double) {
         guard isPlayingBack, let playback else { return }
         let log = playback.log
-        let row = log.row(at: t)
+        let row = playback.playheadRow
         guard row != lastPlaybackRow else { return }
         lastPlaybackRow = row
-        latest = playback.values(at: t)
+        latest = playback.values(atRow: row)
         // Trend lines: the minute before the playhead.
-        let first = log.row(at: max(0, t - Self.historySeconds))
+        let first = min(row, log.row(at: max(0, t - Self.historySeconds)))
         var history: [String: [ChartPoint]] = [:]
         for (i, p) in playback.parameters.enumerated() {
             var points: [ChartPoint] = []
@@ -1220,7 +1472,12 @@ final class AppModel {
     }
 
     func binding(for recipe: Recipe) -> RecipeBinding {
-        RecipeBinding(recipe: recipe, parameters: parameters, useWideband: recipesUseWideband)
+        var available = parameters
+        if let index = available.firstIndex(where: { $0.id == PassiveCANChannel.rpm.id }) {
+            // Recipes refer to the standard concept name; the ID still routes this probe to broadcast RPM.
+            available[index].name = "Engine Speed"
+        }
+        return RecipeBinding(recipe: recipe, parameters: available, useWideband: recipesUseWideband)
     }
 
     func startRecipe(_ recipe: Recipe) {
@@ -1260,7 +1517,7 @@ final class AppModel {
         recipeRun = nil
     }
 
-    private func recipeStepChanged(_ run: RecipeRun) {
+    func recipeStepChanged(_ run: RecipeRun) {
         if run.isRunning {
             setDemoScenario(run.step?.demo)
         } else {

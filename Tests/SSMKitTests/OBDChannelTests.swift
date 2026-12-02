@@ -4,6 +4,12 @@ import Testing
 
 @Suite("OBD-II adapter links")
 struct OBDAdapterLinkTests {
+    @Test func nativeOpenPortIsNotAnELMSerialPort() {
+        #expect(OBDAdapterLink(id: "openport:j2534") == .openPort)
+        #expect(OBDAdapterLink.openPort.id == "openport:j2534")
+        #expect(OBDAdapterLink(id: "usb:/dev/cu.usbmodem1") == .serial(path: "/dev/cu.usbmodem1"))
+    }
+
     @Test func aBareIdentifierIsStillBluetooth() {
         // What was saved before USB and Wi-Fi adapters existed.
         let saved = "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
@@ -12,7 +18,7 @@ struct OBDAdapterLinkTests {
     }
 
     @Test func linksSurviveBeingStored() {
-        let links: [OBDAdapterLink] = [.serial(path: "/dev/cu.usbserial-A50285BI"), .network(host: "192.168.0.10", port: 35000),
+        let links: [OBDAdapterLink] = [.openPort, .serial(path: "/dev/cu.usbserial-A50285BI"), .network(host: "192.168.0.10", port: 35000),
                                        .network(host: "obd.local", port: 23)]
         for link in links { #expect(OBDAdapterLink(id: link.id) == link) }
     }

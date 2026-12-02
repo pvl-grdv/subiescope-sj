@@ -1,24 +1,12 @@
-# ECU definitions
+# RomRaider definitions
 
-SubieScope downloads these files at runtime; they are kept here so the download has a stable source. The app pins a specific commit and checks each file against a checksum.
+SubieScope uses separately obtained RomRaider logger and ECU definition files for legacy SSM logging and ROM editing. The repository and distribution packages exclude the definition XMLs. The original notices, warranties and terms in the file headers apply to the downloaded data.
 
-## Files
+| Definition | Use | Source |
+| --- | --- | --- |
+| `logger_METRIC_EN_v370.xml` | SSM logger parameters and ECU-specific extended channels, metric English v3.70 | [RomRaider’s logger archive](https://www.romraider.com/forum/download/file.php?id=38909) |
+| `ecu_defs.xml` | Maps, axes and scaling in the ROM editor, standard units | [RomRaider/SubaruDefs at `9b2992e`](https://github.com/RomRaider/SubaruDefs/blob/9b2992eba8133fe5338b89aa77b22c1bb14d6507/RomRaider/ecu/standard/ecu_defs.xml) |
 
-- **`logger_METRIC_EN_v370.xml`** — RomRaider's SSM logger parameter definitions (metric, English, v3.70). Used for live logging and the extended parameters.
-- **`ecu_defs.xml`** — RomRaider's consolidated Subaru ECU definitions (standard units). The ROM editor uses these to show a ROM's maps by name, with their axes and scaling.
+The checked logger file has SHA-256 `1fb44a6438bf64979ea44e4302306d598da3bd33009da13cf383d7acaa5a964c` with LF line endings. The standard-unit ECU definition file has Git blob ID `060332ec` (abbreviated). The build and runtime verify the downloaded definitions.
 
-## Credits and origin
-
-These files are **not original work**. They are the result of years of reverse-engineering by the RomRaider project and the Subaru tuning community, and all credit for them belongs there:
-
-- **[RomRaider](https://github.com/RomRaider/RomRaider)** and its community created and maintain both files. RomRaider is licensed GPLv2.
-- **`ecu_defs.xml`** is the consolidated standard-units Subaru definition set as distributed through the community repository [Merp/SubaruDefs](https://github.com/Merp/SubaruDefs) (Stable branch).
-- **`logger_METRIC_EN_v370.xml`** is RomRaider's official logger definition file, version 3.70.
-
-The files carry RomRaider's own terms and disclaimers in their header comments, and those apply here too: they come with no warranty, reverse-engineering a factory ECU involves assumptions that can be wrong, and using them to change a tune is entirely at your own risk.
-
-## License note
-
-The definition files have no explicit license of their own. They are included here only so this open-source, non-commercial tool can use them for interoperability, with full credit to RomRaider and the community above. If a rights holder would like a file removed, open an issue and it will be taken down.
-
-SubieScope itself is GPL-3.0.
+These definitions are the work of [RomRaider](https://github.com/RomRaider/RomRaider), its contributors and the Subaru tuning community, including the contributors to [Merp/SubaruDefs](https://github.com/Merp/SubaruDefs). The RomRaider application is GPLv2. Consult the respective source for the terms of each definition file.

@@ -5,11 +5,11 @@ import FoundationNetworking
 
 /// Where the RomRaider ROM definitions (`ecu_defs.xml`) live on this Mac, and how to get them. Like
 /// the logger definitions, the file has no license of its own, so it is not part of the app bundle: it
-/// is hosted in the SubieScope repo and downloaded on demand, pinned to a commit and verified by
+/// is downloaded on demand from RomRaider/SubaruDefs, pinned to a commit and verified by
 /// checksum, into Application Support. Credit for the definitions is RomRaider's and the community's.
 public enum ROMDefinitionsStore {
     public static let fileName = "ecu_defs.xml"
-    static let source = URL(string: "https://raw.githubusercontent.com/marvin-socialista/subiescope/35773756d1750d7762bd605215afe19d9a8a7c13/definitions/ecu_defs.xml")!
+    static let source = URL(string: "https://raw.githubusercontent.com/RomRaider/SubaruDefs/9b2992eba8133fe5338b89aa77b22c1bb14d6507/RomRaider/ecu/standard/ecu_defs.xml")!
     /// SHA-256 of the file with CR characters removed (matches how the download is verified).
     static let sha256LF = "6dc90001bc38ad52aaf2b45d8594b764dd5544bf438ca44d9eb641cec1a5552e"
 

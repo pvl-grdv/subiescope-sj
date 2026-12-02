@@ -543,7 +543,7 @@ final class ROMEditor {
     /// The same in a whole sentence, for the Checksums card.
     var checksumText: String {
         guard let report = checksumReport else {
-            return "No checksum layout is known for this ROM size, so SubieScope can't check or correct it."
+            return "SubieScope could not verify a checksum table in this file."
         }
         let active = report.records.filter { !$0.isBlank }.count
         switch checksumState {

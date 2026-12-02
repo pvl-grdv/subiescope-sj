@@ -72,6 +72,42 @@ struct DashboardGridLayout: Layout {
 // MARK: - Tile
 
 struct GaugeTile: View {
+    let parameter: ParameterDefinition
+    let config: TileConfig
+    var showsMenu = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(parameter.displayName)
+                    .font(config.size == .large ? .title3.weight(.medium) : .callout.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .help(parameter.name + (parameter.description.isEmpty ? "" : "\n" + parameter.description))
+                if showsMenu {
+                    Menu {
+                        GaugeTileMenu(parameter: parameter, config: config)
+                    } label: {
+                        Label("Options for \(parameter.displayName)", systemImage: "ellipsis")
+                            .labelStyle(.iconOnly)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .help("Change gauge style, size, units, or position")
+                }
+            }
+            GaugeTileReadout(parameter: parameter, config: config)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator.opacity(0.5)))
+    }
+}
+
+/// The changing reading is a separate dependency boundary from the gauge menu.
+private struct GaugeTileReadout: View {
     @Environment(AppModel.self) private var model
     let parameter: ParameterDefinition
     let config: TileConfig
@@ -83,11 +119,6 @@ struct GaugeTile: View {
         let range = GaugeRange.for(parameter: parameter, conversion: conversion, extremes: extremes)
         let tint = GaugeRange.tint(parameter: parameter, value: value)
         VStack(alignment: .leading, spacing: 6) {
-            Text(parameter.displayName)
-                .font(config.size == .large ? .title3.weight(.medium) : .callout.weight(.medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .help(parameter.name + (parameter.description.isEmpty ? "" : "\n" + parameter.description))
             if parameter.kind == .switchBit {
                 Spacer(minLength: 0)
                 SwitchPill(isOn: (value ?? 0) != 0, known: value != nil)
@@ -95,10 +126,11 @@ struct GaugeTile: View {
                 Spacer(minLength: 0)
             } else {
                 switch config.style {
-                case .dial:
+                case .dial, .needle:
                     GeometryReader { geo in
                         ZStack {
-                            ArcGauge(value: value, range: range, peak: extremes, tint: tint)
+                            ArcGauge(value: value, range: range, peak: extremes, tint: tint,
+                                     showsNeedle: config.style == .needle)
                             ValueText(value: value, conversion: conversion, size: min(geo.size.width * 0.8, geo.size.height * 1.1) * 0.24)
                                 .frame(width: min(geo.size.width, geo.size.height * 1.25) * 0.62)
                                 .offset(y: min(geo.size.width, geo.size.height * 1.25) * 0.08)
@@ -143,10 +175,17 @@ struct GaugeTile: View {
                 .help("Double-click to reset min/max")
             }
         }
-        .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator.opacity(0.5)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(parameter.displayName)
+        .accessibilityValue(parameter.kind == .switchBit
+                            ? ReadingAccessibility.value(value, parameter: parameter, conversion: conversion)
+                            : "\(ReadingAccessibility.value(value, parameter: parameter, conversion: conversion)). \(ReadingAccessibility.range(extremes, conversion: conversion))")
+        .accessibilityActions {
+            if parameter.kind != .switchBit {
+                Button("Reset Minimum and Maximum") { model.resetExtremes(for: parameter.id) }
+            }
+        }
     }
 }
 

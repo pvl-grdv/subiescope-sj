@@ -13,6 +13,11 @@ struct LogViewerView: View {
     var body: some View {
         VStack(spacing: 0) {
             PlaybackControls(playback: playback)
+            if playback.isObservationRecording {
+                Text("Each point is a received measurement. A dash at the cursor means that sample did not include the channel.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal)
+            }
             Divider()
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
@@ -44,25 +49,29 @@ struct PlaybackControls: View {
     var body: some View {
         @Bindable var playback = playback
         HStack(spacing: 10) {
-            Button { playback.seek(0) } label: { Image(systemName: "backward.end.fill") }
+            Button { playback.hoverTime = nil; playback.seek(0) } label: {
+                Label("Back to Start", systemImage: "backward.end.fill").labelStyle(.iconOnly)
+            }
                 .help("Back to the start")
-            Button { playback.step(rows: -1) } label: { Image(systemName: "backward.frame.fill") }
-                .keyboardShortcut(.leftArrow, modifiers: [])
-                .help("Previous sample (←)")
-            Button { playback.togglePlay() } label: {
-                Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+            Button { playback.hoverTime = nil; playback.step(rows: -1) } label: {
+                Label("Previous Sample", systemImage: "backward.frame.fill").labelStyle(.iconOnly)
+            }
+                .help("Previous sample (← when a chart is focused)")
+            Button { playback.hoverTime = nil; playback.togglePlay() } label: {
+                Label(playback.isPlaying ? "Pause Playback" : "Play Log", systemImage: playback.isPlaying ? "pause.fill" : "play.fill")
+                    .labelStyle(.iconOnly)
                     .frame(width: 18)
             }
-            .keyboardShortcut(.space, modifiers: [])
             .buttonStyle(.borderedProminent)
-            .help(playback.isPlaying ? "Pause (space)" : "Play (space)")
-            Button { playback.step(rows: 1) } label: { Image(systemName: "forward.frame.fill") }
-                .keyboardShortcut(.rightArrow, modifiers: [])
-                .help("Next sample (→)")
+            .help(playback.isPlaying ? "Pause (space when a chart is focused)" : "Play (space when a chart is focused)")
+            Button { playback.hoverTime = nil; playback.step(rows: 1) } label: {
+                Label("Next Sample", systemImage: "forward.frame.fill").labelStyle(.iconOnly)
+            }
+                .help("Next sample (→ when a chart is focused)")
 
-            Text("\(formatLogTime(playback.playhead)) / \(formatLogTime(playback.duration))")
+            Text("\(formatLogTime(playback.playhead, decimals: 3)) / \(formatLogTime(playback.duration, decimals: 3))")
                 .font(.body.monospacedDigit())
-                .frame(minWidth: 120, alignment: .leading)
+                .frame(minWidth: 153, alignment: .leading)
 
             Menu("\(playback.speed.formatted())×") {
                 ForEach(LogPlayback.speeds, id: \.self) { s in
@@ -70,6 +79,8 @@ struct PlaybackControls: View {
                 }
             }
             .fixedSize()
+            .accessibilityLabel("Playback speed")
+            .accessibilityValue("\(playback.speed.formatted()) times")
             .help("Playback speed")
 
             if playback.isZoomed {
@@ -90,7 +101,9 @@ struct PlaybackControls: View {
             }
             .help(model.connection.isConnected ? "The dashboard shows live data while connected" : "Watch the playback on the dashboard gauges")
             .disabled(model.connection.isConnected)
-            Button { model.closePlayback() } label: { Image(systemName: "xmark") }
+            Button { model.closePlayback() } label: {
+                Label("Close Log", systemImage: "xmark").labelStyle(.iconOnly)
+            }
                 .buttonStyle(.borderless)
                 .help("Close this log")
         }
@@ -100,7 +113,7 @@ struct PlaybackControls: View {
 
     private var sampleRate: String {
         guard playback.duration > 0 else { return "" }
-        return String(format: "%.1f samples/s", Double(playback.log.rowCount - 1) / playback.duration)
+        return String(format: "%.1f rows/s", Double(playback.log.rowCount - 1) / playback.duration)
     }
 }
 
@@ -128,6 +141,24 @@ struct ChartStack: View {
             }
             .scrollDisabled(rowHeight == fitted)
         }
+        // Plain arrows and space belong to the chart, not to text fields elsewhere in the window.
+        .focusable(interactions: .edit)
+        .onKeyPress(.space) {
+            playback.hoverTime = nil
+            playback.togglePlay()
+            return .handled
+        }
+        .onKeyPress(.leftArrow) {
+            playback.hoverTime = nil
+            playback.step(rows: -1)
+            return .handled
+        }
+        .onKeyPress(.rightArrow) {
+            playback.hoverTime = nil
+            playback.step(rows: 1)
+            return .handled
+        }
+        .help("Focus the chart to play or pause with Space and move between samples with the arrow keys.")
     }
 }
 
@@ -153,7 +184,8 @@ struct SeriesChart: View {
             ZStack {
                 Canvas { context, size in
                     Self.draw(context: context, size: size, log: playback.log, column: column, range: range,
-                              yRange: yRange, color: color, decimals: playback.conversions[column].decimals)
+                              yRange: yRange, color: color, decimals: playback.conversions[column].decimals,
+                              observationsOnly: playback.isObservationRecording)
                 }
                 HoverDot(playback: playback, column: column, yRange: yRange, color: color)
             }
@@ -167,7 +199,9 @@ struct SeriesChart: View {
     }
 
     static func yRange(_ log: RecordedLog, column: Int, range: ClosedRange<Double>) -> ClosedRange<Double> {
-        let first = log.row(at: range.lowerBound), last = min(log.rowCount - 1, log.row(at: range.upperBound) + 1)
+        // Include all samples at the lower bound, including rows that share its timestamp.
+        let first = log.row(at: range.lowerBound.nextDown)
+        let last = min(log.rowCount - 1, log.row(at: range.upperBound) + 1)
         var lo = Double.infinity, hi = -Double.infinity
         if first <= last {
             for i in first...last {
@@ -185,7 +219,7 @@ struct SeriesChart: View {
     }
 
     static func draw(context: GraphicsContext, size: CGSize, log: RecordedLog, column: Int, range: ClosedRange<Double>,
-                     yRange: ClosedRange<Double>, color: Color, decimals: Int) {
+                     yRange: ClosedRange<Double>, color: Color, decimals: Int, observationsOnly: Bool) {
         let plot = CGRect(x: PlotInsets.leading, y: 4, width: size.width - PlotInsets.leading - PlotInsets.trailing,
                           height: size.height - 10)
         guard plot.width > 10, plot.height > 10, log.rowCount > 0 else { return }
@@ -213,17 +247,38 @@ struct SeriesChart: View {
         }
 
         // Line with min/max decimation per pixel column so long logs stay fast and spikes stay visible.
-        let first = max(0, log.row(at: range.lowerBound) - 1)
+        let first = log.row(at: range.lowerBound.nextDown)
         let last = min(log.rowCount - 1, log.row(at: range.upperBound) + 1)
         guard first <= last else { return }
         let columns = max(1, Int(plot.width))
         let rows = last - first + 1
         var path = Path()
+        var isolated = Path()
+        var start: CGPoint?
         var penDown = false
+        func endRun() {
+            if let point = start {
+                isolated.addEllipse(in: CGRect(x: point.x - 1.5, y: point.y - 1.5, width: 3, height: 3))
+            }
+            start = nil
+            penDown = false
+        }
         func plotPoint(_ t: Double, _ v: Double) {
-            guard v.isFinite else { penDown = false; return }
-            let p = CGPoint(x: x(t), y: y(v))
-            if penDown { path.addLine(to: p) } else { path.move(to: p); penDown = true }
+            guard v.isFinite else { endRun(); return }
+            let point = CGPoint(x: x(t), y: y(v))
+            if observationsOnly {
+                isolated.addEllipse(in: CGRect(x: point.x - 1.25, y: point.y - 1.25, width: 2.5, height: 2.5))
+                return
+            }
+            if penDown {
+                if start == point { return }
+                path.addLine(to: point)
+                start = nil
+            } else {
+                path.move(to: point)
+                start = point
+                penDown = true
+            }
         }
         if rows <= columns * 2 {
             for i in first...last { plotPoint(log.time[i], log.values[column][i]) }
@@ -236,17 +291,26 @@ struct SeriesChart: View {
             }
             for i in first...last {
                 let t = log.time[i], v = log.values[column][i]
-                let b = Int((t - range.lowerBound) / span * Double(columns))
+                guard v.isFinite else {
+                    if observationsOnly { continue }
+                    flush()
+                    has = false
+                    endRun()
+                    continue
+                }
+                let pixel = (t - range.lowerBound) / span * Double(columns)
+                let b = Int(min(max(0, pixel), Double(columns)))
                 if b != bucket { flush(); bucket = b; has = false }
-                guard v.isFinite else { continue }
                 if !has { minV = v; maxV = v; minT = t; maxT = t; has = true }
                 if v < minV { minV = v; minT = t }
                 if v > maxV { maxV = v; maxT = t }
             }
             flush()
         }
+        endRun()
         context.drawLayer { layer in
             layer.clip(to: Path(plot.insetBy(dx: 0, dy: -2)))
+            layer.fill(isolated, with: .color(color))
             layer.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
         }
     }
@@ -258,7 +322,7 @@ struct SnapshotValueLabel: View {
     let column: Int
 
     var body: some View {
-        let v = playback.value(column, at: playback.snapshotTime)
+        let v = playback.log.values[column][playback.snapshotRow]
         Text(v.isFinite ? playback.conversions[column].formatted(v) : "–")
             .font(.callout.weight(.semibold).monospacedDigit())
     }
@@ -272,9 +336,10 @@ struct HoverDot: View {
 
     var body: some View {
         GeometryReader { geo in
-            let t = playback.snapshotTime
+            let row = playback.snapshotRow
+            let t = playback.log.time[row]
             let range = playback.visibleRange
-            let v = playback.value(column, at: t)
+            let v = playback.log.values[column][row]
             let plotWidth = geo.size.width - PlotInsets.leading - PlotInsets.trailing
             let plotHeight = geo.size.height - 10
             if v.isFinite, range.contains(t), plotWidth > 0 {
@@ -422,7 +487,7 @@ struct OverviewStrip: View {
                     let full = 0...duration
                     SeriesChart.draw(context: context, size: size, log: playback.log, column: column, range: full,
                                      yRange: SeriesChart.yRange(playback.log, column: column, range: full),
-                                     color: .secondary.opacity(0.7), decimals: 0)
+                                     color: .secondary.opacity(0.7), decimals: 0, observationsOnly: playback.isObservationRecording)
                 }
                 .opacity(0.9)
                 let range = playback.visibleRange
@@ -448,6 +513,17 @@ struct OverviewStrip: View {
             })
         }
         .help("Whole log. Drag to move through it.")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Playback position")
+        .accessibilityValue("\(formatLogTime(playback.playhead)) of \(formatLogTime(playback.duration))")
+        .accessibilityAdjustableAction { direction in
+            playback.hoverTime = nil
+            switch direction {
+            case .increment: playback.step(rows: 1)
+            case .decrement: playback.step(rows: -1)
+            @unknown default: break
+            }
+        }
     }
 }
 
@@ -456,7 +532,7 @@ struct OverviewStrip: View {
 /// Every logged value at the hovered time (or the playhead).
 struct SnapshotPanel: View {
     let playback: LogPlayback
-    @State private var query = ""
+    @SceneStorage("logs.snapshotSearch") private var query = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -464,7 +540,7 @@ struct SnapshotPanel: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Snapshot").font(.headline)
                     Spacer()
-                    Text(formatLogTime(playback.snapshotTime, decimals: 2))
+                    Text(formatLogTime(playback.snapshotTime, decimals: 3))
                         .font(.body.monospacedDigit().weight(.semibold))
                 }
                 Text(playback.hoverTime != nil ? "Values under the pointer" : "Values at the playhead · hover a chart to inspect")
@@ -475,12 +551,17 @@ struct SnapshotPanel: View {
             }
             .padding(12)
             Divider()
-            let row = playback.log.row(at: playback.snapshotTime)
+            let row = playback.snapshotRow
             List {
                 ForEach(filtered, id: \.self) { column in
-                    SnapshotRow(playback: playback, column: column, row: row)
-                        .contentShape(Rectangle())
-                        .onTapGesture { playback.toggleChart(column) }
+                    Button {
+                        playback.toggleChart(column)
+                    } label: {
+                        SnapshotRow(playback: playback, column: column, row: row)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(playback.colorSlots[column] == nil ? "Adds a chart for this value" : "Removes the chart for this value")
                 }
             }
             .listStyle(.inset)
@@ -506,10 +587,10 @@ struct SnapshotRow: View {
         let conversion = playback.conversions[column]
         let charted = playback.colorSlots[column]
         HStack(spacing: 8) {
-            Circle()
-                .fill(charted.map { SeriesPalette.color($0) } ?? .clear)
-                .overlay(Circle().stroke(charted == nil ? Color.secondary.opacity(0.5) : .clear, lineWidth: 1))
-                .frame(width: 9, height: 9)
+            Image(systemName: charted == nil ? "circle" : "checkmark.circle.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(charted.map { SeriesPalette.color($0) } ?? .secondary)
+                .accessibilityHidden(true)
             Text(playback.parameters[column].displayName)
                 .lineLimit(1)
                 .help(playback.log.columns[column].header)
@@ -523,5 +604,8 @@ struct SnapshotRow: View {
                 .frame(width: 58, alignment: .leading)
                 .lineLimit(1)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(playback.parameters[column].displayName)
+        .accessibilityValue("\(ReadingAccessibility.value(v, parameter: playback.parameters[column], conversion: conversion)). \(charted == nil ? "Not charted" : "Charted")")
     }
 }

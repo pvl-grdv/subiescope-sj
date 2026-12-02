@@ -9,19 +9,25 @@
 # the website's link to the latest one keeps working.
 #
 # Needs a "Developer ID Application" certificate in the keychain and a notarytool
-# keychain profile (xcrun notarytool store-credentials).
+# keychain profile (xcrun notarytool store-credentials). Set SIGN_IDENTITY and
+# NOTARY_PROFILE explicitly; credentials belonging to the upstream author do not
+# apply to a fork. The certificate-free artifact path is scripts/package-macos.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION="$(cat VERSION)"
-SIGN_IDENTITY="${SIGN_IDENTITY:-Developer ID Application: Marvin Visser (X385H5BWN7)}"
-NOTARY_PROFILE="${NOTARY_PROFILE:-claude-resumer-notary}"
+SIGN_IDENTITY="${SIGN_IDENTITY:?Set SIGN_IDENTITY to your Developer ID Application signing identity}"
+NOTARY_PROFILE="${NOTARY_PROFILE:?Set NOTARY_PROFILE to your notarytool keychain profile}"
 PUBLISH="${PUBLISH:-0}"
 DMG="build/SubieScope.dmg"
 NOTES="docs/release-notes/${VERSION}.md"
 WINDOWS_ZIP="build/SubieScope-${VERSION}-windows-x64.zip"
 
-if ! security find-identity -v -p codesigning | grep -qF "$SIGN_IDENTITY"; then
+if [ "$SIGN_IDENTITY" = "-" ]; then
+  echo "Notarization requires Developer ID signing. For an ad-hoc artifact, use scripts/package-macos.sh." >&2
+  exit 1
+fi
+if ! security find-identity -v -p codesigning | grep -qF -- "$SIGN_IDENTITY"; then
   echo "Signing identity not found: $SIGN_IDENTITY" >&2
   exit 1
 fi
@@ -39,11 +45,11 @@ if [ "$PUBLISH" = "1" ]; then
   fi
 fi
 
-swift test
+scripts/test-macos.sh
 SIGN_IDENTITY="$SIGN_IDENTITY" STRIP_DEFINITIONS=1 scripts/build-app.sh
 
 # The definitions must not ship inside the app.
-if ls build/SubieScope.app/Contents/Resources/SubieScope_SSMKit.bundle/Definitions/*.xml >/dev/null 2>&1; then
+if [ -n "$(find build/SubieScope.app/Contents/Resources -type f -path '*/Definitions/*.xml' -print -quit)" ]; then
   echo "RomRaider definitions found inside the app bundle; refusing to release." >&2
   exit 1
 fi

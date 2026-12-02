@@ -14,6 +14,7 @@ struct LogsView: View {
     @State private var files: [LogFile] = []
     @State private var selection: LogFile?
     @State private var confirmDelete: LogFile?
+    @State private var showingCANCapture = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -52,13 +53,25 @@ struct LogsView: View {
                     } label: {
                         Label("Open…", systemImage: "doc.badge.plus")
                     }
-                    .help("Open any RomRaider CSV log (⌘O)")
+                    .help("Open a diagnostic CSV recording (⌘O)")
                     Spacer()
                     Button { reload() } label: { Image(systemName: "arrow.clockwise") }
                         .help("Reload")
                 }
                 .buttonStyle(.borderless)
                 .padding(8)
+                Divider()
+                Button("Import CAN Capture…", systemImage: "waveform.path") {
+                    showingCANCapture = true
+                }
+                .buttonStyle(.borderless)
+                .help("Inspect a recorded candump log with the Forester SJ broadcast CAN profile")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                OpenPortCardPreparation()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 10)
             }
             .frame(width: 290)
             Divider()
@@ -71,7 +84,7 @@ struct LogsView: View {
                     ContentUnavailableView("Could not open the log", systemImage: "exclamationmark.triangle", description: Text(error))
                 } else {
                     ContentUnavailableView("Select a log", systemImage: "chart.xyaxis.line",
-                                           description: Text("Pick a recording to replay it. You can also open RomRaider logs from elsewhere (⌘O). The files are standard RomRaider CSV, so Datazap, DataLog Lab and Virtual Dyno open them too."))
+                                           description: Text("Pick a recording to replay it, or open a CSV exported from SubieScope, RomRaider, SSM4 or the SubaruKit logger."))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -84,6 +97,7 @@ struct LogsView: View {
             if let file { Task { await model.openLog(file.url) } }
         }
         .onChange(of: model.isRecording) { _, _ in reload() }
+        .sheet(isPresented: $showingCANCapture) { CANCaptureView() }
         .confirmationDialog("Move \(confirmDelete?.url.lastPathComponent ?? "") to the Trash?",
                             isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } })) {
             Button("Move to Trash", role: .destructive) {
@@ -112,7 +126,7 @@ func openLogPanel(_ model: AppModel) {
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.commaSeparatedText, .plainText]
     panel.directoryURL = model.logsFolder
-    panel.message = "Choose a SubieScope or RomRaider CSV log"
+    panel.message = "Choose a diagnostic CSV recording"
     if panel.runModal() == .OK, let url = panel.url {
         model.section = .logs
         Task { await model.openLog(url) }

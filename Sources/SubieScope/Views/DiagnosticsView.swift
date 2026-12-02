@@ -3,8 +3,10 @@ import SwiftUI
 
 struct DiagnosticsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(DiagnosticWorkspace.self) private var workspace
     @State private var confirmClear = false
     @State private var exportError: String?
+    @State private var showingECUTools = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,6 +15,9 @@ struct DiagnosticsView: View {
             List {
                 if case .failed(let message) = model.codeReadState {
                     Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+                if let message = model.freezeFrameError {
+                    Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
                 }
                 if let message = model.clearState {
                     Label(message, systemImage: "info.circle").foregroundStyle(.secondary)
@@ -26,6 +31,13 @@ struct DiagnosticsView: View {
                 }
                 if let frame = model.freezeFrame {
                     freezeFrameSection(frame)
+                }
+                if let snapshot = workspace.latest, workspace.isCurrent(snapshot, model: model),
+                   snapshot.reports.contains(where: { $0.section == .codes && $0.id.hasPrefix("module-") }) {
+                    Section("Module Results") {
+                        DiagnosticReportsView(snapshot: snapshot, section: .codes,
+                                              excluding: ["engine-obd", "engine-ssm"], showsEmptyState: false)
+                    }
                 }
             }
             .listStyle(.inset)
@@ -45,6 +57,7 @@ struct DiagnosticsView: View {
         } message: {
             Text(exportError ?? "")
         }
+        .sheet(isPresented: $showingECUTools) { ECUToolsView() }
     }
 
     private var header: some View {
@@ -63,6 +76,10 @@ struct DiagnosticsView: View {
                 }
             }
             Spacer()
+            if model.obdSession?.client is DiagnosticOBDClient {
+                Button("ECU Tools…") { showingECUTools = true }
+                    .disabled(!model.connection.isConnected)
+            }
             if model.codeReadState == .reading { ProgressView().controlSize(.small) }
             Menu {
                 Button("Copy Codes") { copyToPasteboard(TroubleCodeExport(model: model).text(withHelp: false)) }
@@ -88,7 +105,7 @@ struct DiagnosticsView: View {
 
     private var stateText: String {
         switch model.codeReadState {
-        case .idle: return model.connection.isConnected ? "Press Read Codes to check the car" : "Connect to read trouble codes"
+        case .idle: return model.connection.isConnected ? "Press Read Codes to check the car" : "Trouble codes have not been read"
         case .reading: return "Reading…"
         case .read(let date):
             let total = model.currentCodes.count + model.memorizedCodes.count

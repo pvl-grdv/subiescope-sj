@@ -8,6 +8,7 @@ import SSMKit
 final class LogPlayback {
     let url: URL
     let log: RecordedLog
+    let isObservationRecording: Bool
     /// One parameter per log column, matched to the definitions by name where possible.
     let parameters: [ParameterDefinition]
     let conversions: [Conversion]
@@ -16,6 +17,7 @@ final class LogPlayback {
 
     /// Current playback position in seconds.
     private(set) var playhead: Double = 0
+    private(set) var playheadRow = 0
     /// Time under the mouse pointer, if it is over a chart.
     var hoverTime: Double?
     private(set) var isPlaying = false
@@ -34,13 +36,21 @@ final class LogPlayback {
     init(url: URL, log: RecordedLog, definitions: [ParameterDefinition]) {
         self.url = url
         self.log = log
+        let headers = log.columns.map(\.header)
+        let legacyLayouts: [[PassiveCANChannel]] = [[.rpm, .speed], PassiveCANChannel.originalThermalLayout]
+        let legacyPassive = legacyLayouts.contains { $0.map { $0.logColumn.header } == headers }
+        isObservationRecording = log.observationRows || legacyPassive
+        let broadcastHeaders = Dictionary(uniqueKeysWithValues: PassiveCANChannel.allCases.map {
+            (legacyPassive ? $0.logColumn.header : $0.observationColumn.header, $0.parameter)
+        })
         var parameters: [ParameterDefinition] = []
         var conversions: [Conversion] = []
         var used = Set<String>()
         for (i, column) in log.columns.enumerated() {
             let values = log.values[i].filter(\.isFinite)
             let integral = values.allSatisfy { $0 == $0.rounded() }
-            let match = definitions.first { $0.name == column.name && !used.contains($0.id) }
+            let broadcast = isObservationRecording ? broadcastHeaders[column.header] : nil
+            let match = broadcast ?? definitions.first { $0.name == column.name && !used.contains($0.id) }
             var conversion = match?.conversions.first { $0.units == column.units }
                 ?? Conversion(units: column.units, expression: "x", format: integral ? "0" : "0.00")
             conversion.expression = "x"   // values in a log are already converted
@@ -60,21 +70,23 @@ final class LogPlayback {
             return lo...hi
         }
         visibleRange = 0...max(log.duration, 0.001)
-        for column in Self.defaultCharts(log) { toggleChart(column) }
+        if isObservationRecording {
+            for i in parameters.indices where parameters[i].kind != .switchBit && extremes[i] != nil {
+                toggleChart(i)
+            }
+            if chartColumns.isEmpty, let i = extremes.firstIndex(where: { $0 != nil }) { toggleChart(i) }
+        } else {
+            for column in Self.defaultCharts(log) { toggleChart(column) }
+        }
     }
 
     var duration: Double { log.duration }
     var snapshotTime: Double { hoverTime ?? playhead }
+    var snapshotRow: Int { hoverTime.map { log.row(at: $0) } ?? playheadRow }
     var isZoomed: Bool { visibleRange.lowerBound > 0.0001 || visibleRange.upperBound < duration - 0.0001 }
 
-    func value(_ column: Int, at t: Double) -> Double {
-        guard log.rowCount > 0 else { return .nan }
-        return log.values[column][log.row(at: t)]
-    }
-
-    func values(at t: Double) -> [String: Double] {
-        guard log.rowCount > 0 else { return [:] }
-        let row = log.row(at: t)
+    func values(atRow row: Int) -> [String: Double] {
+        guard log.time.indices.contains(row) else { return [:] }
         var out: [String: Double] = [:]
         for (i, p) in parameters.enumerated() { out[p.id] = log.values[i][row] }
         return out
@@ -85,7 +97,7 @@ final class LogPlayback {
     func togglePlay() { isPlaying ? pause() : play() }
 
     func play() {
-        guard log.rowCount > 1 else { return }
+        guard duration > 0 else { return }
         if playhead >= duration { seek(0) }
         isPlaying = true
         task?.cancel()
@@ -119,7 +131,13 @@ final class LogPlayback {
 
     /// Moves the playhead; the visible window follows when the playhead leaves it.
     func seek(_ t: Double) {
-        playhead = min(max(0, t), duration)
+        let time = min(max(0, t), duration)
+        movePlayhead(to: time, row: time == 0 ? 0 : log.row(at: time))
+    }
+
+    private func movePlayhead(to time: Double, row: Int) {
+        playhead = time
+        playheadRow = row
         if !visibleRange.contains(playhead) {
             let width = visibleRange.upperBound - visibleRange.lowerBound
             let start = min(max(0, playhead - width * 0.1), max(0, duration - width))
@@ -130,8 +148,8 @@ final class LogPlayback {
 
     func step(rows: Int) {
         guard log.rowCount > 0 else { return }
-        let row = min(max(0, log.row(at: playhead) + rows), log.rowCount - 1)
-        seek(log.time[row])
+        let row = min(max(0, playheadRow + rows), log.rowCount - 1)
+        movePlayhead(to: log.time[row], row: row)
     }
 
     // MARK: Zoom
@@ -144,6 +162,7 @@ final class LogPlayback {
 
     /// Zooms by `factor` (<1 zooms in) keeping `anchor` in place.
     func zoom(by factor: Double, around anchor: Double) {
+        guard duration > 0 else { return }
         let width = visibleRange.upperBound - visibleRange.lowerBound
         let newWidth = min(duration, max(0.5, width * factor))
         let ratio = width > 0 ? (anchor - visibleRange.lowerBound) / width : 0.5
@@ -178,11 +197,15 @@ final class LogPlayback {
 
     static func defaultCharts(_ log: RecordedLog) -> [Int] {
         let wanted = ["engine speed", "manifold relative", "feedback knock", "fine learning knock", "a/f sensor #1", "iam"]
+        let available = log.columns.indices.filter { log.values[$0].contains(where: \.isFinite) }
         var picks: [Int] = []
-        for w in wanted {
-            if let i = log.columns.firstIndex(where: { $0.name.lowercased().hasPrefix(w) }), !picks.contains(i) { picks.append(i) }
+        for name in wanted {
+            if let column = available.first(where: { log.columns[$0].name.lowercased().hasPrefix(name) }),
+               !picks.contains(column) {
+                picks.append(column)
+            }
         }
-        if picks.isEmpty { picks = Array(log.columns.indices.prefix(4)) }
+        if picks.isEmpty { picks = Array(available.prefix(4)) }
         return picks
     }
 }

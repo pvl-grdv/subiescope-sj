@@ -148,15 +148,21 @@ struct WidebandReaderTests {
         defer { reader.stop() }
         reader.start()
         try await wait { reader.lambda() != nil }
+        gauge.silent = true
+        try await wait { reader.state == .silent }
+        #expect(reader.state == .silent)
         let conversion = AEMWideband.definition.conversions[0]
         var sample = Sample(time: Date(), values: ["P8": 2500], roundTrip: 0.05)
         #expect(reader.add(to: &sample, conversion: conversion))
         #expect(abs(try #require(sample.values[AEMWideband.parameterID]) - 14.7) < 0.01)
         #expect(sample.values["P8"] == 2500)
 
-        gauge.silent = true
-        try await wait { reader.state == .silent }
-        #expect(reader.state == .silent)
+        // Still within the one-second freshness window: cached display data is not a
+        // second measurement, including when raw samples are written to a CSV file.
+        var repeated = Sample(time: sample.time.addingTimeInterval(0.1), values: ["P8": 2600], roundTrip: 0.05)
+        #expect(reader.lambda(at: repeated.time) != nil)
+        #expect(!reader.add(to: &repeated, conversion: conversion))
+        #expect(repeated.values[AEMWideband.parameterID] == nil)
         var later = Sample(time: Date().addingTimeInterval(1.5), values: ["P8": 2500], roundTrip: 0.05)
         #expect(!reader.add(to: &later, conversion: conversion))
         #expect(later.values[AEMWideband.parameterID] == nil)
@@ -246,7 +252,7 @@ struct DemoWidebandTests {
 
         let session = SSMSession(portPath: demo.ecu.devicePath)
         session.transport.onBreak = { demo.ecu.simulateBreak() }
-        defer { session.close() }
+        defer { session.closeAndWait() }
         let identity = try await session.connect()
         let set = defs.parameterSet(for: identity)
         let rpm = try #require(set.parameters.first { $0.name == "Engine Speed" })

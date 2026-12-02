@@ -5,10 +5,15 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(SSM4ReferenceSource.self) private var ssm4Source
+    @Environment(DiagnosticWorkspace.self) private var workspace
+    @Environment(\.openWindow) private var openWindow
+    @State private var choosingSSM4 = false
 
     var body: some View {
         @Bindable var model = model
-        TabView {
+        @Bindable var workspace = workspace
+        TabView(selection: $workspace.settingsTab) {
             Form {
                 LabeledContent("Connection type") {
                     HStack {
@@ -37,8 +42,6 @@ struct SettingsView: View {
                         Button("Change…") { chooseLogsFolder() }
                     }
                 }
-
-                Toggle("Connect automatically when SubieScope opens", isOn: $model.autoConnect)
 
                 Toggle("Check for updates automatically", isOn: $model.autoUpdateCheck)
                 Text("Once a day when SubieScope opens, it asks GitHub for the newest version and tells you when there is one. Nothing about you or your car is sent. You can always look yourself with SubieScope > Check for Updates.")
@@ -86,6 +89,7 @@ struct SettingsView: View {
             }
             .formStyle(.grouped)
             .tabItem { Label("General", systemImage: "gearshape") }
+            .tag(DiagnosticSettingsTab.general)
 
             Form {
                 Toggle("Log an AEM wideband gauge (experimental)", isOn: $model.widebandOn)
@@ -119,35 +123,78 @@ struct SettingsView: View {
             }
             .formStyle(.grouped)
             .tabItem { Label("Wideband", systemImage: "gauge.with.needle") }
+            .tag(DiagnosticSettingsTab.wideband)
             .onAppear { model.refreshPorts() }
 
             Form {
-                if let defs = model.definitions {
-                    LabeledContent("Loaded", value: defs.sourceURL.lastPathComponent)
-                    LabeledContent("Version", value: defs.version ?? "?")
-                    LabeledContent("Contents", value: "\(defs.standard.count) standard, \(defs.extended.count) ECU specific, \(defs.switches.count) switches, \(defs.codes.count) trouble codes")
-                }
-                if let error = model.definitionsError {
-                    Text(error).foregroundStyle(.red)
-                }
-                HStack {
-                    Button("Choose Definition File…") { chooseDefinitions() }
-                    Button("Use Downloaded") { model.useBundledDefinitions() }
-                    Button(model.downloadingDefinitions ? "Downloading…" : "Download Again") {
-                        Task { await model.downloadDefinitions() }
+                Section("RomRaider") {
+                    if let defs = model.definitions {
+                        LabeledContent("Loaded", value: defs.sourceURL.lastPathComponent)
+                        LabeledContent("Version", value: defs.version ?? "?")
+                        LabeledContent("Contents", value: "\(defs.standard.count) standard, \(defs.extended.count) ECU specific, \(defs.switches.count) switches, \(defs.codes.count) trouble codes")
                     }
-                    .disabled(model.downloadingDefinitions)
+                    if let error = model.definitionsError {
+                        Text(error).foregroundStyle(.red)
+                    }
+                    HStack {
+                        Button("Choose Definition File…") { chooseDefinitions() }
+                        Button("Use Downloaded") { model.useBundledDefinitions() }
+                        Button(model.downloadingDefinitions ? "Downloading…" : "Download Again") {
+                            Task { await model.downloadDefinitions() }
+                        }
+                        .disabled(model.downloadingDefinitions)
+                    }
+                    Text("SubieScope reads RomRaider logger definitions (logger_METRIC_EN_v370.xml or newer). Newer files add ECU IDs and parameters.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Link("RomRaider logger definitions", destination: URL(string: "https://www.romraider.com/forum/post66788.html")!)
                 }
-                Text("SubieScope reads RomRaider logger definitions (logger_METRIC_EN_v370.xml or newer). Newer files add ECU IDs and parameters.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Link("RomRaider logger definitions", destination: URL(string: "https://www.romraider.com/forum/post66788.html")!)
+
+                Section("Subaru SSM4") {
+                    if let selection = ssm4Source.selection {
+                        LabeledContent("Source", value: selection.url.lastPathComponent)
+                    }
+                    HStack {
+                        Button("Choose SSM4 Data…") { choosingSSM4 = true }
+                        if ssm4Source.canRemoveSource {
+                            Button("Remove Source") { ssm4Source.clear() }
+                        }
+                        if ssm4Source.selection != nil {
+                            Button("Show Blocks") {
+                                workspace.closeSnapshot()
+                                model.section = .ecuInfo
+                                openWindow(id: "main")
+                            }
+                        }
+                    }
+                    .disabled(ssm4Source.isLoading)
+                    Picker("Factory Label Language", selection: Binding(
+                        get: { ssm4Source.language },
+                        set: { language in Task { await ssm4Source.selectLanguage(language) } }
+                    )) {
+                        ForEach(SSM4Installation.LabelLanguage.allCases, id: \.self) {
+                            Text($0.title).tag($0)
+                        }
+                    }
+                    .disabled(ssm4Source.isLoading || (ssm4Source.selection != nil && ssm4Source.selection?.installation == nil))
+                    if ssm4Source.isLoading { ProgressView("Reading SSM4 data…") }
+                    if let message = ssm4Source.message { Text(message).foregroundStyle(.secondary) }
+                    Text("Choose a decoded SSM4 folder, its VehicleSystem.xml with the accompanying regional tables, or an exported JSON catalog.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .formStyle(.grouped)
-            .tabItem { Label("Definitions", systemImage: "doc.text") }
+            .tabItem { Label("Diagnostic Data", systemImage: "doc.text") }
+            .tag(DiagnosticSettingsTab.definitions)
+            .task { await ssm4Source.restore() }
+            .fileImporter(isPresented: $choosingSSM4, allowedContentTypes: SSM4ReferenceSource.contentTypes) { result in
+                Task { await ssm4Source.open(result) }
+            }
 
             AboutView()
                 .tabItem { Label("About", systemImage: "info.circle") }
+                .tag(DiagnosticSettingsTab.about)
         }
         .frame(width: 560, height: 360)
     }

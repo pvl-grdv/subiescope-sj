@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "source_file": "default.json",
+  "retrieved_date": "2026-11-25",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Vehicle signal definitions from the OBDb (https://github.com/OBDb), by OBDb contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+  "modifications": "Upstream files listed below are retained unchanged. SubaruKit's normalized catalog and decoder fixture JSON are derived representations and are distributed under CC BY-SA 4.0. No vehicle compatibility is asserted.",
+  "files": [
+    {
+      "file": "default.json",
+      "repository": "https://github.com/OBDb/Subaru-Forester",
+      "commit": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "source_path": "signalsets/v3/default.json",
+      "source_url": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/signalsets/v3/default.json",
+      "git_blob_sha": "b45a2aeb66d3a2eb4632e7041ade1ba6b5e68fc3",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "36fc3f4acc4e388e7b7f4dbead3df7c0b5c30ecafd64704fa0987ccd344dbddc",
+      "bytes": 46884
+    },
+    {
+      "file": "LICENSE",
+      "repository": "https://github.com/OBDb/Subaru-Forester",
+      "commit": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "source_path": "LICENSE",
+      "source_url": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/LICENSE",
+      "git_blob_sha": "c0338f7a5f59e3bbcbc6f144d164d4f61b32fc62",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "8cb7fbf0c30ba8728f4d6d276238b43554f41f8b435e23141a54f58560f5844c",
+      "bytes": 20145
+    },
+    {
+      "file": "signals.schema.json",
+      "repository": "https://github.com/OBDb/.schemas",
+      "commit": "4ed09f929c0dbe257802bc0a523489cfe29ae752",
+      "source_path": "signals.json",
+      "source_url": "https://github.com/OBDb/.schemas/blob/4ed09f929c0dbe257802bc0a523489cfe29ae752/signals.json",
+      "git_blob_sha": "e2653a41eca9e679e357c378a3d3348b0c08e3ae",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "0513a040d6ea6e462c1c893a9e54fd5e500f629d35711784e8a54e0334133106",
+      "bytes": 27139
+    },
+    {
+      "file": "command-support-2017.yaml",
+      "repository": "https://github.com/OBDb/Subaru-Forester",
+      "commit": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "source_path": "tests/test_cases/2017/command_support.yaml",
+      "source_url": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2017/command_support.yaml",
+      "git_blob_sha": "337d90f7bb4109a086a4ab3b0eb11cbf77afe602",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "181caffc39ddd776f3f0ca1bd317859d7719d5a174163cb8e113bd26506f1636",
+      "bytes": 1562
+    },
+    {
+      "file": "fixtures/2025-cvt-temperature.yaml",
+      "repository": "https://github.com/OBDb/Subaru-Forester",
+      "commit": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "source_path": "tests/test_cases/2025/commands/7A3.7AB.2210D2.yaml",
+      "source_url": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2025/commands/7A3.7AB.2210D2.yaml",
+      "git_blob_sha": "f7b8e7be5bd7c67ee484d1ead655c94378e6aa1a",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "058fbea0700f9f2e1ab9cad45397d8fe9b62c8df5ad2e1e4e61da24e104551de",
+      "bytes": 175
+    },
+    {
+      "file": "fixtures/2025-awd-current.yaml",
+      "repository": "https://github.com/OBDb/Subaru-Forester",
+      "commit": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "source_path": "tests/test_cases/2025/commands/7A3.7AB.2212B5.yaml",
+      "source_url": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2025/commands/7A3.7AB.2212B5.yaml",
+      "git_blob_sha": "625397aeee06ccb35c36e11f92da10c27e728aba",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "2cf940a6761f3938f041d774106491be5a7a94b99fc4d1c94f91feae4ec82d95",
+      "bytes": 316
+    },
+    {
+      "file": "fixtures/2015-steering-angle.yaml",
+      "repository": "https://github.com/OBDb/Subaru-Forester",
+      "commit": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "source_path": "tests/test_cases/2015/commands/7B0.7B8.221029|t=64,fc=1.yaml",
+      "source_url": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2015/commands/7B0.7B8.221029|t=64,fc=1.yaml",
+      "git_blob_sha": "26f0f9ecce7430265f09b465aec14e09cfa818d6",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "1dd0ae8141a69b7d1c4936b7b00f14c2cbb5adf116f74b973c49c6b5aa0b1bdd",
+      "bytes": 811
+    },
+    {
+      "file": "fixtures/2016-tire-pressure.yaml",
+      "repository": "https://github.com/OBDb/Subaru-Forester",
+      "commit": "dc607d172e52c4d575463457e0ff19828b982e0a",
+      "source_path": "tests/test_cases/2016/commands/753.75B.221022|t=64,fc=1.yaml",
+      "source_url": "https://github.com/OBDb/Subaru-Forester/blob/dc607d172e52c4d575463457e0ff19828b982e0a/tests/test_cases/2016/commands/753.75B.221022|t=64,fc=1.yaml",
+      "git_blob_sha": "72aa162c29eddb7c4e92a0fe8efb2c6d2e157a36",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "75c1037759c1fb4774b3e539aca54acdc61a280dfac13c5688dd0441fe80f403",
+      "bytes": 961
+    }
+  ],
+  "semantic_sources": [
+    {
+      "url": "https://github.com/OBDb/vscode-obdb/blob/d141c04d6baa428e36630df013c0ad1ccb6bbc10/src/utils/debugFilterCalculator.ts",
+      "purpose": "Year-filter unions and dbgfilter representing unknown/unsupported years."
+    },
+    {
+      "url": "https://github.com/OBDb/.schemas/blob/4ed09f929c0dbe257802bc0a523489cfe29ae752/python/can/signals.py",
+      "purpose": "MSB-first bit offsets, signed conversion, numeric scaling and null bounds."
+    },
+    {
+      "url": "https://github.com/OBDb/.schemas/blob/4ed09f929c0dbe257802bc0a523489cfe29ae752/python/can/command_registry.py",
+      "purpose": "Positive response service and identifier prefix removed before data bit offsets."
+    }
+  ]
+}

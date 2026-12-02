@@ -5,11 +5,16 @@ import UniformTypeIdentifiers
 
 struct RecipesView: View {
     @Environment(AppModel.self) private var model
-    @State private var selectedID: String? = RecipeCatalog.all.first?.id
+    @Environment(DiagnosticWorkspace.self) private var workspace
+
+    private var selectedID: String? {
+        let remembered = workspace.navigation.guidedRecipe
+        return RecipeCatalog.all.first { $0.id == remembered }?.id ?? RecipeCatalog.all.first?.id
+    }
 
     var body: some View {
         HStack(spacing: 0) {
-            List(selection: $selectedID) {
+            List(selection: Binding(get: { selectedID }, set: { workspace.navigation.guidedRecipe = $0 })) {
                 ForEach(RecipeSetting.allCases, id: \.self) { setting in
                     Section(setting.label) {
                         ForEach(RecipeCatalog.all.filter { $0.setting == setting }) { recipe in
@@ -42,8 +47,8 @@ struct RecipesView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .onChange(of: model.recipeRun?.recipe.id) { _, id in
-            if let id { selectedID = id }
+        .onChange(of: model.recipeRun?.recipe.id, initial: true) { _, id in
+            if let id { workspace.navigation.guidedRecipe = id }
         }
     }
 }

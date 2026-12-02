@@ -59,6 +59,8 @@ struct ConnectionCard: View {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("Connecting…").font(.callout)
+                    Spacer()
+                    Button("Cancel") { model.disconnect() }.controlSize(.small)
                 }
             } else {
                 ConnectionSettings()
@@ -109,17 +111,35 @@ struct ConnectionSettings: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .help("SSM: Subaru's own protocol over a USB cable, for cars up to about 2014.\nOBD-II: standard protocol over an ELM327 adapter, for newer cars.")
+            .help("SSM: legacy Subaru diagnostics with matching ECU definitions.\nOBD-II: OpenPort 2.0 or an ELM327 adapter. Supported Forester profiles also offer CAN broadcasts.")
 
             DevicePicker()
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
 
             if model.openPortIsTheCable { OpenPortLinePicker() }
+            if model.selectedAdapterID == AppModel.nativeOpenPortID && model.mode == .obd { OpenPortVehiclePicker() }
 
             Button("Which one do I need?") { model.showModeChooser = true }
                 .buttonStyle(.link)
                 .font(.caption)
+        }
+    }
+}
+
+private struct OpenPortVehiclePicker: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        Picker("Vehicle profile", selection: $model.passiveCANProfile) {
+            ForEach(PassiveCANProfile.allCases, id: \.self) { Text($0.title).tag($0) }
+        }
+        .help("Choose the CAN signals available to Dashboard and Logger. Other selected gauges use diagnostic requests.")
+        .disabled(model.connection == .connecting || model.connection.isConnected)
+        if model.passiveCANProfile == .foresterSJ {
+            Text("Thermal and transmission signals are specific to the North American 2017 FB25/CVT.")
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -137,7 +157,7 @@ struct OpenPortLinePicker: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .help("How the Tactrix OpenPort talks to the ECU.\nK-line: every value.\nCAN (experimental): two to three times as fast, but without the ECU specific values.")
+        .help("Transport for legacy Subaru SSM. Available values depend on the ECU and definitions. OpenPort vehicle profiles are available under OBD-II.")
     }
 }
 
@@ -151,7 +171,7 @@ struct DevicePicker: View {
             if model.mode == .obd {
                 Picker("Adapter", selection: $model.selectedAdapterID) {
                     if model.bleAdapters.isEmpty && model.selectedAdapterID == nil {
-                        Text(model.bleStatus.message == nil ? "Looking for adapters…" : "No adapter found").tag(String?.none)
+                        Text("Choose an adapter").tag(String?.none)
                     }
                     // A saved adapter that is out of range or unplugged still needs its row.
                     if let id = model.selectedAdapterID, !model.listedAdapterIDs.contains(id) {
@@ -160,8 +180,11 @@ struct DevicePicker: View {
                     ForEach(model.bleAdapters) { adapter in
                         Text(adapter.name).tag(Optional(adapter.id))
                     }
-                    Section("USB and Wi-Fi (experimental)") {
-                        ForEach(model.ports) { port in
+                    if AppModel.nativeOpenPortAvailable {
+                        Text(AppModel.nativeOpenPortLabel).tag(Optional(AppModel.nativeOpenPortID))
+                    }
+                    Section("ELM327 USB and Wi-Fi (experimental)") {
+                        ForEach(model.elmSerialPorts) { port in
                             Text(AppModel.usbAdapterLabel(port)).tag(Optional(AppModel.usbAdapterID(port)))
                         }
                         Text(model.wifiAdapterLabel).tag(Optional(model.wifiAdapterID))
@@ -169,7 +192,8 @@ struct DevicePicker: View {
                     Divider()
                     Text("Demo OBD-II car (simulated)").tag(Optional(AppModel.demoOBDID))
                 }
-                .help("The adapter to use. A Bluetooth adapter shows up once it is plugged into the car with the ignition ON. USB and Wi-Fi adapters are experimental.")
+                .disabled(model.connection == .connecting || model.connection.isConnected)
+                .help("Select one adapter. OpenPort uses the vehicle profile to read your selected gauges.")
             } else {
                 Picker("Cable", selection: $model.selectedPortID) {
                     if model.ports.isEmpty {
@@ -248,7 +272,10 @@ struct ConnectionStatus {
             switch model.connection {
             case .connected:
                 badge = "Connected"
-                if model.isDemo {
+                if let profile = model.activePassiveProfile {
+                    title = AppModel.nativeOpenPortLabel
+                    detail = profile.title
+                } else if model.isDemo {
                     title = "Demo OBD-II car"
                     detail = "Simulated newer Subaru\(rate)"
                 } else {
@@ -279,6 +306,10 @@ struct ConnectionStatus {
                 } else if model.selectedAdapterKind == .wifi {
                     title = "Wi-Fi adapter selected"
                     detail = "Join the adapter's Wi-Fi network on your Mac, turn the ignition ON, then press Connect."
+                    color = .secondary
+                } else if model.selectedAdapterKind == .openPort {
+                    title = model.selectedAdapterLabel
+                    detail = model.passiveCANProfile.title
                     color = .secondary
                 } else if model.selectedAdapterID != nil {
                     title = "Adapter selected"
@@ -347,97 +378,104 @@ struct ConnectionPanel: View {
         let status = ConnectionStatus(model: model)
         let cable = model.cables.first { model.canUse($0) }
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 10) {
-                StatusDot(color: status.color, pulsing: model.connection.isConnected)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(status.title).font(.title3.weight(.semibold))
-                    Text(status.detail).font(.callout).foregroundStyle(.secondary)
-                }
-            }
-
-            HStack {
-                Label("\(model.mode.title): \(model.mode == .ssm ? "USB cable" : model.adapterKindLabel)", systemImage: model.mode.symbol)
-                    .font(.callout.weight(.medium))
-                Spacer()
-                Button("Change…") {
-                    close()
-                    model.showModeChooser = true
-                }
-                .controlSize(.small)
-                .disabled(model.connection.isConnected || model.connection == .connecting)
-                .help("Switch between the Subaru SSM cable and an OBD-II adapter")
-            }
-
-            if model.mode == .obd {
-                adapterSection
-            }
-
-            // Cable
-            if model.mode == .ssm { PanelSection(title: "Cable", symbol: "cable.connector") {
-                if model.cables.isEmpty && model.ports.isEmpty {
-                    Text("No USB cable found. Plug the KKL cable into your Mac (use a USB-C adapter if needed).")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(model.cables) { c in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 10) {
+                        StatusDot(color: status.color, pulsing: model.connection.isConnected)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(c.productName ?? "USB cable") · \(c.chip.name)").font(.callout.weight(.medium))
-                            if let path = c.serialPath {
-                                Text("Ready as \((path as NSString).lastPathComponent)\(c.chip == .ftdi || c.chip == .openPort2 ? ", no driver needed" : "")")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            } else {
-                                Text(c.chip.driverAdvice).font(.caption).foregroundStyle(.orange)
-                                    .fixedSize(horizontal: false, vertical: true)
+                            Text(status.title).font(.title3.weight(.semibold))
+                            Text(status.detail).font(.callout).foregroundStyle(.secondary)
+                        }
+                    }
+
+                    HStack {
+                        Label("\(model.mode.title): \(model.mode == .ssm ? "USB cable" : model.adapterKindLabel)", systemImage: model.mode.symbol)
+                            .font(.callout.weight(.medium))
+                        Spacer()
+                        Button("Change…") {
+                            close()
+                            model.showModeChooser = true
+                        }
+                        .controlSize(.small)
+                        .disabled(model.connection.isConnected || model.connection == .connecting)
+                        .help("Switch between the Subaru SSM cable and an OBD-II adapter")
+                    }
+
+                    if model.mode == .obd {
+                        adapterSection
+                    }
+
+                    // Cable
+                    if model.mode == .ssm { PanelSection(title: "Cable", symbol: "cable.connector") {
+                        if model.cables.isEmpty && model.ports.isEmpty {
+                            Text("No USB cable found. Plug the KKL cable into your Mac (use a USB-C adapter if needed).")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(model.cables) { c in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(c.productName ?? "USB cable") · \(c.chip.name)").font(.callout.weight(.medium))
+                                    if let path = c.serialPath {
+                                        Text("Ready as \((path as NSString).lastPathComponent)\(c.chip == .ftdi || c.chip == .openPort2 ? ", no driver needed" : "")")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    } else {
+                                        Text(c.chip.driverAdvice).font(.caption).foregroundStyle(.orange)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            if model.ports.count > 1 && !model.connection.isConnected {
+                                Picker("Use", selection: $model.selectedPortID) {
+                                    ForEach(model.ports) { Text($0.displayName).tag(Optional($0.path)) }
+                                    Text("Demo ECU (simulated)").tag(Optional(AppModel.demoPortID))
+                                }
                             }
                         }
-                    }
-                    if model.ports.count > 1 && !model.connection.isConnected {
-                        Picker("Use", selection: $model.selectedPortID) {
-                            ForEach(model.ports) { Text($0.displayName).tag(Optional($0.path)) }
-                            Text("Demo ECU (simulated)").tag(Optional(AppModel.demoPortID))
+                    } }
+
+                    // Car
+                    PanelSection(title: "Car", symbol: "car.side") {
+                        if model.mode == .obd {
+                            obdCarSection
+                        } else if model.connection.isConnected, let id = model.identity {
+                            LabeledContent("ECU ID", value: id.ecuID).font(.callout.monospaced())
+                            if let car = model.knownECUDescription { LabeledContent("Car", value: car).font(.callout) }
+                            if let engine = EngineDiagnostics.engineType(systemID: id.systemID) { LabeledContent("Engine", value: engine).font(.callout) }
+                            LabeledContent("Speed", value: String(format: "%.1f samples/s", model.samplesPerSecond)).font(.callout)
+                        } else {
+                            Text("How to connect").font(.callout.weight(.semibold))
+                            ChecklistRow(done: cable != nil, text: "Plug the cable into your Mac",
+                                         detail: "A VAG KKL cable with an FTDI chip needs no driver. Use a USB-C adapter if needed.")
+                            ChecklistRow(done: false, text: "Plug it into the car and turn the ignition ON",
+                                         detail: "The OBD port is under the dashboard on the driver's side. The engine may be off or running. Cable with a switch: use the K-line (pin 7) position.")
+                            ChecklistRow(done: false, text: "Press Connect",
+                                         detail: "SubieScope finds the ECU and remembers the cable. Not working? Cable Setup tests each step and tells you what's wrong.")
                         }
                     }
-                }
-            } }
 
-            // Car
-            PanelSection(title: "Car", symbol: "car.side") {
-                if model.mode == .obd {
-                    obdCarSection
-                } else if model.connection.isConnected, let id = model.identity {
-                    LabeledContent("ECU ID", value: id.ecuID).font(.callout.monospaced())
-                    if let car = model.knownECUDescription { LabeledContent("Car", value: car).font(.callout) }
-                    if let engine = EngineDiagnostics.engineType(systemID: id.systemID) { LabeledContent("Engine", value: engine).font(.callout) }
-                    LabeledContent("Speed", value: String(format: "%.1f samples/s", model.samplesPerSecond)).font(.callout)
-                } else {
-                    Text("How to connect").font(.callout.weight(.semibold))
-                    ChecklistRow(done: cable != nil, text: "Plug the cable into your Mac",
-                                 detail: "A VAG KKL cable with an FTDI chip needs no driver. Use a USB-C adapter if needed.")
-                    ChecklistRow(done: false, text: "Plug it into the car and turn the ignition ON",
-                                 detail: "The OBD port is under the dashboard on the driver's side. The engine may be off or running. Cable with a switch: use the K-line (pin 7) position.")
-                    ChecklistRow(done: false, text: "Press Connect",
-                                 detail: "SubieScope finds the ECU and remembers the cable. Not working? Cable Setup tests each step and tells you what's wrong.")
-                }
-            }
+                    if model.widebandOn {
+                        PanelSection(title: "Wideband gauge", symbol: "gauge.with.needle") {
+                            Text(model.widebandStatusText)
+                                .font(.callout)
+                                .foregroundStyle(model.widebandHasProblem ? .orange : .secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
 
-            if model.widebandOn {
-                PanelSection(title: "Wideband gauge", symbol: "gauge.with.needle") {
-                    Text(model.widebandStatusText)
+                    if case .failed(let message) = model.connection {
+                        Label {
+                            Text(message).fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        }
                         .font(.callout)
-                        .foregroundStyle(model.widebandHasProblem ? .orange : .secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(10)
+                        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-
-            if case .failed(let message) = model.connection {
-                Label {
-                    Text(message).fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                }
-                .font(.callout)
-                .padding(10)
-                .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
-            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: 560)
 
             HStack {
                 if model.mode == .ssm {
@@ -446,7 +484,7 @@ struct ConnectionPanel: View {
                         model.showCableSetup = true
                     }
                 }
-                if !model.connection.isConnected {
+                if !model.connection.isConnected && model.connection != .connecting {
                     Button("Use Demo Car") {
                         close()
                         if model.mode == .obd { model.selectedAdapterID = AppModel.demoOBDID } else { model.selectedPortID = AppModel.demoPortID }
@@ -456,6 +494,8 @@ struct ConnectionPanel: View {
                 Spacer()
                 if model.connection.isConnected {
                     Button("Disconnect") { model.disconnect() }
+                } else if model.connection == .connecting {
+                    Button("Cancel Connection") { model.disconnect() }
                 } else {
                     Button {
                         Task { await model.connect() }
@@ -476,8 +516,12 @@ struct ConnectionPanel: View {
     @ViewBuilder
     private var adapterSection: some View {
         @Bindable var model = model
-        PanelSection(title: "Bluetooth adapter", symbol: "wave.3.right") {
-            if let problem = model.bleStatus.message {
+        PanelSection(title: "ELM327 Bluetooth adapter", symbol: "wave.3.right") {
+            if model.bleStatus == .idle {
+                Button("Search for Bluetooth adapters") { model.startBLEScan() }
+                    .disabled(model.connection.isConnected || model.connection == .connecting)
+                Text("Bluetooth is only needed for a Bluetooth adapter.").font(.caption).foregroundStyle(.secondary)
+            } else if let problem = model.bleStatus.message {
                 Label {
                     Text(problem).fixedSize(horizontal: false, vertical: true)
                 } icon: {
@@ -510,14 +554,18 @@ struct ConnectionPanel: View {
                 }
             }
         }
-        PanelSection(title: "USB or Wi-Fi adapter (experimental)", symbol: "cable.connector") {
+        PanelSection(title: "Wired and Wi-Fi adapters", symbol: "cable.connector") {
             OtherAdapterRows()
         }
     }
 
     @ViewBuilder
     private var obdCarSection: some View {
-        if model.connection.isConnected, let info = model.obdInfo {
+        if model.connection.isConnected, let profile = model.activePassiveProfile {
+            LabeledContent("Adapter", value: AppModel.nativeOpenPortLabel).font(.callout)
+            LabeledContent("Vehicle profile", value: profile.title).font(.callout)
+            if let vin = model.obdInfo?.vin { LabeledContent("VIN", value: vin).font(.callout.monospaced()) }
+        } else if model.connection.isConnected, let info = model.obdInfo {
             LabeledContent("Adapter", value: info.adapter).font(.callout)
             if !info.protocolName.isEmpty { LabeledContent("Protocol", value: info.protocolName).font(.callout) }
             if let vin = info.vin { LabeledContent("VIN", value: vin).font(.callout.monospaced()) }
@@ -526,6 +574,14 @@ struct ConnectionPanel: View {
         } else {
             Text("How to connect").font(.callout.weight(.semibold))
             switch model.selectedAdapterKind {
+            case .openPort:
+                ChecklistRow(done: model.cables.filter { $0.chip == .openPort2 }.count == 1,
+                             text: "Connect exactly one OpenPort 2.0",
+                             detail: "Connect the cable to this Mac and the car. Close other apps using the cable.")
+                ChecklistRow(done: false, text: "Turn the ignition ON",
+                             detail: "The initial profile uses engine CAN at 500 kbit/s with 11-bit identifiers.")
+                ChecklistRow(done: false, text: "Press Connect",
+                             detail: "Choose gauges in Dashboard and recording channels in Logger.")
             case .bluetooth:
                 ChecklistRow(done: model.bleStatus.message == nil, text: "Plug the adapter into the car",
                              detail: "The OBD port is under the dashboard on the driver's side. Use an ELM327 adapter with Bluetooth 4.0 (BLE), such as the Vgate iCar Pro.")
@@ -552,14 +608,20 @@ struct ConnectionPanel: View {
     }
 }
 
-/// USB adapters and the Wi-Fi adapter as choices, next to the Bluetooth list. Both are experimental.
+/// Native OpenPort and ELM327 serial/Wi-Fi choices, shared with the setup wizard.
 struct OtherAdapterRows: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         @Bindable var model = model
         let locked = model.connection.isConnected || model.connection == .connecting
-        ForEach(model.ports) { port in
+        row(AppModel.nativeOpenPortID, AppModel.nativeOpenPortLabel)
+        if model.selectedAdapterID == AppModel.nativeOpenPortID && model.mode == .obd { OpenPortVehiclePicker() }
+        Text("Connect one OpenPort 2.0. Choose the matching Forester profile to use its broadcast signals alongside diagnostic readings.")
+            .font(.caption).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        Divider()
+        ForEach(model.elmSerialPorts) { port in
             row(AppModel.usbAdapterID(port), AppModel.usbAdapterLabel(port))
         }
         HStack {
@@ -570,7 +632,7 @@ struct OtherAdapterRows: View {
                 .help("Address and port of the adapter. Nearly all Wi-Fi adapters use 192.168.0.10:35000.")
         }
         .disabled(locked)
-        Text("New, and tested with a simulated adapter only. If yours does not work, please send a report from the Help menu.")
+        Text("ELM327 USB and Wi-Fi support is experimental. If an adapter does not work, prepare a report from the Help menu.")
             .font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }

@@ -1,7 +1,9 @@
 import Foundation
 
-/// How an ELM327 adapter is reached. The same text protocol runs over all three.
+/// How the diagnostic adapter is reached. Native OpenPort uses packets, not ELM commands.
 public enum OBDAdapterLink: Equatable, Sendable {
+    /// A native J2534 OpenPort 2.0. The driver selects the attached cable; no serial path is encoded.
+    case openPort
     /// Bluetooth LE, by the identifier of the peripheral.
     case bluetooth(String)
     /// A USB ELM327 cable, or any other serial port (a paired Bluetooth Classic adapter shows up as one).
@@ -18,7 +20,9 @@ public enum OBDAdapterLink: Equatable, Sendable {
 
     /// Reads the stored form. A bare identifier is Bluetooth, as it was before the other two existed.
     public init(id: String) {
-        if id.hasPrefix(Self.serialPrefix) {
+        if id == "openport:j2534" {
+            self = .openPort
+        } else if id.hasPrefix(Self.serialPrefix) {
             self = .serial(path: String(id.dropFirst(Self.serialPrefix.count)))
         } else if id.hasPrefix(Self.networkPrefix) {
             self = .network(address: String(id.dropFirst(Self.networkPrefix.count)))
@@ -30,6 +34,7 @@ public enum OBDAdapterLink: Equatable, Sendable {
     /// The form to store and to tell adapters apart by.
     public var id: String {
         switch self {
+        case .openPort: return "openport:j2534"
         case .bluetooth(let peripheral): return peripheral
         case .serial(let path): return Self.serialPrefix + path
         case .network: return Self.networkPrefix + address
@@ -52,6 +57,7 @@ public enum OBDAdapterLink: Equatable, Sendable {
     /// "192.168.0.10:35000" for a Wi-Fi adapter, the device path or identifier otherwise.
     public var address: String {
         switch self {
+        case .openPort: return "openport:j2534"
         case .bluetooth(let peripheral): return peripheral
         case .serial(let path): return path
         case .network(let host, let port): return "\(host):\(port)"

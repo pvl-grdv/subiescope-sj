@@ -4,6 +4,7 @@ import SwiftUI
 
 struct ConsoleView: View {
     @Environment(AppModel.self) private var model
+    @SceneStorage("console.followLatest") private var followLatest = true
 
     var body: some View {
         @Bindable var model = model
@@ -15,11 +16,17 @@ struct ConsoleView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
+                Toggle("Follow", isOn: $followLatest)
+                    .toggleStyle(.checkbox)
+                    .help("Keep the newest message visible. Turn off to inspect earlier messages.")
+                    .accessibilityLabel("Follow new messages")
                 Button("Copy All") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(model.consoleLines.map(format).joined(separator: "\n"), forType: .string)
                 }
+                .disabled(model.consoleLines.isEmpty)
                 Button("Clear") { model.clearConsole() }
+                    .disabled(model.consoleLines.isEmpty)
             }
             .padding(10)
             Divider()
@@ -34,8 +41,13 @@ struct ConsoleView: View {
                 }
                 .listStyle(.plain)
                 .environment(\.defaultMinListRowHeight, 14)
-                .onChange(of: model.consoleLines.last?.id) { _, id in
-                    if let id { proxy.scrollTo(id, anchor: .bottom) }
+                .onChange(of: model.consoleLines.last?.id, initial: true) { _, id in
+                    if followLatest, let id { proxy.scrollTo(id, anchor: .bottom) }
+                }
+                .onChange(of: followLatest) { _, following in
+                    if following, let id = model.consoleLines.last?.id {
+                        proxy.scrollTo(id, anchor: .bottom)
+                    }
                 }
             }
         }

@@ -8,7 +8,7 @@ extension AppModel {
 
     /// When the app opens. A development build (swift run) has no version to compare, so it only checks on request.
     func checkForUpdatesAtLaunch() {
-        guard autoUpdateCheck, About.version != nil else { return }
+        guard autoUpdateCheck, Links.repository != nil, About.version != nil else { return }
         let last = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "lastUpdateCheck"))
         guard abs(Date().timeIntervalSince(last)) > 24 * 3600 else { return }
         Task { await checkForUpdates(manual: false) }
@@ -61,11 +61,15 @@ extension AppModel {
     }
 
     private func updateCheckFailed(_ error: Error) {
+        guard let releases = Links.releases else {
+            Desktop.alert("Update checks unavailable", error.localizedDescription)
+            return
+        }
         let choice = Desktop.alert(
             "Could not check for updates",
             "SubieScope could not ask GitHub for the newest version. Check the internet connection and try again, or look at the releases page yourself.\n\nWhat went wrong: \(error.localizedDescription)",
             buttons: ["OK", "Open Releases Page"])
-        if choice == 1 { Desktop.open(Links.releases) }
+        if choice == 1 { Desktop.open(releases) }
     }
 
     /// Hands the disk image to the browser. A release without one opens its page instead.

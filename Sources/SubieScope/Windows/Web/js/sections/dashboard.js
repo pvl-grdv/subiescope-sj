@@ -3,7 +3,7 @@ import { send, useSlice } from '../bridge.js';
 import { html, cls, Icon, Button, Spinner, Menu, MenuButton, PickerSheet, ToolbarButton, useToolbar } from '../ui.js';
 import { ArcGauge, LinearGauge, Sparkline, SwitchPill, ValueText } from '../gauges.js';
 
-const styles = [['dial', 'Dial', 'gauge'], ['digital', 'Digital', 'hash'], ['bar', 'Bar', 'chart-bar'], ['graph', 'Graph', 'chart-line']];
+const styles = [['dial', 'Dial', 'gauge'], ['needle', 'Needle', 'gauge'], ['digital', 'Digital', 'hash'], ['bar', 'Bar', 'chart-bar'], ['graph', 'Graph', 'chart-line']];
 const sizes = [['small', 'Small'], ['wide', 'Wide'], ['large', 'Large']];
 const nothing = { value: null, text: '–', min: '–', max: '–', lowText: '', highText: '', low: 0, high: 100, peakLow: null, peakHigh: null, tint: 'accent', history: null };
 
@@ -30,7 +30,7 @@ function Tile({ tile, gauge }) {
       <${Sparkline} history=${gauge.history} tint=${gauge.tint} />
     </div>`;
   } else {
-    body = html`<div class="tile-body"><${ArcGauge} gauge=${gauge} units=${tile.units} /></div>`;
+    body = html`<div class="tile-body"><${ArcGauge} gauge=${gauge} units=${tile.units} showsNeedle=${tile.style === 'needle'} /></div>`;
   }
   return html`
     <div class="tile-name truncate" title=${tile.help}>${tile.name}</div>

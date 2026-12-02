@@ -24,13 +24,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not get the WebView2 SDK.' }
 & (Join-Path $PSScriptRoot 'fetch-openport-driver.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Could not build the OpenPort driver helper.' }
 
-# A development build carries RomRaider's logger definitions, so the demo car works at once. They are
-# not among the app's resources in git (they have no license that allows shipping them): the copy the
-# app itself downloads from, in the definitions folder, is put there for this build.
+# Local development can use verified inputs staged by scripts/fetch-definitions.py --tests.
 $definitions = 'Sources\SSMKit\Resources\Definitions\logger_METRIC_EN_v370.xml'
 if ($KeepDefinitions -and -not (Test-Path $definitions)) {
-    New-Item -ItemType Directory -Force (Split-Path -Parent $definitions) | Out-Null
-    Copy-Item 'definitions\logger_METRIC_EN_v370.xml' $definitions
+    throw 'Stage the local logger input with python scripts/fetch-definitions.py first.'
 }
 
 function Invoke-Checked([string]$what, [scriptblock]$command) {
@@ -97,6 +94,12 @@ if (-not $KeepDefinitions) {
 }
 Copy-Item '.webview2\x64\WebView2Loader.dll' $app
 Copy-Item VERSION, LICENSE $app
+if ($env:GITHUB_REPOSITORY) {
+    if ($env:GITHUB_REPOSITORY -cnotmatch '^[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$') {
+        throw 'Invalid GITHUB_REPOSITORY (expected owner/name)'
+    }
+    Set-Content -Encoding ASCII -Path (Join-Path $app 'repository.txt') -Value $env:GITHUB_REPOSITORY
+}
 Copy-Item Assets\windows-notices.txt (Join-Path $app 'NOTICES.txt')
 
 # The helper that puts a Tactrix OpenPort on Microsoft's USB serial driver (a COM port), for the
@@ -151,7 +154,7 @@ if ($usesCppRuntime) {
 
 $size = (Get-ChildItem $app -Recurse | Measure-Object Length -Sum).Sum / 1MB
 "Built {0} ({1:N0} MB, {2} runtime files)" -f $app, $size, $needed.Count
-if (-not $NoZip) {
+if (-not $NoZip -and -not $KeepDefinitions) {
     $zip = Join-Path $root "build\SubieScope-$version-windows-x64.zip"
     if (Test-Path $zip) { Remove-Item -Force $zip }
     Compress-Archive -Path $app -DestinationPath $zip

@@ -148,14 +148,14 @@ struct OBDSessionTests {
         #expect(info.vin == sim.car.vin)
         #expect(info.supportedPIDs.isSuperset(of: sim.car.supported))
         #expect(info.voltage == 12.6)
-        #expect(session.elm.usesReplyCount)
+        #expect(session.elm?.usesReplyCount == true)
     }
 
     @Test func workWithAdaptersThatRejectReplyCounts() async throws {
         let (session, _) = makeSession { $0.acceptsReplyCount = false }
         defer { session.close() }
         _ = try await session.connect()
-        #expect(!session.elm.usesReplyCount)
+        #expect(session.elm?.usesReplyCount == false)
         let rpm = try await session.run { try $0.readPID(0x0C) }
         #expect(rpm.count == 2)
     }
@@ -677,7 +677,7 @@ struct ExtendedValueTests {
         defer { session.close() }
         _ = try await session.connect()
         let shown = TrafficBox()
-        session.elm.traffic = { direction, text in if direction == .received { shown.add(text) } }
+        session.client.traffic = { direction, text in if direction == .received { shown.add(text) } }
         _ = try await session.discoverExtended()
         #expect(shown.all.contains("(VIN reply hidden)"))
         #expect(!shown.all.contains { $0.contains("4A 46 31") || $0.contains("4A4631") }, "the VIN bytes must not be shown")

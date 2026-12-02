@@ -1,7 +1,7 @@
 import Foundation
 
-/// Listens to a wideband gauge on its own serial port and keeps its newest reading, so it can be
-/// added to every sample that comes from the car. The gauge only talks: nothing is sent to it.
+/// Listens to a wideband gauge on its own serial port and adds each newest observation once
+/// to the car's samples. The gauge only talks: nothing is sent to it.
 ///
 /// Experimental: written from RomRaider's AEM plugins and AEM's manual, and tested against the
 /// simulated gauge only.
@@ -31,6 +31,7 @@ public final class WidebandReader: @unchecked Sendable {
     private var currentState = State.listening
     private var currentBaud: UInt32?
     private var newest: (time: Date, lambda: Double)?
+    private var lastAddedTime: Date?
     /// Lines still to be written to the log file about speeds that gave no reading (the first ones say the most).
     private var logBudget = 6
 
@@ -76,6 +77,7 @@ public final class WidebandReader: @unchecked Sendable {
         let thread = self.thread
         running = false
         newest = nil
+        lastAddedTime = nil
         lock.unlock()
         if wasRunning, thread != Thread.current { _ = finished.wait(timeout: .now() + 0.5) }
     }
@@ -87,12 +89,20 @@ public final class WidebandReader: @unchecked Sendable {
         return newest.lambda
     }
 
-    /// Adds the newest reading to a sample from the car, in the units of `conversion`. A gauge that
-    /// went quiet leaves the sample alone, so a log shows a gap instead of a number that no longer moves.
+    /// Adds a new reading once, in the units of `conversion`. A cached reading is still available
+    /// through `lambda(at:)`, but never appears as a new observation in another raw/CSV sample.
     @discardableResult
     public func add(to sample: inout Sample, conversion: Conversion) -> Bool {
-        guard let lambda = lambda(at: sample.time) else { return false }
-        sample.values[AEMWideband.parameterID] = AEMWideband.value(lambda, in: conversion)
+        lock.lock()
+        guard let reading = newest, reading.time != lastAddedTime,
+              sample.time.timeIntervalSince(reading.time) <= 1 else {
+            lock.unlock()
+            return false
+        }
+        lastAddedTime = reading.time
+        lock.unlock()
+        sample.addMeasurement(id: AEMWideband.parameterID,
+                              value: AEMWideband.value(reading.lambda, in: conversion), measuredAt: reading.time)
         return true
     }
 
