@@ -5,12 +5,15 @@ import UniformTypeIdentifiers
 
 /// CAN recordings have their own viewer so broadcast fields never acquire SSM/OBD identities.
 struct CANCaptureView: View {
+    private let initialURL: URL?
     @Environment(\.dismiss) private var dismiss
     @State private var model = CANCaptureModel()
     @State private var importing = false
     @State private var exporting = false
     @State private var exportDocument = CANObservationsDocument(data: Data())
     @State private var exportName = "can-observations.csv"
+
+    init(initialURL: URL? = nil) { self.initialURL = initialURL }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -39,6 +42,9 @@ struct CANCaptureView: View {
         .fileExporter(isPresented: $exporting, document: exportDocument,
                       contentType: .commaSeparatedText, defaultFilename: exportName) { result in
             if case .failure(let error) = result { model.report(error) }
+        }
+        .task {
+            if let initialURL, model.recording == nil, !model.isImporting { model.open(initialURL) }
         }
         .onDisappear { model.cancelTasks() }
     }
@@ -108,6 +114,11 @@ struct CANCaptureView: View {
                     .tabItem { Label("Gauges", systemImage: "gauge.with.dots.needle.33percent") }
                 CANInventoryPane(recording: recording, source: model.source)
                     .tabItem { Label("Frames & Quality", systemImage: "list.bullet.rectangle") }
+                if let source = model.source, let journal = CANSessionSummary.companionJournal(for: source.url) {
+                    CANSessionEventsPane(journal: journal, recording: recording) { model.playhead = $0 }
+                        .id(journal)
+                        .tabItem { Label("Session Events", systemImage: "list.bullet.rectangle.portrait") }
+                }
                 CANProfilePane(profile: recording.profile)
                     .tabItem { Label("Profile & Sources", systemImage: "doc.text.magnifyingglass") }
             }

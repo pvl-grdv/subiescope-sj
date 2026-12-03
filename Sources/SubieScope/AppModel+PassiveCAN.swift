@@ -20,6 +20,7 @@ extension AppModel {
         var supply = SSM4SupplyMonitor(activity: "OpenPort")
         try supply.check(volts)
         activePassiveProfile = selection
+        mixedCANTransport = transport
         applyOBDParameters()
         resetLive()
         section = .dashboard
@@ -45,7 +46,7 @@ extension AppModel {
                     if update { nextUpdate = now + 0.05 }
                     if update || !observations.isEmpty {
                         let snapshot = update ? dashboard.snapshot(at: now) : nil
-                        guard await self?.receivePassiveCAN(observations, snapshot: snapshot, profile: selection,
+                        guard await self?.receivePassiveCAN(observations, frames: frames, snapshot: snapshot, profile: selection,
                                                             wallClockOrigin: wallClockOrigin, generation: generation) == true else { return }
                     }
                     if now >= nextSupplyCheck, let volts = try transport.dashboardSupplyVoltageIfIdle() {
@@ -63,9 +64,13 @@ extension AppModel {
     }
 
     private func receivePassiveCAN(_ observations: [(time: TimeInterval, readings: ForesterThermalReadings)],
+                                   frames: [CANFrame],
                                    snapshot: ForesterThermalReadings?, profile: PassiveCANProfile,
                                    wallClockOrigin: Date, generation: UInt64) -> Bool {
         guard generation == connectionGeneration, connection.isConnected else { return false }
+        for frame in frames where OpenPortMixedCapture.comparisonIDs.contains(frame.messageID) {
+            comparisonCANFrames[frame.messageID] = frame
+        }
         recordPassiveObservations(observations, profile: profile, wallClockOrigin: wallClockOrigin)
         let channels = profile.channels
         let requested = Set(dashboardIDs).union(isRecording ? loggedIDs : [])
@@ -109,5 +114,11 @@ extension AppModel {
     private func passiveDashboardFailed(_ error: Error, generation: UInt64) {
         guard generation == connectionGeneration else { return }
         pollFailed(error, fatal: true)
+    }
+
+    func comparisonCANFrame(_ id: UInt32) -> CANFrame? {
+        guard let frame = comparisonCANFrames[id], let time = frame.receivedUptime,
+              (0...ForesterCANDashboard.maximumAge).contains(ProcessInfo.processInfo.systemUptime - time) else { return nil }
+        return frame
     }
 }

@@ -15,6 +15,7 @@ import Glibc
 // This is the only Swift executable that loads the vendor J2534 library.
 // Stdout is reserved for versioned IPC; driver stderr is retained by the parent journal.
 private var currentCommandID: UInt64 = 0
+private var capturesRawFrames = false
 private let encoder = JSONEncoder()
 private let decoder = JSONDecoder()
 
@@ -30,26 +31,33 @@ private func trace(_ operation: UnsafePointer<CChar>?, _ code: Int,
                    _ bytes: UnsafePointer<UInt8>?, _ count: Int, _ timestamp: UInt) {
     let data = bytes.map { Array(UnsafeBufferPointer(start: $0, count: min(count, 4128))) }
     emit(.init(id: currentCommandID, kind: "trace", operation: operation.map(String.init(cString:)),
-               code: code, bytes: data, adapterTimestampMicroseconds: UInt64(timestamp)))
+               code: code, bytes: data, adapterTimestampMicroseconds: UInt64(timestamp),
+               uptimeMicroseconds: OpenPortMixedCapture.hostUptimeMicroseconds()))
 }
 
 private var driver: OpaquePointer?
 private var openedEndpoint: DiagnosticEndpoint?
 private var receivesCAN = false
 private var broadcastClock = J2534ReceiveClock()
-private let dashboardIDs = Set(ForesterCANDashboard.broadcastMessageIDs)
+private let liveCANIDs = Set(ForesterCANDashboard.broadcastMessageIDs).union(OpenPortMixedCapture.comparisonIDs)
 
 private func dashboardFrames<Frames: Collection>(_ received: Frames) -> [CANFrame]
 where Frames.Element == ss_j2534_can_frame {
     let ticks = received.map { UInt32(truncatingIfNeeded: $0.timestamp) }
     let times = broadcastClock.times(for: ticks, readAt: ProcessInfo.processInfo.systemUptime)
-    return zip(received, times).compactMap { input, uptime in
+    let frames = zip(received, times).compactMap { input, uptime -> CANFrame? in
         var frame = input
         let id = UInt32(frame.id)
-        guard frame.length == 8, dashboardIDs.contains(id) else { return nil }
-        let payload = withUnsafeBytes(of: &frame.data) { Array($0) }
-        return CANFrame(interface: "openport", messageID: id, payload: payload, receivedUptime: uptime)
+        let extended = frame.is_extended != 0
+        guard capturesRawFrames || (!extended && liveCANIDs.contains(id)) else { return nil }
+        let payload = withUnsafeBytes(of: &frame.data) { Array($0.prefix(frame.length)) }
+        return CANFrame(interface: "openport", messageID: id, isExtended: extended,
+                        payload: payload, receivedUptime: uptime)
     }
+    if capturesRawFrames, !frames.isEmpty {
+        emit(.init(id: currentCommandID, kind: "rawCapture", frames: frames, frameAdapterTimestamps: ticks))
+    }
+    return frames.filter { !$0.isExtended && liveCANIDs.contains($0.messageID) }
 }
 
 // Emitted inside an active exchange, before its eventual reply. The parent
@@ -68,6 +76,7 @@ private func fail(_ operation: String, _ code: Int, _ detail: String) -> Never {
 
 private func handle(_ command: DiagnosticHelperCommand) -> Bool {
     currentCommandID = command.id
+    capturesRawFrames = command.captureRaw == true
     guard command.schemaVersion == 1 else { fail(command.operation, -3, "Unsupported IPC version") }
     switch command.operation {
     case "open", "openCAN", "openMixedCAN":
@@ -136,7 +145,7 @@ private func handle(_ command: DiagnosticHelperCommand) -> Bool {
             status = ss_j2534_identify_ssm4(driver, UInt(endpoint.requestID), UInt(endpoint.responseID),
                 &response, response.count, &count, &timestamp, UInt(timeout))
             if status == Int(SS_J2534_NO_REPLY) {
-                emit(.init(id: command.id, kind: "noReply"))
+                emit(.init(id: command.id, kind: "noReply", uptimeMicroseconds: OpenPortMixedCapture.hostUptimeMicroseconds()))
                 return true
             }
         } else {
@@ -156,7 +165,8 @@ private func handle(_ command: DiagnosticHelperCommand) -> Bool {
         guard status == 0 else { fail(command.operation, status, String(cString: ss_j2534_error(driver))) }
         guard count > 0, count <= 4095 else { fail(command.operation, -3, "Invalid ISO-TP response length") }
         emit(.init(id: command.id, kind: "reply", reply: DiagnosticReply(responseID: endpoint.responseID,
-            payload: Array(response.prefix(count)), receivedAt: Date(), adapterTimestampMicroseconds: UInt64(timestamp))))
+            payload: Array(response.prefix(count)), receivedAt: Date(), adapterTimestampMicroseconds: UInt64(timestamp)),
+            uptimeMicroseconds: OpenPortMixedCapture.hostUptimeMicroseconds()))
     case "close":
         if let driver {
             let status = ss_j2534_close(driver)

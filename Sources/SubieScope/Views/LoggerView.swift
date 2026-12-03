@@ -152,7 +152,7 @@ struct ParameterRow: View {
             .help(parameter.description)
             Spacer(minLength: 4)
             ParameterLiveValue(parameter: parameter)
-            if parameter.kind != .switchBit {
+            if parameter.kind != .switchBit && !parameter.isForesterSelectorCode {
                 if parameter.conversions.count > 1 {
                     Menu(conversion?.displayUnits ?? "") {
                         ForEach(parameter.conversions, id: \.units) { c in
@@ -194,7 +194,10 @@ private struct ParameterLiveValue: View {
     var body: some View {
         let value = model.latest[parameter.id]
         let conversion = model.conversion(for: parameter)
-        Text(value.map { parameter.kind == .switchBit ? ($0 != 0 ? "ON" : "OFF") : (conversion?.formatted($0) ?? "") } ?? "–")
+        Text(value.map { reading in
+            if parameter.kind == .switchBit { return reading != 0 ? "ON" : "OFF" }
+            return parameter.foresterSelectorReadout(reading) ?? conversion?.formatted(reading) ?? ""
+        } ?? "–")
             .monospacedDigit()
             .foregroundStyle(.primary)
             .accessibilityLabel(parameter.displayName)
@@ -238,6 +241,7 @@ struct LiveTrends: View {
 struct RecordingBar: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var eventName = ""
 
     var body: some View {
         HStack(spacing: 12) {
@@ -248,18 +252,25 @@ struct RecordingBar: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Recording \(url.lastPathComponent)").font(.callout.weight(.medium))
-                    Text(model.activePassiveProfile != nil ? "\(model.recordedRows) rows" : "\(model.recordedRows) rows · \(String(format: "%.1f", model.samplesPerSecond)) samples/s")
+                    Text(model.isRecordingMixedCAN ? "Raw CAN and diagnostics · \(model.recordedRows) CSV rows" : "\(model.recordedRows) rows · \(String(format: "%.1f", model.samplesPerSecond)) samples/s")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             } else {
                 Image(systemName: "record.circle").foregroundStyle(.secondary)
-                Text(model.connection.isConnected ? "Press Record (⌘R) to save the ticked parameters to a CSV file."
-                                                   : "Not connected")
+                Text(recordingHelp)
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            if model.isRecordingMixedCAN {
+                TextField("Event name", text: $eventName)
+                    .frame(maxWidth: 150)
+                Button("Mark Event", systemImage: "flag") {
+                    if model.markCANRecording(eventName) { eventName = "" }
+                }
+                .disabled(eventName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
             Button(model.isRecording ? "Stop" : "Record") { model.toggleRecording() }
                 .buttonStyle(.borderedProminent)
                 .tint(model.isRecording ? .red : .scopeBlue)
@@ -268,6 +279,17 @@ struct RecordingBar: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+        .onChange(of: model.isRecording) { _, recording in
+            if !recording { eventName = "" }
+        }
+    }
+
+    private var recordingHelp: String {
+        guard model.connection.isConnected else { return "Not connected" }
+        if model.activePassiveProfile != nil {
+            return "Record (⌘R) saves raw CAN, diagnostic reads, and any selected CSV channels."
+        }
+        return "Press Record (⌘R) to save the ticked parameters to a CSV file."
     }
 }
 

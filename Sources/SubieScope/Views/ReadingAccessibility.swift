@@ -6,6 +6,7 @@ enum ReadingAccessibility {
     static func value(_ value: Double?, parameter: ParameterDefinition, conversion: Conversion?) -> String {
         guard let value, value.isFinite else { return "No reading" }
         if parameter.kind == .switchBit { return value == 0 ? "Off" : "On" }
+        if let selector = parameter.foresterSelectorReadout(value) { return selector }
         return number(value, conversion: conversion)
     }
 

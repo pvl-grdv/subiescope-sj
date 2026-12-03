@@ -39,6 +39,8 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
     private let stateLock = NSLock()
     private let broadcastsLock = NSLock()
     private var broadcasts: [CANFrame] = []
+    private let captureLock = NSLock()
+    private var activeCapture: OpenPortMixedCapture?
 
     private var storedState: State = .idle
     private var state: State {
@@ -62,6 +64,32 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
 
     public init(configuration: J2534HelperConfiguration) {
         self.configuration = configuration
+    }
+
+    /// File capture shares the existing helper process and adds no bus requests.
+    /// Protect its lifetime independently of an in-flight diagnostic exchange.
+    public func startMixedCapture(at baseURL: URL) throws -> OpenPortMixedCapture {
+        captureLock.lock(); defer { captureLock.unlock() }
+        guard configuration.mixedCAN, isOpen else { throw DiagnosticTransportError.disconnected }
+        guard activeCapture == nil else {
+            throw DiagnosticTransportError.invalidRequest("A mixed CAN capture is already running.")
+        }
+        let capture = try OpenPortMixedCapture(baseURL: baseURL)
+        activeCapture = capture
+        return capture
+    }
+
+    public func stopMixedCapture(fault: String? = nil) throws {
+        captureLock.lock()
+        let capture = activeCapture
+        activeCapture = nil
+        captureLock.unlock()
+        try capture?.finish(fault: fault)
+    }
+
+    private var currentCapture: OpenPortMixedCapture? {
+        captureLock.lock(); defer { captureLock.unlock() }
+        return activeCapture
     }
 
     /// App bundles contain both the helper and its relocatable driver. Command-line builds may
@@ -253,8 +281,9 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
 
     private func validatedFrames(_ event: DiagnosticHelperEvent) throws -> [CANFrame] {
         guard let frames = event.frames, frames.count <= Int(SS_J2534_CAN_BATCH),
-              frames.allSatisfy({ !$0.isExtended && $0.payload.count == 8 && $0.receivedUptime?.isFinite == true
-                  && ForesterCANDashboard.broadcastMessageIDs.contains($0.messageID) }) else {
+              frames.allSatisfy({ !$0.isExtended && $0.payload.count <= 8 && $0.receivedUptime?.isFinite == true
+                  && (ForesterCANDashboard.broadcastMessageIDs.contains($0.messageID)
+                      || OpenPortMixedCapture.comparisonIDs.contains($0.messageID)) }) else {
             throw DiagnosticTransportError.malformed("The helper returned invalid dashboard CAN frames.")
         }
         return frames
@@ -322,6 +351,7 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
         #endif
         try? journal?.close()
         journal = nil
+        try? stopMixedCapture()
     }
 
     deinit {
@@ -329,6 +359,7 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
         disposeChild()
         #endif
         try? journal?.close()
+        try? stopMixedCapture()
     }
 
     private func nextID() -> UInt64 { sequence += 1; return sequence }
@@ -360,11 +391,15 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
     }
 
     #if !os(Windows)
-    private func transact(_ command: DiagnosticHelperCommand, timeout: TimeInterval,
+    private func transact(_ requested: DiagnosticHelperCommand, timeout: TimeInterval,
                           expectedKind: String, alternativeKind: String? = nil) throws -> DiagnosticHelperEvent {
         guard let input, let output, let process, process.isRunning else {
             throw DiagnosticTransportError.unavailable("The diagnostics helper has exited.")
         }
+        var command = requested
+        let isDiagnostic = command.operation == "exchange" || command.operation == "identifySSM4"
+        let capture = isDiagnostic || command.operation == "readCAN" ? currentCapture : nil
+        if capture != nil { command.captureRaw = true }
         let deadline = ProcessInfo.processInfo.systemUptime + timeout
         var commandData = try encoder.encode(command)
         commandData.append(0x0A)
@@ -398,6 +433,20 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
                     try record("helper", Data(line))
                     throw DiagnosticTransportError.malformed("Stale or incompatible diagnostic helper response.")
                 }
+                if event.kind == "rawCapture", let capture {
+                    guard let frames = event.frames, !frames.isEmpty, frames.count <= Int(SS_J2534_CAN_BATCH),
+                          let ticks = event.frameAdapterTimestamps, ticks.count == frames.count,
+                          frames.allSatisfy({ frame in
+                              guard let time = frame.receivedUptime, time >= 0,
+                                    time < Double(UInt64.max) / 1_000_000 else { return false }
+                              return frame.interface == "openport" && frame.payload.count <= 8
+                                  && frame.messageID <= (frame.isExtended ? 0x1FFFFFFF : 0x7FF)
+                          }) else {
+                        throw DiagnosticTransportError.malformed("The helper returned invalid raw capture frames.")
+                    }
+                    try capture.appendBatch(frames, timestamps: ticks)
+                    continue
+                }
                 if event.kind == "broadcasts", configuration.mixedCAN,
                    command.operation == "exchange" || command.operation == "identifySSM4" {
                     do { try queueBroadcasts(event) }
@@ -408,7 +457,14 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
                     continue
                 }
                 if journalTransaction { try record("helper", Data(line)) }
-                if event.kind == "trace" { continue }
+                if event.kind == "trace" {
+                    if event.operation == "tx", event.code == 0, let capture, let endpoint = command.endpoint {
+                        let payload = command.operation == "identifySSM4" ? [0x22, 0xF1, 0] : command.payload
+                        try capture.diagnostic("request", id: command.id, endpoint: endpoint,
+                                               payload: payload, uptime: event.uptimeMicroseconds)
+                    }
+                    continue
+                }
                 if event.kind == "preSendBacklog", event.operation == command.operation,
                    command.operation == "exchange" || command.operation == "identifySSM4",
                    event.code == Int(SS_J2534_RX_BACKLOG) {
@@ -424,6 +480,16 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
                 }
                 guard event.kind == expectedKind || event.kind == alternativeKind else {
                     throw DiagnosticTransportError.malformed("Unexpected helper event \(event.kind).")
+                }
+                if isDiagnostic, let capture, let endpoint = command.endpoint {
+                    if event.kind == "noReply" {
+                        try capture.diagnostic("noReply", id: command.id, endpoint: endpoint, uptime: event.uptimeMicroseconds)
+                    } else if let reply = event.reply, reply.responseID == endpoint.responseID,
+                              !reply.payload.isEmpty, reply.payload.count <= 4095 {
+                        try capture.diagnostic("response", id: command.id, endpoint: endpoint,
+                                               payload: reply.payload, uptime: event.uptimeMicroseconds,
+                                               timestamp: reply.adapterTimestampMicroseconds)
+                    }
                 }
                 try drainStderr()
                 guard ProcessInfo.processInfo.systemUptime < deadline else {
@@ -466,6 +532,7 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
         if let process, process.isRunning { ss_kill_process(process.processIdentifier) }
         try? drainStderr()
         try? record("fault", Data(reason.utf8))
+        try? stopMixedCapture(fault: reason)
         disposeChild()
         try? journal?.close()
         journal = nil

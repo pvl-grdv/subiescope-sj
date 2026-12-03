@@ -370,6 +370,8 @@ extension AppModel {
         obdSession?.stopPolling()
         obdSession?.close()
         obdSession = nil
+        mixedCANTransport = nil
+        comparisonCANFrames = [:]
         simulatedELM = nil
         obdInfo = nil
         if catalogChanged && mode == .obd { applyOBDParameters() }
@@ -471,6 +473,7 @@ extension AppModel {
     }
 
     private func rotateRecordingIfColumnsChangedForOBD() {
+        guard !isRecordingMixedCAN else { return }
         let wanted = recordingColumns.map { $0.id + $0.conversion.units }
         let current = recordedColumnKeys
         if wanted != current {

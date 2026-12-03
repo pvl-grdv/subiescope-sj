@@ -5,6 +5,36 @@ protocol CatalogRow: Encodable {
     var text: String { get }
 }
 
+struct CatalogCANComparison: CatalogRow {
+    let id: String
+    let title: String
+    let ecuID: String
+    let endpoint: DiagnosticEndpoint
+    let reads: [DiagnosticCommandDefinition]
+    let passiveFrameIDs: [UInt32]
+    let passiveSource: String
+
+    init(_ comparison: ForesterSJComparison) {
+        id = comparison.kind.rawValue
+        title = comparison.kind.title
+        ecuID = comparison.ecuID
+        endpoint = comparison.target.endpoint
+        reads = comparison.reads.map(\.definition)
+        passiveFrameIDs = comparison.kind.passiveFrameIDs
+        passiveSource = comparison.kind.passiveSourceDescription
+    }
+
+    var text: String {
+        let route = String(format: "%03X → %03X", endpoint.requestID, endpoint.responseID)
+        let fields = reads.map { read in
+            let request = read.request.map { String(format: "%02X", $0) }.joined(separator: " ")
+            let unit = read.signals.first?.unit ?? ""
+            return "\(request) \(read.name) (\(unit))"
+        }
+        return (["\(title) · ECU \(ecuID) · \(route)", passiveSource] + fields).joined(separator: "\n")
+    }
+}
+
 struct CatalogProfile: CatalogRow {
     let id: String
     let title: String

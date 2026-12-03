@@ -118,12 +118,19 @@ private struct GaugeTileReadout: View {
         let extremes = model.extremes[parameter.id]
         let range = GaugeRange.for(parameter: parameter, conversion: conversion, extremes: extremes)
         let tint = GaugeRange.tint(parameter: parameter, value: value)
+        let hasScale = parameter.kind != .switchBit && !parameter.isForesterSelectorCode
         VStack(alignment: .leading, spacing: 6) {
             if parameter.kind == .switchBit {
                 Spacer(minLength: 0)
                 SwitchPill(isOn: (value ?? 0) != 0, known: value != nil)
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
+            } else if parameter.isForesterSelectorCode {
+                Text(value.flatMap { parameter.foresterSelectorReadout($0) } ?? "–")
+                    .font(.system(size: config.size == .large ? 52 : 36, weight: .semibold, design: .rounded))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 switch config.style {
                 case .dial, .needle:
@@ -162,7 +169,7 @@ private struct GaugeTileReadout: View {
                     Sparkline(points: model.history[parameter.id] ?? [], window: AppModel.historySeconds, tint: tint)
                 }
             }
-            if parameter.kind != .switchBit {
+            if hasScale {
                 HStack {
                     Text("min \(extremes.map { conversion?.formatted($0.lowerBound) ?? "" } ?? "–")")
                     Spacer()
@@ -178,11 +185,11 @@ private struct GaugeTileReadout: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(parameter.displayName)
-        .accessibilityValue(parameter.kind == .switchBit
-                            ? ReadingAccessibility.value(value, parameter: parameter, conversion: conversion)
-                            : "\(ReadingAccessibility.value(value, parameter: parameter, conversion: conversion)). \(ReadingAccessibility.range(extremes, conversion: conversion))")
+        .accessibilityValue(hasScale
+                            ? "\(ReadingAccessibility.value(value, parameter: parameter, conversion: conversion)). \(ReadingAccessibility.range(extremes, conversion: conversion))"
+                            : ReadingAccessibility.value(value, parameter: parameter, conversion: conversion))
         .accessibilityActions {
-            if parameter.kind != .switchBit {
+            if hasScale {
                 Button("Reset Minimum and Maximum") { model.resetExtremes(for: parameter.id) }
             }
         }

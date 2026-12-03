@@ -100,8 +100,8 @@ public struct SSM4ChargingCheck: Identifiable, Sendable {
         return .init(endpoint: .engine, definition: channel.definition)
     }
 
-    fileprivate static func channel(did: UInt16, byteCount: Int,
-                                    row: SSM4ReferenceCatalog.Parameter) -> Channel? {
+    static func channel(did: UInt16, byteCount: Int,
+                        row: SSM4ReferenceCatalog.Parameter) -> Channel? {
         guard let attributes = row.attributes, row.conditions?.isEmpty == true, row.variableScaling?.isEmpty == true,
               attributes["ByteLength"] == String(byteCount), attributes["BytePos"] == "1",
               attributes["BitPos"] == "7", attributes["BitSize"] == String(byteCount * 8),

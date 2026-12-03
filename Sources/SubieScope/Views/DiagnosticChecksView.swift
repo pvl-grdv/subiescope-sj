@@ -4,14 +4,19 @@ import SwiftUI
 enum DiagnosticChecksPage: String, CaseIterable, Identifiable {
     case guided = "Guided Checks"
     case battery = "Battery & Charging"
+    case comparisons = "CAN Comparisons"
     case telematics = "Telematics"
     case procedures = "Service References"
 
     var id: Self { self }
 
     func title(in locale: Locale) -> String {
-        guard self == .telematics, locale.language.languageCode?.identifier == "ru" else { return rawValue }
-        return "Телематика"
+        guard locale.language.languageCode?.identifier == "ru" else { return rawValue }
+        switch self {
+        case .comparisons: return "Сверка CAN"
+        case .telematics: return "Телематика"
+        default: return rawValue
+        }
     }
 }
 
@@ -30,7 +35,8 @@ struct DiagnosticChecksView: View {
         guard model.recipeRun == nil,
               let last = workspace.displayed?.reports.filter({ $0.section == .checks })
                   .max(by: { $0.capturedAt < $1.capturedAt }) else { return .guided }
-        return last.id == DCMFactoryModeCheck.reportID ? .telematics : .battery
+        if last.id == DCMFactoryModeCheck.reportID { return .telematics }
+        return ForesterSJComparison.Kind.allCases.contains { $0.reportID == last.id } ? .comparisons : .battery
     }
 
     var body: some View {
@@ -40,7 +46,7 @@ struct DiagnosticChecksView: View {
             }
             .pickerStyle(.segmented)
             .disabled(model.recipeRun?.isRunning == true)
-            .frame(maxWidth: 610)
+            .frame(maxWidth: 710)
             .padding(12)
 
             Divider()
@@ -49,6 +55,8 @@ struct DiagnosticChecksView: View {
                 RecipesView()
             case .battery:
                 SSM4ChargingCheckView(check: source.selection?.catalog.chargingCheck)
+            case .comparisons:
+                ForesterSJComparisonView()
             case .telematics:
                 DCMFactoryModeView()
             case .procedures:

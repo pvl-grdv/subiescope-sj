@@ -131,7 +131,7 @@ struct GaugeTileMenu: View {
             Text(model.readingSourceLabel(parameter))
             Divider()
         }
-        if parameter.kind != .switchBit {
+        if parameter.kind != .switchBit && !parameter.isForesterSelectorCode {
             Picker("Style", selection: Binding(get: { config.style }, set: { model.setTileStyle(id, $0) })) {
                 ForEach(GaugeStyle.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
             }
@@ -146,7 +146,7 @@ struct GaugeTileMenu: View {
                 }
             }
         }
-        if parameter.kind != .switchBit {
+        if parameter.kind != .switchBit && !parameter.isForesterSelectorCode {
             Button("Reset Min/Max") { model.resetExtremes(for: id) }
         }
         Divider()

@@ -23,7 +23,7 @@ TRACE = C.CFUNCTYPE(None, C.c_char_p, C.c_long, C.POINTER(C.c_ubyte), C.c_size_t
 
 class Frame(C.Structure):
     _fields_ = [("id", C.c_ulong), ("timestamp", C.c_ulong),
-                ("length", C.c_size_t), ("data", C.c_ubyte * 8)]
+                ("length", C.c_size_t), ("data", C.c_ubyte * 8), ("is_extended", C.c_int)]
 
 
 CAN_OBSERVER = C.CFUNCTYPE(None, C.POINTER(Frame), C.c_size_t)
@@ -96,9 +96,10 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.bridge.ss_j2534_open_can(self.handle), 0, self.error())
         frames, count = (Frame * 64)(), C.c_size_t()
         self.assertEqual(self.bridge.ss_j2534_read_can(self.handle, frames, len(frames), C.byref(count)), 0)
-        self.assertEqual([(f.id, f.length) for f in frames[:count.value]],
-                         [(i, 8) for i in (0x140, 0x0D4, 0x149, 0x360, 0x368, 0x140, 0x152, 0x777)])
-        self.assertEqual(bytes(frames[0].data), bytes.fromhex("AA09DC0500001501"))
+        self.assertEqual([(f.id, f.length, f.is_extended) for f in frames[:count.value]],
+                         [(0x1ABCDE, 2, 1)] + [(i, 8, 0) for i in (0x140, 0x0D4, 0x149, 0x360, 0x368, 0x140, 0x152, 0x777)])
+        self.assertEqual(bytes(frames[0].data[:frames[0].length]), bytes.fromhex("ABCD"))
+        self.assertEqual(bytes(frames[1].data), bytes.fromhex("AA09DC0500001501"))
         self.assertEqual(self.bridge.ss_j2534_read_can(self.handle, frames, len(frames), C.byref(count)), 0)
         self.assertEqual(count.value, 0)
         self.driver.fake_mode(29)

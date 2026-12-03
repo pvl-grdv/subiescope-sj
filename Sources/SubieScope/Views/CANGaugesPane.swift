@@ -93,6 +93,10 @@ private struct CANCaptureGauge: View {
     let series: CANSignalSeries
     let time: Double
 
+    private var maximumAge: Double {
+        ForesterCANDashboard.maximumAge(for: series.messageID, isExtended: series.isExtended)
+    }
+
     private func gaugeRange(using conversion: Conversion?) -> ClosedRange<Double>? {
         let signal = series.signal
         guard signal.valueDescriptions.isEmpty, signal.trueWhenRawEquals == nil, signal.bitLength > 1,
@@ -103,8 +107,10 @@ private struct CANCaptureGauge: View {
 
     var body: some View {
         let snapshot = series.snapshot(at: time)
-        let value = snapshot?.gaugeValue(maximumAge: ForesterCANDashboard.maximumAge)
-        let conversion = PassiveCANChannel.recordedChannel(for: series)?.parameter.conversions.first
+        let value = snapshot?.gaugeValue(maximumAge: maximumAge)
+        let channel = PassiveCANChannel.recordedChannel(for: series)
+        let parameter = channel?.parameter
+        let conversion = parameter?.conversions.first
         GroupBox {
             VStack(spacing: 6) {
                 Text(series.gaugeTitle).font(.headline)
@@ -114,9 +120,12 @@ private struct CANCaptureGauge: View {
                         .frame(height: 88)
                         .accessibilityHidden(true)
                 }
-                Text(value.map { snapshot?.observation.enumLabel ?? conversion?.formatted($0) ?? canValue($0) } ?? "—")
+                Text(value.map { reading in
+                    snapshot?.observation.enumLabel ?? parameter?.foresterSelectorReadout(reading)
+                        ?? conversion?.formatted(reading) ?? canValue(reading)
+                } ?? "—")
                     .font(.title2.monospacedDigit())
-                if let unit = conversion?.units ?? series.signal.unit {
+                if channel != .selectorPosition, let unit = conversion?.units ?? series.signal.unit {
                     Text(unit).font(.caption).foregroundStyle(.secondary)
                 } else if gaugeRange(using: conversion) != nil {
                     Text("Unit unspecified").font(.caption).foregroundStyle(.secondary)
@@ -132,7 +141,7 @@ private struct CANCaptureGauge: View {
 
     private func unavailableLabel(_ snapshot: CANSignalSnapshot?) -> String {
         guard let snapshot else { return "No reading yet" }
-        if snapshot.age > ForesterCANDashboard.maximumAge { return "Stale reading" }
+        if snapshot.age > maximumAge { return "Stale reading" }
         if snapshot.observation.isOutsideDeclaredRange { return "Outside declared range" }
         return "Reading unavailable"
     }

@@ -163,6 +163,11 @@ long PassThruReadMsgs(unsigned long channel, fake_message *message,
         message[0].ProtocolID = message[1].ProtocolID = 5;
         message[0].RxStatus = 1;
         message[1].RxStatus = 0x100;
+        message[1].DataSize = 6;
+        message[1].Timestamp = 0xFFFFFE9CUL;
+        put_address(message[1].Data, 0x1ABCDE);
+        message[1].Data[4] = 0xAB;
+        message[1].Data[5] = 0xCD;
         const unsigned int ids[] = {0x140, 0xD4, 0x149, 0x360, 0x368, 0x140, 0x152, 0x777};
         const unsigned char payloads[][8] = {
             {0xAA, 9, 0xDC, 5, 0, 0, 0x15, 1},

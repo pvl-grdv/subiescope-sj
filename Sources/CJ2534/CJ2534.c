@@ -276,14 +276,19 @@ static long read_can(ss_j2534 *bridge, ss_j2534_can_frame *frames, size_t capaci
         if (message->ProtocolID != CAN_PROTOCOL || message->DataSize > sizeof(message->Data)
             || message->ExtraDataIndex > message->DataSize)
             return fail(bridge, SS_J2534_MALFORMED, "Raw CAN read returned invalid protocol or message bounds");
-        if (message->RxStatus & (0x01UL | 0x02UL | 0x08UL | CAN_29BIT)) continue;
+        if (message->RxStatus & (0x01UL | 0x02UL | 0x08UL)) continue;
         unsigned long end = message->ExtraDataIndex ? message->ExtraDataIndex : message->DataSize;
-        if (end < 4 || end > 12 || address_id(message->Data) > 0x7FF)
-            return fail(bridge, SS_J2534_MALFORMED, "Invalid standard CAN identifier or classic frame length");
+        if (end < 4 || end > 12)
+            return fail(bridge, SS_J2534_MALFORMED, "Invalid classic CAN frame length");
+        int extended = (message->RxStatus & CAN_29BIT) != 0;
+        unsigned long id = address_id(message->Data);
+        if (id > (extended ? 0x1FFFFFFFUL : 0x7FFUL))
+            return fail(bridge, SS_J2534_MALFORMED, "Invalid CAN identifier for the indicated width");
         ss_j2534_can_frame *frame = &frames[valid++];
-        frame->id = address_id(message->Data);
+        frame->id = id;
         frame->timestamp = message->Timestamp;
         frame->length = end - 4;
+        frame->is_extended = extended;
         memcpy(frame->data, message->Data + 4, frame->length);
     }
     *count = valid;

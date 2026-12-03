@@ -7,6 +7,14 @@ struct LogFile: Identifiable, Hashable {
     let url: URL
     let date: Date
     let size: Int
+
+    var isCANOnly: Bool { url.lastPathComponent.hasSuffix(".can.log") }
+
+    var canCaptureURL: URL? {
+        if isCANOnly { return url }
+        let companion = url.deletingPathExtension().appendingPathExtension("can.log")
+        return FileManager.default.fileExists(atPath: companion.path) ? companion : nil
+    }
 }
 
 struct LogsView: View {
@@ -15,6 +23,7 @@ struct LogsView: View {
     @State private var selection: LogFile?
     @State private var confirmDelete: LogFile?
     @State private var showingCANCapture = false
+    @State private var canCaptureURL: URL?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -28,6 +37,9 @@ struct LogsView: View {
                     }
                     .tag(file)
                     .contextMenu {
+                        if let url = file.canCaptureURL {
+                            Button("Open CAN Capture") { showCAN(url) }
+                        }
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
                         Button("Open With Default App") { NSWorkspace.shared.open(file.url) }
                         Divider()
@@ -62,12 +74,18 @@ struct LogsView: View {
                 .padding(8)
                 Divider()
                 Button("Import CAN Capture…", systemImage: "waveform.path") {
-                    showingCANCapture = true
+                    showCAN(nil)
                 }
                 .buttonStyle(.borderless)
                 .help("Inspect a recorded candump log with the Forester SJ broadcast CAN profile")
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
+                if let url = selection?.canCaptureURL {
+                    Button("Open CAN Capture", systemImage: "waveform") { showCAN(url) }
+                        .buttonStyle(.borderless)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding([.horizontal, .bottom], 10)
+                }
                 OpenPortCardPreparation()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 10)
@@ -94,10 +112,13 @@ struct LogsView: View {
             if let url = model.playback?.url { selection = files.first { $0.url == url } }
         }
         .onChange(of: selection) { _, file in
-            if let file { Task { await model.openLog(file.url) } }
+            if let file {
+                if file.isCANOnly { showCAN(file.url) }
+                else { Task { await model.openLog(file.url) } }
+            }
         }
         .onChange(of: model.isRecording) { _, _ in reload() }
-        .sheet(isPresented: $showingCANCapture) { CANCaptureView() }
+        .sheet(isPresented: $showingCANCapture) { CANCaptureView(initialURL: canCaptureURL) }
         .confirmationDialog("Move \(confirmDelete?.url.lastPathComponent ?? "") to the Trash?",
                             isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } })) {
             Button("Move to Trash", role: .destructive) {
@@ -113,11 +134,19 @@ struct LogsView: View {
     private func reload() {
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
         let urls = (try? FileManager.default.contentsOfDirectory(at: model.logsFolder, includingPropertiesForKeys: keys)) ?? []
-        files = urls.filter { $0.pathExtension.lowercased() == "csv" }.map { url in
+        let csv = urls.filter { $0.pathExtension.lowercased() == "csv" }
+        let companions = Set(csv.map { $0.deletingPathExtension().appendingPathExtension("can.log") })
+        let rawOnly = urls.filter { $0.lastPathComponent.hasSuffix(".can.log") && !companions.contains($0) }
+        files = (csv + rawOnly).map { url in
             let values = try? url.resourceValues(forKeys: Set(keys))
             return LogFile(url: url, date: values?.contentModificationDate ?? .distantPast, size: values?.fileSize ?? 0)
         }
         .sorted { $0.date > $1.date }
+    }
+
+    private func showCAN(_ url: URL?) {
+        canCaptureURL = url
+        showingCANCapture = true
     }
 }
 

@@ -31,12 +31,13 @@ typedef struct {
     unsigned long id, timestamp;
     size_t length;
     unsigned char data[8];
+    int is_extended;
 } ss_j2534_can_frame;
 /* Single device, raw CAN immediately, ISO15765 opened by the first exchange.
  * While waiting for a reply, raw batches are delivered on the same helper thread. */
 typedef void (*ss_j2534_can_observer)(const ss_j2534_can_frame *, size_t);
 long ss_j2534_open_mixed(ss_j2534 *, ss_j2534_can_observer);
-/* Standard data frames only. Empty receive windows are successful. */
+/* Classic data frames. Empty receive windows are successful. */
 long ss_j2534_read_can(ss_j2534 *, ss_j2534_can_frame *, size_t capacity, size_t *count);
 /* One ISO-TP payload, with no service allowlist or interpretation except a
  * matching 7F <request service> 78 response-pending message. Payload maximum:

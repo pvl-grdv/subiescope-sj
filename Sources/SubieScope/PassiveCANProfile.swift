@@ -13,6 +13,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
 
     case parkingLightSwitch, headlightSwitch
     case frontLeftWheelSpeed, frontRightWheelSpeed, rearLeftWheelSpeed, rearRightWheelSpeed
+    case steeringAngle, brakeLightFlag, brakePedalFlag, selectorPosition, leftBlinkerFlag, rightBlinkerFlag
 
     // Original field order used by unmarked passive-only CSVs and the initial dashboard.
     static let originalThermalLayout: [Self] = [.cvtf, .oil, .coolant, .rpm, .requestedRPM, .speed,
@@ -21,6 +22,12 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
     static func recordedChannel(for series: CANSignalSeries) -> Self? {
         guard !series.isExtended else { return nil }
         switch (series.messageID, series.signal.name) {
+        case (ForesterCANDashboard.steeringID, "Steering_Angle"): return .steeringAngle
+        case (ForesterCANDashboard.brakeFlagsID, "Brake_Light"): return .brakeLightFlag
+        case (ForesterCANDashboard.brakeFlagsID, "Brake_Pedal_On"): return .brakePedalFlag
+        case (ForesterCANDashboard.selectorID, "Gear"): return .selectorPosition
+        case (ForesterCANDashboard.blinkerFlagsID, "LEFT_BLINKER"): return .leftBlinkerFlag
+        case (ForesterCANDashboard.blinkerFlagsID, "RIGHT_BLINKER"): return .rightBlinkerFlag
         case (ForesterCANDashboard.engineID, "Engine_RPM"): return .rpm
         case (0x149, "TCM_Requested_RPM"): return .requestedRPM
         case (0x360, "Oil_Temp"): return .oil
@@ -56,12 +63,19 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case .frontRightWheelSpeed: return "Front Right Wheel Speed"
         case .rearLeftWheelSpeed: return "Rear Left Wheel Speed"
         case .rearRightWheelSpeed: return "Rear Right Wheel Speed"
+        case .steeringAngle: return "Steering Angle"
+        case .brakeLightFlag: return "Brake Light Flag"
+        case .brakePedalFlag: return "Brake Pedal Flag"
+        case .selectorPosition: return "Selector Position"
+        case .leftBlinkerFlag: return "Left Blinker Flag"
+        case .rightBlinkerFlag: return "Right Blinker Flag"
         }
     }
 
     var isSwitch: Bool {
         switch self {
-        case .atOilTempCommand, .coldShiftRequest, .parkingLightSwitch, .headlightSwitch: return true
+        case .atOilTempCommand, .coldShiftRequest, .parkingLightSwitch, .headlightSwitch,
+             .brakeLightFlag, .brakePedalFlag, .leftBlinkerFlag, .rightBlinkerFlag: return true
         default: return false
         }
     }
@@ -77,10 +91,17 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case .speed, .frontLeftWheelSpeed, .frontRightWheelSpeed, .rearLeftWheelSpeed, .rearRightWheelSpeed:
             conversions = [.init(units: "km/h", expression: "x", format: "0.0", gaugeMin: 0, gaugeMax: 200),
                            .init(units: "mph", expression: "x*0.621371", format: "0.0", gaugeMin: 0, gaugeMax: 125)]
-        case .atOilTempCommand, .coldShiftRequest, .parkingLightSwitch, .headlightSwitch:
+        case .steeringAngle:
+            conversions = [.init(units: "°", expression: "x", format: "0.0", gaugeMin: -500, gaugeMax: 500)]
+        case .selectorPosition:
+            conversions = [.init(units: "code", expression: "x", format: "0")]
+        case .atOilTempCommand, .coldShiftRequest, .parkingLightSwitch, .headlightSwitch,
+             .brakeLightFlag, .brakePedalFlag, .leftBlinkerFlag, .rightBlinkerFlag:
             conversions = [.init(units: "0/1", expression: "x", format: "0", gaugeMin: 0, gaugeMax: 1)]
         }
-        return ParameterDefinition(id: id, name: title, kind: isSwitch ? .switchBit : .external, conversions: conversions)
+        let description = self == .selectorPosition ? "Reported transmission Gear field. CSV stores the raw code." : ""
+        return ParameterDefinition(id: id, name: title, description: description,
+                                   kind: isSwitch ? .switchBit : .external, conversions: conversions)
     }
 
     func value(in readings: ForesterThermalReadings, units: String? = nil) -> Double? {
@@ -100,6 +121,12 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case .frontRightWheelSpeed: value = readings.wheelSpeedKPH[.frontRight]
         case .rearLeftWheelSpeed: value = readings.wheelSpeedKPH[.rearLeft]
         case .rearRightWheelSpeed: value = readings.wheelSpeedKPH[.rearRight]
+        case .steeringAngle: value = readings.steeringAngleDegrees
+        case .brakeLightFlag: value = readings.brakeLightFlag.map { $0 ? 1 : 0 }
+        case .brakePedalFlag: value = readings.brakePedalFlag.map { $0 ? 1 : 0 }
+        case .selectorPosition: value = readings.selectorCode.map(Double.init)
+        case .leftBlinkerFlag: value = readings.leftBlinkerFlag.map { $0 ? 1 : 0 }
+        case .rightBlinkerFlag: value = readings.rightBlinkerFlag.map { $0 ? 1 : 0 }
         }
         switch units {
         case "°F": return value.map { $0 * 1.8 + 32 }
@@ -120,5 +147,14 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         var conversion = parameter.conversions[0]
         if conversion.units == "km/h" || conversion.units == "rpm" { conversion.format = "0.000" }
         return .init(id: id, title: title, conversion: conversion)
+    }
+}
+
+extension ParameterDefinition {
+    var isForesterSelectorCode: Bool { id == PassiveCANChannel.selectorPosition.id }
+
+    func foresterSelectorReadout(_ value: Double) -> String? {
+        guard isForesterSelectorCode, let code = UInt8(exactly: value) else { return nil }
+        return ForesterCANDashboard.selectorLabel(for: code) ?? "Code \(code)"
     }
 }

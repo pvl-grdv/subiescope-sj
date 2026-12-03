@@ -143,6 +143,76 @@ struct ForesterThermalCANTests {
         #expect(dashboard.snapshot(at: 1.501).headlightSwitch == nil)
     }
 
+    @Test func passiveFeedIncludesChassisFlagsAndExcludesUncalibratedPressure() {
+        #expect(Set([UInt32(0x002), 0x0D3, 0x148, 0x282]).isSubset(of: ForesterCANDashboard.broadcastMessageIDs))
+        #expect(!ForesterCANDashboard.broadcastMessageIDs.contains(0x150))
+    }
+
+    @Test func steeringAndBlinkersUseOnlyTheirDefinedFields() throws {
+        var dashboard = try ForesterCANDashboard(profile: .foresterSJ())
+        let angle = frame(0x002, [0xFB, 0x32, 0xFF, 0, 0, 0, 0, 0])
+        #expect(dashboard.ingest(angle, at: 1).steeringAngleDegrees == -123)
+        let left = dashboard.ingest(frame(0x282, [0, 0, 0, 0, 0, 0x11, 0, 0]), at: 1.125)
+        #expect(left.leftBlinkerFlag == true)
+        #expect(left.rightBlinkerFlag == false)
+        #expect(left.steeringAngleDegrees == nil)
+        let right = dashboard.ingest(frame(0x282, [0, 0, 0, 0, 0, 0x21, 0, 0]), at: 1.25)
+        #expect(right.leftBlinkerFlag == false)
+        #expect(right.rightBlinkerFlag == true)
+        #expect(dashboard.snapshot(at: 1.375).steeringAngleDegrees == -123)
+        #expect(dashboard.snapshot(at: 1.625).steeringAngleDegrees == nil)
+        #expect(dashboard.snapshot(at: 1.625).rightBlinkerFlag == true)
+    }
+
+    @Test func brakeFlagsAreIndependentAndAcceptBothQualifiedLengths() throws {
+        var dashboard = try ForesterCANDashboard(profile: .foresterSJ())
+        let short = frame(0x0D3, [0, 0, 0x20, 0, 0, 0x04, 0])
+        let long = frame(0x0D3, [0, 0, 0, 0, 0, 0x44, 0, 0])
+        let shortSample = dashboard.ingest(short, at: 1)
+        #expect(shortSample.brakeLightFlag == true)
+        #expect(shortSample.brakePedalFlag == false)
+        let longSample = dashboard.ingest(long, at: 1.25)
+        #expect(longSample.brakeLightFlag == false)
+        #expect(longSample.brakePedalFlag == true)
+        #expect(dashboard.ingest(frame(0x0D3, [0, 0, 0, 0, 0, 0], extended: false), at: 1.5) == ForesterThermalReadings())
+        #expect(dashboard.ingest(frame(0x0D3, short.payload, extended: true), at: 1.625) == ForesterThermalReadings())
+        #expect(dashboard.snapshot(at: 1.75).brakePedalFlag == true)
+        #expect(dashboard.snapshot(at: 1.751).brakePedalFlag == nil)
+    }
+
+    @Test func selectorRetainsItsRawCodeAndUsesOnlyDeclaredLabels() throws {
+        var dashboard = try ForesterCANDashboard(profile: .foresterSJ())
+        let examples: [(UInt8, String?)] = [(0, "N"), (1, "D"), (6, "D"), (7, nil), (8, nil), (13, nil), (14, "R"), (15, "P")]
+        for (code, label) in examples {
+            let raw = frame(0x148, [0, 0, 0, 0, 0, 0, 0x20 | code, 0])
+            #expect(dashboard.ingest(raw, at: 1).selectorCode == code)
+            #expect(ForesterCANDashboard.selectorLabel(for: code) == label)
+        }
+        #expect(dashboard.snapshot(at: 1.5).selectorCode == 15)
+        #expect(dashboard.snapshot(at: 1.501).selectorCode == nil)
+    }
+
+    @Test func replayAllowsNormalSlowFrameGapsWithoutExtendingFastGaugeLifetime() throws {
+        let text = """
+        (1.0) can0 374#0000000100000000
+        (1.0) can0 6D1#0000000000000000
+        (1.0) can0 140#0000000000000000
+        """
+        let recording = try CANLogImporter.read(data: Data(text.utf8), profile: .foresterSJ())
+        func value(_ id: UInt32, _ name: String, at time: Double) throws -> Double? {
+            let series = try #require(recording.series.first { $0.messageID == id && $0.signal.name == name })
+            let maximumAge = ForesterCANDashboard.maximumAge(for: series.messageID, isExtended: series.isExtended)
+            return series.snapshot(at: time)?.gaugeValue(maximumAge: maximumAge)
+        }
+        #expect(try value(0x374, "DOOR_OPEN_FR", at: 0.999) == 1)
+        #expect(try value(0x374, "DOOR_OPEN_FR", at: 2.001) == nil)
+        #expect(try value(0x6D1, "Units", at: 1.2) == 0)
+        #expect(try value(0x6D1, "Units", at: 2.401) == nil)
+        #expect(try value(0x140, "Engine_RPM", at: 0.5) == 0)
+        #expect(try value(0x140, "Engine_RPM", at: 0.501) == nil)
+        #expect(ForesterCANDashboard.maximumAge(for: 0x374, isExtended: true) == 0.5)
+    }
+
     @Test func unavailableEngineTemperaturesImmediatelyClearOnlyTheirField() throws {
         var dashboard = try ForesterCANDashboard(profile: .foresterSJ2017Thermal())
         dashboard.ingest(frame(0x360, [0, 0, 90, 120, 0, 0, 8, 0]), at: 0)

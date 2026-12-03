@@ -61,11 +61,17 @@ public struct SSM4FactoryRead: Identifiable, Sendable {
 
     func sample(using client: DiagnosticOBDClient) throws -> (value: Double?, time: Date) {
         let reply = try client.request(definition.request, endpoint: endpoint, timeout: 1)
+        return (try decode(reply).value, reply.receivedAt)
+    }
+
+    public func decode(_ reply: DiagnosticReply) throws -> DiagnosticDecodedSignal {
         _ = try DiagnosticResponse.data(in: reply, endpoint: endpoint, requestService: 0x22,
                                         positivePrefix: definition.responsePrefix)
-        let signal = try DiagnosticDefinitionDecoder.decode(response: reply.payload, from: reply.responseID,
-                                                             using: definition).first
-        return (signal?.value, reply.receivedAt)
+        guard let signal = try DiagnosticDefinitionDecoder.decode(response: reply.payload, from: reply.responseID,
+                                                                   using: definition).first else {
+            throw DiagnosticTransportError.malformed("The factory reading did not contain a value.")
+        }
+        return signal
     }
 }
 

@@ -10,6 +10,8 @@ is assessed separately for each signal and ECU.
 |---|---|---|
 | Recorded broadcast CAN | Recorded Logs → Import CAN Capture… | Replay gauges and inspect observations and frame quality using the Forester SJ map |
 | Live Forester dashboard | OBD-II → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
+| Combined CAN session | Logger → Record | Save original CAN frames, diagnostic events and optional selected telemetry in one set of companion files |
+| Factory comparison sets | Checks → CAN Comparisons → Read Once | Read charging, CVT fluid temperature or brake control on an identified MY2017 Forester ECU and display recent companion CAN frames |
 | Mode 22 diagnostic candidates | Trouble Codes → Results → ECU Tools… | Select one explicit request/reply route and definition, then choose Read Once or Monitor on a connected OpenPort |
 | Standard OBD live data | OBD-II → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
 | Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
@@ -244,11 +246,51 @@ The helper stops on overflow or transport failure. The controller may still ackn
 broadcasts. The pinned driver reports that firmware 1.17.4877 accepts and
 ignores SNIFF_MODE. [OpenPort protocol notes](https://github.com/bisak/openport-j2534/blob/364440ee8652035415971ab0692aa1cb80b23fae/docs/PROTOCOL.md)
 
-Select channels in **Logger** and start a recording to compare sources. Trip CSVs
-retain timestamps for each observation, rounded to milliseconds. A column stays
-empty on rows where its channel supplied no new measurement. Reopen the trip
-under **Recorded Logs**, or inspect a raw candump file offline with
-`subiescope-cli recording thermal frames.log`.
+The Forester SJ Dashboard and Logger also offer steering angle, brake-light and
+brake-pedal flags, selector position and the left and right turn-signal flags.
+The selector uses the source labels when defined and preserves the raw code in
+the recording. The offline gauges allow two nominal periods for the known slow
+`0x374` and `0x6D1` frames. The fast signals still expire after 500 ms.
+
+### Record and reopen a combined CAN session
+
+Start **Record** in **Logger** with the Forester SJ OpenPort profile. The
+recording saves a `.can.log` file for received classic CAN frames and an
+`.events.jsonl` journal for diagnostic requests, replies, timeouts and marks.
+Select Logger channels to also write a telemetry CSV. A blank CSV cell means
+that channel supplied no new sample on that row. **Mark Event** adds a label
+to the session while it records. Existing files stay readable after an
+adapter fault or interruption.
+
+In **Recorded Logs**, use **Open CAN Capture**, then **Session Events**. The
+event table displays host elapsed time and any CAN timestamp. A clock anchor
+relates the adapter clock to the host clock. The viewer marks an estimate
+with `≈` when a nearby anchor can be used for a host-timed event. A selected
+event within the open CAN window can move the playback cursor. Keep both files
+together to reopen the capture and journal.
+
+For offline inspection of either companion, run
+`subiescope-cli recording session FILE --json`. This counts raw frames and
+events, and reports whether a stop, fault or incomplete journal was recorded.
+`subiescope-cli recording frames FILE` exports the classic frames without a
+profile or a live adapter.
+
+### Compare selected factory readings
+
+Choose a local MY2017 North American Forester SSM4 XML installation and the
+Forester SJ OpenPort profile. **Checks → CAN Comparisons** uses the current
+vehicle profile and confirms the ECU on its known route before the explicit
+**Read Once** action runs the selected set. Plan definitions can be inspected
+offline with `subiescope-cli catalog comparisons --source PATH --json`.
+
+- **Charging** reads terminal voltage, battery charge/discharge current,
+  alternator duty and alternator control mode. The `0x362` voltage candidate
+  remains a raw CAN field.
+- **CVT Fluid Temperature** reads factory ATF temperature and shows the
+  corresponding recent `0x368` observation when present.
+- **Brake Control** reads the brake-light switch and pressure sensors from
+  ABS/VDC. The `0x0D3` status and `0x150` payloads remain separately attributed
+  CAN observations. The two `0x150` bytes have no calibrated pressure units.
 
 ## Reproducibility and acceptance evidence
 

@@ -112,6 +112,76 @@ struct J2534HelperProcessTests {
         #expect(try fixture.capturedCommands().count == 2)
     }
 
+    @Test func mixedCaptureKeepsUnknownRawFramesAtIdleAndDuringReadThroughUnplug() throws {
+        let shortBrakeFrame = CANFrame(interface: "openport", messageID: 0x0D3,
+                                       payload: [1, 2, 3, 4, 5, 6, 7], receivedUptime: 50)
+        let rawIdle = DiagnosticHelperEvent(id: 2, kind: "rawCapture", frames: [
+            shortBrakeFrame,
+            .init(interface: "openport", messageID: 0x1ABCDE, isExtended: true, payload: [2, 3], receivedUptime: 50.000002)
+        ], frameAdapterTimestamps: [UInt32.max - 1, UInt32.max])
+        let rawDuringExchange = DiagnosticHelperEvent(id: 3, kind: "rawCapture", frames: [
+            .init(interface: "openport", messageID: 0x321, payload: [], receivedUptime: 50.000005)
+        ], frameAdapterTimestamps: [2])
+        let sent = DiagnosticHelperEvent(id: 3, kind: "trace", operation: "tx", code: 0,
+                                         bytes: [0, 0, 7, 0xE0, 1, 0x0C], uptimeMicroseconds: 50_000_003)
+        let reply = DiagnosticHelperEvent(id: 3, kind: "reply", reply: .init(responseID: 0x7E8,
+            payload: [0x41, 0x0C, 0, 0], receivedAt: Date(), adapterTimestampMicroseconds: 5), uptimeMicroseconds: 50_000_009)
+        let body = try HelperProcessFixture.command(events: [opened()])
+            + HelperProcessFixture.command(events: [rawIdle, .init(id: 2, kind: "canFrames", frames: [shortBrakeFrame])])
+            + HelperProcessFixture.command(events: [sent, rawDuringExchange, reply])
+            + "read_command\nexit 23\n"
+        let fixture = try HelperProcessFixture(body: body, mixedCAN: true)
+        defer { fixture.cleanup() }
+
+        _ = try fixture.transport.open()
+        let capture = try fixture.transport.startMixedCapture(at: fixture.directory.appendingPathComponent("sample"))
+        #expect(try fixture.transport.readDashboardCAN() == [shortBrakeFrame])
+        try capture.mark("Rear defogger on")
+        _ = try fixture.transport.exchange([1, 0x0C], endpoint: .engine, timeout: 0.5)
+        #expect(throws: DiagnosticTransportError.self) { try fixture.transport.readDashboardCAN() }
+
+        let frames = try String(contentsOf: capture.framesURL, encoding: .utf8)
+        let frameLines = frames.split(separator: "\n")
+        #expect(frameLines.count == 3)
+        #expect(frameLines[0].hasSuffix(" openport 0D3#01020304050607"))
+        #expect(frameLines[1].hasSuffix(" openport 001ABCDE#0203"))
+        #expect(frameLines[2].hasSuffix(" openport 321#"))
+        let captureEvents = try Data(contentsOf: capture.eventsURL).split(separator: 0x0A).map {
+            try JSONDecoder().decode(OpenPortCaptureEvent.self, from: Data($0))
+        }
+        #expect(captureEvents.map(\.kind) == ["started", "clock", "marker", "request", "clock", "response", "fault"])
+        #expect(captureEvents[2].text == "Rear defogger on")
+        #expect(captureEvents[3].payload == [1, 0x0C])
+        #expect(captureEvents[3].requestID == captureEvents[5].requestID)
+        #expect(captureEvents[5].adapterTimestampMicroseconds == 5)
+        let clocks = captureEvents.filter { $0.kind == "clock" }
+        let firstTime = try #require(clocks.first?.adapterTimeMicroseconds)
+        let afterWrap = try #require(clocks.last?.adapterTimeMicroseconds)
+        #expect(afterWrap - firstTime == 3)
+        #expect(captureEvents[5].adapterTimeMicroseconds == afterWrap + 3)
+        let commands = try fixture.capturedCommands()
+        #expect(commands.map(\.operation) == ["openMixedCAN", "readCAN", "exchange", "readCAN"])
+        #expect(commands.dropFirst().allSatisfy { $0.captureRaw == true })
+        try fixture.transport.stopMixedCapture()
+        let afterStop = try Data(contentsOf: capture.eventsURL)
+        #expect(afterStop.split(separator: 0x0A).count == captureEvents.count)
+    }
+
+    @Test func mixedCaptureDoesNotReplaceAnExistingCompanion() throws {
+        let body = try HelperProcessFixture.command(events: [opened()])
+            + HelperProcessFixture.command(events: [.init(id: 2, kind: "closed")])
+        let fixture = try HelperProcessFixture(body: body, mixedCAN: true)
+        defer { fixture.cleanup() }
+        _ = try fixture.transport.open()
+        let stem = fixture.directory.appendingPathComponent("sample")
+        let events = stem.appendingPathExtension("events.jsonl")
+        try Data("original\n".utf8).write(to: events)
+        #expect(throws: CocoaError.self) { try fixture.transport.startMixedCapture(at: stem) }
+        #expect(try String(contentsOf: events, encoding: .utf8) == "original\n")
+        #expect(!FileManager.default.fileExists(atPath: stem.appendingPathExtension("can.log").path))
+        fixture.transport.close()
+    }
+
     @Test func malformedJSONIsPreservedAsEvidenceAndFaultsTheSession() throws {
         let body = try HelperProcessFixture.command(events: [opened()])
             + "read_command\nprintf '%s\\n' 'this is not JSON'\nexec /bin/sleep 10\n"
@@ -384,7 +454,7 @@ struct HelperProcessFixture {
     let journalURL: URL
     let transport: J2534DiagnosticTransport
 
-    init(body: String, startupTimeout: TimeInterval = 2, exclusiveDeviceKey: String? = nil) throws {
+    init(body: String, startupTimeout: TimeInterval = 2, exclusiveDeviceKey: String? = nil, mixedCAN: Bool = false) throws {
         directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("subiescope-helper-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -403,7 +473,8 @@ struct HelperProcessFixture {
         try script.write(to: scriptURL, atomically: true, encoding: .utf8)
         transport = J2534DiagnosticTransport(configuration: .init(
             helperURL: URL(fileURLWithPath: "/bin/sh"), libraryURL: libraryURL, journalURL: journalURL,
-            startupTimeout: startupTimeout, helperArguments: [scriptURL.path], exclusiveDeviceKey: exclusiveDeviceKey))
+            startupTimeout: startupTimeout, helperArguments: [scriptURL.path], exclusiveDeviceKey: exclusiveDeviceKey,
+            mixedCAN: mixedCAN))
     }
 
     static func command(events: [DiagnosticHelperEvent]) throws -> String {

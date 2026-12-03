@@ -11,12 +11,14 @@ enum RecordingCommand {
            \(CANSelection.thermal.usage)
            \(CANSelection.brakes.usage)
            \(rawUsage)
+           \(sessionUsage)
       inspect    List telemetry CSV columns, units, sample counts and duration.
       samples    List telemetry CSV rows within an inclusive time range, in seconds from the first recorded row.
       thermal    Summarize observed engine and CVT signals in a Forester SJ MY2017 classic candump log.
       brakes     Summarize brake flags, counters and raw pedal/pressure fields in a Forester SJ candump log.
                  Thermal and brake reports offer --csv for observations or --json for the summary.
       frames     Stream original classic CAN data frames as CSV, including unknown IDs.
+      session    Inspect a combined CAN recording and its diagnostic event journal.
       --column   Select a 1-based column number from inspect. Default: all columns.
       --limit    Maximum rows to print. Default: 100. Use 0 to print every match.
     In telemetry CSV samples, missing values appear as null in JSON and as empty fields in TSV.
@@ -113,6 +115,10 @@ enum RecordingCommand {
 
     static func run(_ arguments: [String]) throws {
         if arguments == ["--help"] || arguments == ["help"] { print(help); return }
+        if arguments.first == "session" {
+            try inspectSession(arguments.dropFirst())
+            return
+        }
         if arguments.first == "frames" {
             try runRawCAN(arguments.dropFirst())
             return
@@ -150,6 +156,29 @@ enum RecordingCommand {
     }
 
     private static let rawUsage = "subiescope-cli recording frames FILE [--id HEX] [--bus NAME] [--dlc BYTES]"
+    private static let sessionUsage = "subiescope-cli recording session FILE [--json]"
+
+    private static func inspectSession(_ arguments: ArraySlice<String>) throws {
+        if arguments.elementsEqual(["--help"]) {
+            print(sessionUsage)
+            print("Open either the .can.log or .events.jsonl file saved by the recorder.")
+            return
+        }
+        guard let path = arguments.first, !path.isEmpty, !path.hasPrefix("--") else { fail(sessionUsage) }
+        let flags = Array(arguments.dropFirst())
+        guard flags.isEmpty || flags == ["--json"] else { fail(sessionUsage) }
+        let summary = try CANSessionSummary.load(from: URL(fileURLWithPath: path))
+        if flags == ["--json"] {
+            try printJSON(summary)
+        } else {
+            print("CAN session \(summary.name.debugDescription): \(summary.state.rawValue)")
+            print("Raw frames: \(summary.frameCount.map(String.init) ?? "companion file missing")")
+            for (kind, count) in summary.eventCounts.sorted(by: { $0.key < $1.key }) {
+                print("\(kind.debugDescription)\t\(count)")
+            }
+            if summary.incompleteLastEvent { print("The journal ends with an incomplete event.") }
+        }
+    }
 
     private static func runRawCAN(_ arguments: ArraySlice<String>) throws {
         if arguments.elementsEqual(["--help"]) {

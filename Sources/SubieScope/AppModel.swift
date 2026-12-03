@@ -191,6 +191,8 @@ final class AppModel {
     }
     var activePassiveProfile: PassiveCANProfile?
     @ObservationIgnored var passiveDashboardTask: Task<Void, Never>?
+    @ObservationIgnored var mixedCANTransport: J2534DiagnosticTransport?
+    var comparisonCANFrames: [UInt32: CANFrame] = [:]
     /// Something worth knowing about the car's answers (values it does not report), shown on the dashboard.
     var obdNotice: String?
     /// Command line remote control (developer): the control socket, and whether raw requests paused live polling.
@@ -351,6 +353,8 @@ final class AppModel {
     @ObservationIgnored var passiveRecordingStartUptime: TimeInterval?
     @ObservationIgnored private var recordedIDs: Set<String> = []
     private var writer: CSVLogWriter?
+    private var mixedCapture: OpenPortMixedCapture?
+    var isRecordingMixedCAN: Bool { mixedCapture != nil && isRecording }
     /// Parameter and units of each column of the file being recorded.
     var recordedColumnKeys: [String] { writer?.columns.map { $0.id + $0.conversion.units } ?? [] }
     var logsFolder: URL {
@@ -1101,7 +1105,7 @@ final class AppModel {
                 activePassiveProfile = nil
                 resetLive()
             }
-            stopRecording()
+            stopRecording(fault: error.localizedDescription)
             connection = .failed(mode == .obd ? "Lost contact with the adapter: \(error.localizedDescription)"
                                                : "Lost contact with the ECU: \(error.localizedDescription)")
             session?.close()
@@ -1132,14 +1136,13 @@ final class AppModel {
         }
     }
 
-    var canStartRecording: Bool { connection.isConnected && !recordingColumns.isEmpty }
+    var canStartRecording: Bool { connection.isConnected && (mixedCANTransport != nil || !recordingColumns.isEmpty) }
 
     func startRecording() {
-        guard connection.isConnected, !isRecording else { return }
+        guard canStartRecording, !isRecording else { return }
         let columns = recordingColumns
-        guard !columns.isEmpty else { return }
         let start = Date()
-        let mixed = activePassiveProfile != nil
+        let mixed = mixedCANTransport != nil
         let filename: String
         if mixed {
             let dated = CSVLogWriter.defaultFileName(date: start, prefix: "openport").dropLast(4)
@@ -1149,29 +1152,52 @@ final class AppModel {
         }
         do {
             let url = logsFolder.appendingPathComponent(filename)
-            writer = try CSVLogWriter(url: url, columns: columns, startTime: mixed ? start : nil, observationRows: mixed)
+            if let mixedCANTransport {
+                mixedCapture = try mixedCANTransport.startMixedCapture(at: url.deletingPathExtension())
+            }
+            writer = columns.isEmpty ? nil : try CSVLogWriter(url: url, columns: columns, startTime: mixedCapture?.startedAt,
+                                                             observationRows: mixed)
             recordedIDs = Set(columns.map(\.id))
-            if mixed { passiveRecordingStartUptime = ProcessInfo.processInfo.systemUptime }
-            recordingURL = url
-            recordingStart = start
+            passiveRecordingStartUptime = mixedCapture?.startUptime
+            recordingURL = writer?.url ?? mixedCapture?.framesURL
+            recordingStart = mixedCapture?.startedAt ?? start
             recordedRows = 0
             isRecording = true
             if mixed { selectionChanged() }
-            log("Recording to \(url.path)")
+            log("Recording to \(recordingURL?.path ?? url.path)")
         } catch {
+            if mixedCapture != nil {
+                try? mixedCANTransport?.stopMixedCapture(fault: error.localizedDescription)
+                mixedCapture = nil
+            }
             pollError = "Could not create log file: \(error.localizedDescription)"
         }
     }
 
-    func stopRecording() {
+    func stopRecording(fault: String? = nil) {
         guard isRecording else { return }
         writer?.close()
         writer = nil
+        do { try mixedCANTransport?.stopMixedCapture(fault: fault) }
+        catch { pollError = "Could not finish the CAN capture: \(error.localizedDescription)" }
+        mixedCapture = nil
         recordedIDs = []
         passiveRecordingStartUptime = nil
         isRecording = false
         if activePassiveProfile != nil { selectionChanged() }
         log("Saved \(recordedRows) rows to \(recordingURL?.lastPathComponent ?? "log")")
+    }
+
+    @discardableResult
+    func markCANRecording(_ name: String) -> Bool {
+        guard let mixedCapture else { return false }
+        do {
+            try mixedCapture.mark(name)
+            return true
+        } catch {
+            pollError = "Could not mark the CAN capture: \(error.localizedDescription)"
+            return false
+        }
     }
 
     /// One row per observed broadcast. Other columns stay empty even if their gauges are still fresh.

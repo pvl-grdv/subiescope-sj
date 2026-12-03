@@ -86,6 +86,10 @@ struct SSM4ChargingCheckView: View {
         workspace.displayed?.reports.first { $0.section == .checks && $0.id == "battery-and-charging" }
     }
 
+    private var excludedReports: Set<String> {
+        Set([DCMFactoryModeCheck.reportID] + ForesterSJComparison.Kind.allCases.map(\.reportID))
+    }
+
     private var voltages: [DiagnosticSnapshot.Measurement] {
         [SSM4ChargingCheck.VoltageSource.openPort.measurement(supplyVoltage)].compactMap { $0 }
             + entries.compactMap { $0.channel.voltageMeasurement(from: $0.outcome) }
@@ -128,7 +132,7 @@ struct SSM4ChargingCheckView: View {
                 }
 
                 if restoredReport != nil, !showsCurrentRead {
-                    DiagnosticReportsView(snapshot: workspace.displayed, section: .checks, excluding: [DCMFactoryModeCheck.reportID])
+                    DiagnosticReportsView(snapshot: workspace.displayed, section: .checks, excluding: excludedReports)
                     if !rows.isEmpty && !workspace.isShowingSaved {
                         DisclosureGroup("Check parameters") { parameterTable }
                     }
@@ -136,12 +140,12 @@ struct SSM4ChargingCheckView: View {
                     if !rows.isEmpty { parameterTable }
                     if showsCurrentRead { liveStatus }
                     if restoredReport != nil && entries.isEmpty {
-                        DiagnosticReportsView(snapshot: workspace.displayed, section: .checks, excluding: [DCMFactoryModeCheck.reportID])
+                        DiagnosticReportsView(snapshot: workspace.displayed, section: .checks, excluding: excludedReports)
                     }
                 }
                 if check != nil || restoredReport != nil { readControls }
                 if workspace.isShowingSaved && restoredReport == nil {
-                    DiagnosticReportsView(snapshot: workspace.displayed, section: .checks, excluding: [DCMFactoryModeCheck.reportID])
+                    DiagnosticReportsView(snapshot: workspace.displayed, section: .checks, excluding: excludedReports)
                 }
             }
             .padding(18)

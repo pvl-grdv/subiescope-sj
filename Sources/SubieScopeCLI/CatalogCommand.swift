@@ -2,16 +2,17 @@ import Foundation
 import SSMKit
 
 enum CatalogCommand {
-    private enum Collection: String { case profiles, ecus, parameters, codes, procedures }
+    private enum Collection: String { case profiles, ecus, parameters, codes, procedures, comparisons }
 
     private static let help = """
-    usage: subiescope-cli catalog profiles|ecus|parameters|codes|procedures --source PATH
+    usage: subiescope-cli catalog profiles|ecus|parameters|codes|procedures|comparisons --source PATH
                [--profile ID] [--ecu ID] [--search TEXT] [--language en|ru] [--json]
       --source    A decoded SSM4 folder, VehicleSystem.xml, or exported catalog JSON.
       --profile   An ID from profiles. XML defaults to the desktop app's preferred profile.
       --ecu       Limit results to a catalog ECU family. Applies to all collections except profiles.
       --language  Label language for XML sources. JSON uses its exported labels.
     Rows describe offline definitions. Vehicle support requires separate identification.
+    Comparisons list prepared Forester SJ read sets and passive CAN sources without opening an adapter.
     JSON returns source, selected profile (for ECU queries), and rows. Missing conditions
     mean that the source does not specify them. Empty conditions mean none were declared.
     """
@@ -139,6 +140,12 @@ enum CatalogCommand {
                       options.matches(reference.id, reference.title, ecu.system) else { return nil }
                 return CatalogProcedure(ecu: ecu, reference: reference)
             }
+            try emit(rows, source: source, profile: profile, options: options)
+        case .comparisons:
+            let rows = catalog.foresterSJComparisons.filter { set in
+                (options.ecu == nil || options.ecu == set.ecuID) &&
+                    options.matches(set.kind.rawValue, set.kind.title, set.ecuID, set.kind.passiveSourceDescription)
+            }.map(CatalogCANComparison.init)
             try emit(rows, source: source, profile: profile, options: options)
         case .profiles: break  // Handled before loading XML definitions.
         }
