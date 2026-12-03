@@ -6,11 +6,11 @@ SubieScope displays Subaru live data, records trips, reads trouble codes and ope
 
 ## Connect and record
 
-With one OpenPort 2.0 attached, choose **OBD-II → OpenPort 2.0**, set the vehicle profile and press **Connect**. **General OBD-II** discovers the engine’s supported standard measurements. **Forester SJ** combines broadcast CAN signals with requested diagnostic values. Its base CAN definitions cover 2017–2018 Forester SJ. The additional thermal signals apply to the North American MY2017 FB25/TR580 powertrain. Check applicability before using a signal on another variant.
+With one OpenPort 2.0 attached, choose **OpenPort 2.0** in the sidebar’s adapter menu, select the vehicle profile and press **Connect**. **General OBD-II** discovers the engine’s supported standard measurements. **Forester SJ** combines broadcast CAN signals with requested diagnostic values. Its base CAN definitions cover 2017–2018 Forester SJ. The additional thermal signals apply to the North American MY2017 FB25/TR580 powertrain. Check applicability before using a signal on another variant.
 
 Choose **Dashboard → Add Gauge** to arrange readings as dials, numbers, bars or trends. The source label shows how each measurement is obtained. While only broadcast gauges are selected, the Forester dashboard listens without requesting measurements. Adding a diagnostic gauge starts paced requests on the same adapter. During recording, the channels selected in **Logger** also participate. Mixed trip CSVs preserve each channel’s observation time and leave a cell empty when that channel has no new value. [Dashboard, CAN source definitions and recording](docs/forester-research.md)
 
-The SSM cable and ELM327 connections are also available. Use the simulated car to explore the app offline. To replay a classic candump file without an adapter, choose **Dashboard → Open CAN Recording…** or **Recorded Logs → Logs → Import CAN Capture…**. The **Gauges** and **Signals** tabs share playback speed, pause and seek controls. **Record** saves selected readings as a trip CSV. Use the research CLI `subarukit listen` to capture the full raw CAN stream. Virtual Dyno estimates power and torque from a recorded pull and the selected vehicle parameters. [Offline playback and import limits](docs/forester-research.md#recorded-can-workflow)
+Use **Demo Car** in the adapter menu to explore the app offline. The legacy SSM cable is available under **Settings → General → Other connections**. For ELM327, open the connection details and expand **Other adapters**. To replay a classic candump file without an adapter, choose **Dashboard → Open CAN Recording…** or **Recorded Logs → Logs → Import CAN Capture…**. The **Gauges** and **Signals** tabs share playback speed, pause and seek controls. **Record** saves selected readings as a trip CSV. Use the research CLI `subarukit listen` to capture the full raw CAN stream. Virtual Dyno estimates power and torque from a recorded pull and the selected vehicle parameters. [Offline playback and import limits](docs/forester-research.md#recorded-can-workflow)
 
 ## Diagnostics and offline reference
 
@@ -30,7 +30,7 @@ The inherited SSM and ELM features include standard and extended logging where s
 
 ## Install and build
 
-The macOS package requires Apple Silicon and macOS 27.0 or later. In this repository’s **Actions** tab, select a successful macOS run and download its application artifact. Extract it, run `shasum -a 256 -c checksums.sha256` in the extracted directory, then extract the app archive and copy `SubieScope.app` to Applications. Development artifacts use ad-hoc signatures. [macOS CI](https://github.com/pvl-grdv/subiescope-sj/actions/workflows/macos.yml) · [Build requirements and signing](docs/ci.md)
+Download the macOS ZIP from [GitHub Releases](https://github.com/pvl-grdv/subiescope-sj/releases/latest). SubieScope requires Apple Silicon and macOS 27.0 or later. Verify the ZIP with the accompanying `checksums.sha256`, extract it and move `SubieScope.app` to Applications. The release notes describe the package's signing. [Development builds in Actions](https://github.com/pvl-grdv/subiescope-sj/actions/workflows/macos.yml) · [Build requirements and signing](docs/ci.md)
 
 From the root of a local checkout on macOS:
 

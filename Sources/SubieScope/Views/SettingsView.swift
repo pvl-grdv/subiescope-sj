@@ -15,12 +15,9 @@ struct SettingsView: View {
         @Bindable var workspace = workspace
         TabView(selection: $workspace.settingsTab) {
             Form {
-                LabeledContent("Connection type") {
-                    HStack {
-                        Text("\(model.mode.title): \(model.mode.hardware)").foregroundStyle(.secondary)
-                        Button("Change…") { model.showModeChooser = true }
-                            .disabled(model.connection.isConnected)
-                    }
+                LabeledContent("Other connections") {
+                    Button("Choose Connection Type…") { model.showModeChooser = true }
+                        .disabled(model.connection.isConnected || model.connection == .connecting)
                 }
                 Picker("Units", selection: $model.unitSystem) {
                     Text("Metric (°C, kPa, km/h)").tag(UnitSystem.metric)

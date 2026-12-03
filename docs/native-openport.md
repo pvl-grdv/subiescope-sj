@@ -1,6 +1,8 @@
 # Native OpenPort diagnostics
 
-The macOS **OBD-II → OpenPort 2.0** connection uses native J2534. **General OBD-II** starts with the standard 11-bit engine route at 500 kbit/s, request `7E0`, reply `7E8`. Choosing **Forester SJ** starts raw CAN reception first. The helper opens ISO-TP on the same device when a selected reading or an explicit diagnostic operation requires a request. [Forester dashboard and data sources](forester-research.md#live-forester-sj-dashboard)
+Choose **OpenPort 2.0** in the sidebar’s adapter menu on macOS. The **General OBD-II** profile starts with the standard 11-bit engine route at 500 kbit/s, request `7E0`, reply `7E8`. Choosing **Forester SJ** starts raw CAN reception first. The helper opens ISO-TP on the same device when a selected reading or an explicit diagnostic operation requires a request. [Forester dashboard and data sources](forester-research.md#live-forester-sj-dashboard)
+
+The macOS CI package includes `libj2534.dylib` from [bisak/openport-j2534 0.5.0](https://github.com/bisak/openport-j2534/tree/364440ee8652035415971ab0692aa1cb80b23fae) and libusb 1.0.29. The [packaging script](../scripts/build-j2534-driver.sh) fetches the pinned sources. Installing the packaged app is sufficient for native OpenPort. Standalone microSD logging runs on the adapter firmware using the configuration prepared by the app.
 
 ## Architecture
 

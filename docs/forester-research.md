@@ -9,11 +9,11 @@ is assessed separately for each signal and ECU.
 | Data | Entry point | Meaning |
 |---|---|---|
 | Recorded broadcast CAN | Recorded Logs → Import CAN Capture… | Replay gauges and inspect observations and frame quality using the Forester SJ map |
-| Live Forester dashboard | OBD-II → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
+| Live Forester dashboard | Adapter → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
 | Combined CAN session | Logger → Record | Save original CAN frames, diagnostic events and optional selected telemetry in one set of companion files |
 | Factory comparison sets | Checks → CAN Comparisons → Read Once | Read charging, CVT fluid temperature or brake control on an identified MY2017 Forester ECU and display recent companion CAN frames |
 | Mode 22 diagnostic candidates | Trouble Codes → Results → ECU Tools… | Select one explicit request/reply route and definition, then choose Read Once or Monitor on a connected OpenPort |
-| Standard OBD live data | OBD-II → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
+| Standard OBD live data | Adapter → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
 | Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
 | Live charging gauges | Blocks → Engine → select a charging parameter → Add to Dashboard | Battery terminal voltage, battery charge/discharge current and alternator duty after the ECU is identified |
 
@@ -180,7 +180,7 @@ diagnostic request budget. Current above zero shows charging the battery.
 Alternator duty is the control command in percent. The High / Low mode remains
 a status in **Checks → Battery & Charging**.
 
-On macOS, disconnect any current session, choose **OBD-II → OpenPort 2.0**, and
+On macOS, disconnect any current session, choose **OpenPort 2.0** in the sidebar’s adapter menu, and
 select **Vehicle profile → Forester SJ**. The live gauges and the offline CAN
 viewer share one map. Base definitions for the 2017–18 SJ supply measured
 engine RPM from standard CAN ID `0x140` and estimated road speed from the

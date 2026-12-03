@@ -113,21 +113,6 @@ struct MainToolbar: ToolbarContent {
     @Environment(AppModel.self) private var model
 
     var body: some ToolbarContent {
-        @Bindable var model = model
-        ToolbarItemGroup(placement: .navigation) {
-            DevicePicker()
-                .frame(minWidth: 220, maxWidth: 320)
-
-            Button {
-                if model.mode == .obd { model.restartBLEScan() }
-                model.refreshPorts()
-            } label: {
-                Label("Refresh", systemImage: "arrow.clockwise")
-            }
-            .help(model.mode == .obd ? "Look for adapters again" : "Look for cables again")
-            .disabled(model.connection.isConnected)
-        }
-
         ToolbarItemGroup(placement: .primaryAction) {
             if model.connection == .connecting {
                 ProgressView().controlSize(.small)

@@ -99,30 +99,17 @@ struct ConnectionCard: View {
     }
 }
 
-/// The type (SSM cable or OBD-II adapter) and the device to use, right where you press Connect.
+/// Adapter and vehicle profile beside Connect.
 struct ConnectionSettings: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker("Connection type", selection: Binding(get: { model.mode }, set: { model.setMode($0) })) {
-                Text("SSM cable").tag(ConnectionMode.ssm)
-                Text("OBD-II").tag(ConnectionMode.obd)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .help("SSM: legacy Subaru diagnostics with matching ECU definitions.\nOBD-II: OpenPort 2.0 or an ELM327 adapter. Supported Forester profiles also offer CAN broadcasts.")
-
             DevicePicker()
-                .labelsHidden()
                 .frame(maxWidth: .infinity)
 
             if model.openPortIsTheCable { OpenPortLinePicker() }
             if model.selectedAdapterID == AppModel.nativeOpenPortID && model.mode == .obd { OpenPortVehiclePicker() }
-
-            Button("Which one do I need?") { model.showModeChooser = true }
-                .buttonStyle(.link)
-                .font(.caption)
         }
     }
 }
@@ -135,12 +122,8 @@ private struct OpenPortVehiclePicker: View {
         Picker("Vehicle profile", selection: $model.passiveCANProfile) {
             ForEach(PassiveCANProfile.allCases, id: \.self) { Text($0.title).tag($0) }
         }
-        .help("Choose the CAN signals available to Dashboard and Logger. Other selected gauges use diagnostic requests.")
+        .help("Forester SJ adds broadcast CAN signals. The thermal and transmission signals apply to the North American 2017 FB25/CVT.")
         .disabled(model.connection == .connecting || model.connection.isConnected)
-        if model.passiveCANProfile == .foresterSJ {
-            Text("Thermal and transmission signals are specific to the North American 2017 FB25/CVT.")
-                .font(.caption).foregroundStyle(.secondary)
-        }
     }
 }
 
@@ -157,58 +140,50 @@ struct OpenPortLinePicker: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .help("Transport for legacy Subaru SSM. Available values depend on the ECU and definitions. OpenPort vehicle profiles are available under OBD-II.")
+    .help("Transport for legacy Subaru SSM. Available values depend on the ECU and definitions.")
     }
 }
 
-/// The cable list in SSM mode, the adapter list in OBD-II mode, each with its demo car.
+/// Select OpenPort directly, including when switching from an older connection.
 struct DevicePicker: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
-        Group {
+        Picker("Adapter", selection: Binding(get: { model.mode == .obd ? model.selectedAdapterID : model.selectedPortID },
+                                             set: select)) {
+            if AppModel.nativeOpenPortAvailable {
+                Text(AppModel.nativeOpenPortLabel).tag(Optional(AppModel.nativeOpenPortID))
+            }
             if model.mode == .obd {
-                Picker("Adapter", selection: $model.selectedAdapterID) {
-                    if model.bleAdapters.isEmpty && model.selectedAdapterID == nil {
-                        Text("Choose an adapter").tag(String?.none)
-                    }
-                    // A saved adapter that is out of range or unplugged still needs its row.
-                    if let id = model.selectedAdapterID, !model.listedAdapterIDs.contains(id) {
-                        Text(model.selectedAdapterLabel).tag(Optional(id))
-                    }
-                    ForEach(model.bleAdapters) { adapter in
-                        Text(adapter.name).tag(Optional(adapter.id))
-                    }
-                    if AppModel.nativeOpenPortAvailable {
-                        Text(AppModel.nativeOpenPortLabel).tag(Optional(AppModel.nativeOpenPortID))
-                    }
-                    Section("ELM327 USB and Wi-Fi (experimental)") {
-                        ForEach(model.elmSerialPorts) { port in
-                            Text(AppModel.usbAdapterLabel(port)).tag(Optional(AppModel.usbAdapterID(port)))
-                        }
-                        Text(model.wifiAdapterLabel).tag(Optional(model.wifiAdapterID))
-                    }
-                    Divider()
-                    Text("Demo OBD-II car (simulated)").tag(Optional(AppModel.demoOBDID))
+                if let id = model.selectedAdapterID, id != AppModel.nativeOpenPortID, id != AppModel.demoOBDID {
+                    Text(model.selectedAdapterLabel).tag(Optional(id))
+                } else if model.selectedAdapterID == nil {
+                    Text("Choose an adapter").tag(String?.none)
                 }
-                .disabled(model.connection == .connecting || model.connection.isConnected)
-                .help("Select one adapter. OpenPort uses the vehicle profile to read your selected gauges.")
+                Text("Demo Car (simulated)").tag(Optional(AppModel.demoOBDID))
             } else {
-                Picker("Cable", selection: $model.selectedPortID) {
-                    if model.ports.isEmpty {
-                        Text("No cable found").tag(String?.none)
+                Section("Legacy Subaru SSM") {
+                    if model.selectedPortID == nil { Text("No cable selected").tag(String?.none) }
+                    if let id = model.selectedPortID, id != AppModel.demoPortID, !model.ports.contains(where: { $0.path == id }) {
+                        Text(model.selectedPortLabel).tag(Optional(id))
                     }
                     ForEach(model.ports) { port in
                         Text(port.displayName).tag(Optional(port.path))
                     }
-                    Divider()
                     Text("Demo ECU (simulated)").tag(Optional(AppModel.demoPortID))
                 }
-                .help("The USB cable to use. FTDI cables show up as \"FT232R USB UART\".")
             }
         }
         .disabled(model.connection == .connecting || model.connection.isConnected)
+    }
+
+    private func select(_ id: String?) {
+        if id == AppModel.nativeOpenPortID { model.applyChosenMode(.obd) }
+        if model.mode == .obd {
+            model.selectedAdapterID = id
+        } else {
+            model.selectedPortID = id
+        }
     }
 }
 
@@ -388,21 +363,8 @@ struct ConnectionPanel: View {
                         }
                     }
 
-                    HStack {
-                        Label("\(model.mode.title): \(model.mode == .ssm ? "USB cable" : model.adapterKindLabel)", systemImage: model.mode.symbol)
-                            .font(.callout.weight(.medium))
-                        Spacer()
-                        Button("Change…") {
-                            close()
-                            model.showModeChooser = true
-                        }
-                        .controlSize(.small)
-                        .disabled(model.connection.isConnected || model.connection == .connecting)
-                        .help("Switch between the Subaru SSM cable and an OBD-II adapter")
-                    }
-
                     if model.mode == .obd {
-                        adapterSection
+                        DisclosureGroup("Other adapters") { adapterSection }
                     }
 
                     // Cable

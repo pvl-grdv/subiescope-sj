@@ -384,17 +384,22 @@ final class AppModel {
         logsFolder = defaults.string(forKey: "logsFolder").map { URL(fileURLWithPath: $0) }
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("SubieScope Logs")
         unitSystem = UnitSystem(rawValue: defaults.string(forKey: "unitSystem") ?? "") ?? .metric
-        // First launch shows the setup wizard. People who used SubieScope before the OBD-II mode existed
-        // keep the SSM cable and are not interrupted; they can still run the wizard from the Car menu.
+        var savedAdapter = defaults.string(forKey: "selectedAdapter")
+        // Start a new macOS configuration with OpenPort. Keep existing connection choices.
         if defaults.object(forKey: "setupWizardDone") == nil {
             let existingUser = ["cableSetupSeen", "dashboardIDs", "selectedPort"].contains { defaults.object(forKey: $0) != nil }
             if existingUser {
                 defaults.set(true, forKey: "setupWizardDone")
                 if !ConnectionMode.hasChosen { mode = .ssm }
+            } else if Self.nativeOpenPortAvailable && !ConnectionMode.hasChosen && savedAdapter == nil {
+                mode = .obd
+                savedAdapter = Self.nativeOpenPortID
+                defaults.set(ConnectionMode.obd.rawValue, forKey: "connectionMode")
+                defaults.set(savedAdapter, forKey: "selectedAdapter")
+                defaults.set(true, forKey: "setupWizardDone")
             }
         }
         selectedPortID = defaults.string(forKey: "selectedPort")
-        let savedAdapter = defaults.string(forKey: "selectedAdapter")
         let legacyPassiveAdapter = savedAdapter == Self.passiveOpenPortID
         passiveCANProfile = PassiveCANProfile.restore(from: defaults, legacyPassiveAdapter: legacyPassiveAdapter)
         if legacyPassiveAdapter {

@@ -195,7 +195,7 @@ struct OfflineBanner: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Not connected").font(.headline)
                 Text(model.mode == .obd
-                     ? "Plug the adapter into the OBD port under the dashboard, turn the ignition ON (engine running or not), pick the adapter in the sidebar, then press Connect. No adapter handy? Pick \"Demo OBD-II car\" in the adapter menu."
+                     ? "Connect the adapter to the car and turn the ignition ON. To explore without a car, select Demo Car in the sidebar."
                      : "Plug the cable into the OBD port under the dashboard, turn the ignition ON (engine running or not), then press Connect. No cable handy? Pick \"Demo ECU\" in the cable menu.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -206,8 +206,6 @@ struct OfflineBanner: View {
             Spacer()
             if model.mode == .ssm {
                 Button("Cable Setup…") { model.showCableSetup = true }
-            } else {
-                Button("Connection Type…") { model.showModeChooser = true }
             }
             Button("Connect") { Task { await model.connect() } }
                 .buttonStyle(.borderedProminent)
