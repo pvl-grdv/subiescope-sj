@@ -183,13 +183,16 @@ def check_microsd_cli(binary):
         require(repeat.returncode != 0 and config.read_bytes() == existing, "Packaged CLI replaced a configuration")
 
 
-def check_thermal_recording_cli(binary):
+def check_can_recording_cli(binary):
     with tempfile.TemporaryDirectory(prefix="subiescope-thermal-") as folder:
         log = Path(folder) / "frames.log"
 
-        def thermal(*options):
-            return subprocess.run([str(binary), "recording", "thermal", str(log), *options], text=True,
+        def recording(mode, *options):
+            return subprocess.run([str(binary), "recording", mode, str(log), *options], text=True,
                                   capture_output=True, timeout=15)
+
+        def thermal(*options):
+            return recording("thermal", *options)
 
         log.write_text("(9.000000003) op2 368#0000408200000000\n"
                        "(9.000000002) op2 149#00003F0000000000\n"
@@ -214,10 +217,41 @@ def check_thermal_recording_cli(binary):
 
         log.write_text("unsupported file contents\n")
         require(thermal().returncode != 0, "An unrecognized thermal recording must fail")
-        log.write_text("".join(f"(1) bus{index} 368#0000000000000000\n" for index in range(513)))
-        bounded = thermal("--csv")
-        require(bounded.returncode != 0 and "seriesLimit" in bounded.stderr and not bounded.stdout,
-                "A bounded thermal import emitted a partial CSV")
+        # Distinct interfaces force multiple importer windows at the series limit.
+        captures = (
+            ("thermal", "368#0000008200000000", {"CVTF_Temp": 80, "AT_OIL_TEMP_Command": 0}),
+            ("brakes", "0D1#00003700", {"Brake_Pedal": 55}),
+        )
+        for mode, frame, values in captures:
+            count = 513
+            log.write_text("".join(f"(1.{index:09d}) bus{index} {frame}\n" for index in range(count)))
+            summary = recording(mode, "--json")
+            require(summary.returncode == 0, f"Could not summarize all {mode} windows: {summary.stderr}")
+            body = json.loads(summary.stdout)
+            channels = {
+                (row["interface"], row["signal"]): (row["samples"], row["minimum"], row["maximum"])
+                for row in body["channels"]
+            }
+            expected = {(f"bus{index}", signal): (1, value, value)
+                        for index in range(count) for signal, value in values.items()}
+            duration_nanoseconds = round(body["durationSeconds"] * 1_000_000_000)
+            require(body["framesRead"] == count and duration_nanoseconds == count - 1
+                    and len(body["channels"]) == len(expected) and channels == expected,
+                    f"Incomplete {mode} summary across windows")
+
+            export = recording(mode, "--csv")
+            require(export.returncode == 0, f"Could not export all {mode} windows: {export.stderr}")
+            rows = list(csv.DictReader(export.stdout.splitlines()))
+            observations = {
+                (row["interface"], row["signal"]): (int(row["source_line"]), row["timestamp"], float(row["value"]))
+                for row in rows
+            }
+            expected_observations = {
+                (f"bus{index}", signal): (index + 1, f"1.{index:09d}", value)
+                for index in range(count) for signal, value in values.items()
+            }
+            require(len(rows) == len(expected_observations) and observations == expected_observations,
+                    f"Incorrect {mode} observations across windows")
 
 
 def check_catalog_cli(binary):
@@ -410,7 +444,7 @@ def main():
         check_snapshot_cli(app / "Contents/MacOS/subiescope-cli")
         check_telematics_cli(app / "Contents/MacOS/subiescope-cli")
         check_recording_cli(app / "Contents/MacOS/subiescope-cli")
-        check_thermal_recording_cli(app / "Contents/MacOS/subiescope-cli")
+        check_can_recording_cli(app / "Contents/MacOS/subiescope-cli")
         check_microsd_cli(app / "Contents/MacOS/subiescope-cli")
         check_catalog_cli(app / "Contents/MacOS/subiescope-cli")
         if bundled_driver:
