@@ -9,7 +9,7 @@ struct ForesterSJComparisonView: View {
     @State private var selectedKind: ForesterSJComparison.Kind?
     @State private var task: Task<Void, Never>?
     @State private var message: String?
-    private static let broadcastDecoder = try? CANDecoder(profile: .foresterSJ())
+    nonisolated private static let broadcastDecoder = try? CANDecoder(profile: .foresterSJ())
 
     private var kind: ForesterSJComparison.Kind {
         if let selectedKind { return selectedKind }
@@ -110,13 +110,13 @@ struct ForesterSJComparisonView: View {
             var rows: [DiagnosticSnapshot.Row] = []
             var lastReply = Date.now
 
-            func validateConnection() throws {
+            @MainActor func validateConnection() throws {
                 try Task.checkCancellation()
                 guard model.obdSession === session, model.connectionGeneration == generation,
                       source.selection?.id == sourceID, unavailableReason == nil else { throw CancellationError() }
             }
 
-            func save(note: String?) {
+            @MainActor func save(note: String?) {
                 guard !rows.isEmpty, model.connectionGeneration == generation, source.selection?.id == sourceID,
                       !workspace.isShowingSaved else { return }
                 let finishedRows = rows + comparison.kind.passiveFrameIDs.map { id in
@@ -130,7 +130,7 @@ struct ForesterSJComparisonView: View {
             }
 
             do {
-                let vin = try await session.run { _ in
+                let vin: String? = try await session.run { _ in
                     try supply.check(client.identificationVoltage())
                     if let knownVIN { return knownVIN }
                     return try client.readVIN()
@@ -191,7 +191,7 @@ struct ForesterSJComparisonView: View {
         }
     }
 
-    private static func passiveRow(_ frame: CANFrame) -> DiagnosticSnapshot.Row? {
+    nonisolated private static func passiveRow(_ frame: CANFrame) -> DiagnosticSnapshot.Row? {
         guard !frame.isExtended, let uptime = frame.receivedUptime else { return nil }
         let seenAt = Date.now.addingTimeInterval(uptime - ProcessInfo.processInfo.systemUptime)
         let detail = "Latest CAN frame · \(timestamp(seenAt)) · \(hex(frame.payload))"
@@ -221,7 +221,7 @@ struct ForesterSJComparisonView: View {
         bytes.map { String(format: "%02X", $0) }.joined(separator: " ")
     }
 
-    private static func timestamp(_ date: Date) -> String {
+    nonisolated private static func timestamp(_ date: Date) -> String {
         date.ISO8601Format(.iso8601.time(includingFractionalSeconds: true))
     }
 }
