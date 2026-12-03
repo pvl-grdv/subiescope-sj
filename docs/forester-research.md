@@ -64,7 +64,8 @@ Under **Frames & Quality**, select an inventory row and choose **Browse Raw
 Frames…** to read its original timestamps, source line numbers and payloads.
 Pages contain up to 250 matching frames from the current window, including
 unknown IDs and length mismatches. Each row selects a bus, ID width and
-payload length. Standard and extended IDs remain distinct.
+payload length. Standard and extended IDs remain distinct. The byte picker
+plots values from 0 to 255 against their original source lines on that page.
 
 To stream raw classic data frames from the entire file as CSV, use
 `subiescope-cli recording frames frames.log`. Add `--id 362` for a standard

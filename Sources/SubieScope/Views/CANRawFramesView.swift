@@ -1,3 +1,4 @@
+import Charts
 import SSMKit
 import SwiftUI
 
@@ -10,6 +11,7 @@ struct CANRawFramesView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var history: [CANLogPosition] = []
     @State private var page: CANRawFramePage?
+    @State private var byteIndex = 0
     @State private var error: String?
 
     private var position: CANLogPosition { history.last ?? start }
@@ -26,6 +28,7 @@ struct CANRawFramesView: View {
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             if let page {
+                bytePlot(page)
                 Table(page.frames) {
                     TableColumn("Source Line") { frame in
                         Text(frame.sourceLine.formatted()).monospacedDigit()
@@ -56,6 +59,31 @@ struct CANRawFramesView: View {
         .padding()
         .frame(minWidth: 620, minHeight: 440)
         .task(id: position) { await read(at: position) }
+    }
+
+    @ViewBuilder
+    private func bytePlot(_ page: CANRawFramePage) -> some View {
+        if entry.actualDLC == 0 {
+            Text("These frames have an empty payload.").font(.callout).foregroundStyle(.secondary)
+        } else if !page.frames.isEmpty {
+            Picker("Payload Byte", selection: $byteIndex) {
+                ForEach(0..<entry.actualDLC, id: \.self) { index in
+                    Text("B\(index)").tag(index)
+                }
+            }
+            .pickerStyle(.segmented)
+            Chart(page.frames) { observation in
+                if observation.frame.payload.indices.contains(byteIndex) {
+                    PointMark(x: .value("Source Line", observation.sourceLine),
+                              y: .value("Byte Value", Int(observation.frame.payload[byteIndex])))
+                }
+            }
+            .chartXAxisLabel("Source line")
+            .chartYAxisLabel("Byte value")
+            .chartYScale(domain: 0...255)
+            .frame(height: 145)
+            .accessibilityLabel("Recorded byte B\(byteIndex) by source line")
+        }
     }
 
     private func read(at position: CANLogPosition) async {
