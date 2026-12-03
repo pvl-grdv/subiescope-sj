@@ -10,11 +10,13 @@ enum RecordingCommand {
                                                 [--limit COUNT] [--json]
            \(CANSelection.thermal.usage)
            \(CANSelection.brakes.usage)
+           \(rawUsage)
       inspect    List telemetry CSV columns, units, sample counts and duration.
       samples    List telemetry CSV rows within an inclusive time range, in seconds from the first recorded row.
       thermal    Summarize observed engine and CVT signals in a Forester SJ MY2017 classic candump log.
       brakes     Summarize brake flags, counters and raw pedal/pressure fields in a Forester SJ candump log.
-                 Both CAN commands offer --csv for observations in time order, or --json for the summary.
+                 Thermal and brake reports offer --csv for observations or --json for the summary.
+      frames     Stream original classic CAN data frames as CSV, including unknown IDs.
       --column   Select a 1-based column number from inspect. Default: all columns.
       --limit    Maximum rows to print. Default: 100. Use 0 to print every match.
     In telemetry CSV samples, missing values appear as null in JSON and as empty fields in TSV.
@@ -111,6 +113,10 @@ enum RecordingCommand {
 
     static func run(_ arguments: [String]) throws {
         if arguments == ["--help"] || arguments == ["help"] { print(help); return }
+        if arguments.first == "frames" {
+            try runRawCAN(arguments.dropFirst())
+            return
+        }
         if let command = arguments.first, let selection = CANSelection(rawValue: command) {
             try runCAN(arguments.dropFirst(), selection: selection)
             return
@@ -140,6 +146,50 @@ enum RecordingCommand {
             }
         case .samples:
             try printSamples(log, columns: columns, options: options)
+        }
+    }
+
+    private static let rawUsage = "subiescope-cli recording frames FILE [--id HEX] [--bus NAME] [--dlc BYTES]"
+
+    private static func runRawCAN(_ arguments: ArraySlice<String>) throws {
+        if arguments.elementsEqual(["--help"]) {
+            print(rawUsage)
+            print("Use three hex digits for standard IDs or eight for extended IDs. CSV follows the original file order.")
+            return
+        }
+        var args = arguments
+        guard let path = args.popFirst(), !path.isEmpty, !path.hasPrefix("--") else { fail(rawUsage) }
+        var id: (value: UInt32, extended: Bool)?
+        var bus: String?
+        var dlc: Int?
+        while let flag = args.popFirst() {
+            guard let value = args.popFirst(), !value.isEmpty, !value.hasPrefix("--") else { fail(rawUsage) }
+            switch flag {
+            case "--id" where id == nil:
+                let digits = value.lowercased().hasPrefix("0x") ? String(value.dropFirst(2)) : value
+                let extended = digits.utf8.count == 8
+                guard (digits.utf8.count == 3 || extended),
+                      digits.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) }),
+                      let number = UInt32(digits, radix: 16), number <= (extended ? 0x1FFFFFFF : 0x7FF) else {
+                    fail("--id expects three hex digits (standard) or eight (extended)")
+                }
+                id = (number, extended)
+            case "--bus" where bus == nil:
+                bus = value
+            case "--dlc" where dlc == nil:
+                guard let count = Int(value), (0...8).contains(count) else { fail("--dlc expects 0 through 8 data bytes") }
+                dlc = count
+            default: fail(rawUsage)
+            }
+        }
+        print("timestamp,source_line,bus,can_id,id_width_bits,dlc,payload")
+        try CANLogImporter.forEachRawFrame(from: URL(fileURLWithPath: path)) { observation in
+            let frame = observation.frame
+            if let id, frame.messageID != id.value || frame.isExtended != id.extended { return }
+            if let bus, frame.interface != bus { return }
+            if let dlc, frame.payload.count != dlc { return }
+            let hex = String(format: frame.isExtended ? "%08X" : "%03X", frame.messageID)
+            print("\(observation.timestampText),\(observation.sourceLine),\(frame.interface),\(hex),\(frame.isExtended ? 29 : 11),\(frame.payload.count),\(observation.payloadHex)")
         }
     }
 

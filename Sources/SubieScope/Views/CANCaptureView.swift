@@ -75,18 +75,28 @@ struct CANCaptureView: View {
         if model.isImporting {
             VStack(spacing: 14) {
                 ProgressView("Reading CAN capture…")
-                Text("Preview limits: 250,000 frames, 500,000 observations or 64 MiB of input.")
-                    .foregroundStyle(.secondary)
                 Button("Cancel Import") { model.cancelImport() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let recording = model.recording {
             CANRecordingSummary(recording: recording)
-            if recording.isTruncated {
-                CANNotice(title: "Partial capture — import stopped at the preview limit",
-                          detail: recording.truncationReasons.map(\.displayName).joined(separator: ", ")
-                            + ". Times, statistics and exports describe only the retained portion.",
-                          symbol: "exclamationmark.triangle")
+            if model.isWindowed {
+                HStack(spacing: 12) {
+                    Button("Previous Window", systemImage: "chevron.left") { model.openPreviousWindow() }
+                        .disabled(!model.canOpenPreviousWindow || model.isPreparingExport)
+                    Text("Window \(model.windowNumber) · Lines \(recording.startPosition.precedingLines + 1)–\(recording.endPosition.precedingLines)")
+                        .font(.callout.monospacedDigit())
+                    Button("Next Window", systemImage: "chevron.right") { model.openNextWindow() }
+                        .disabled(recording.nextPosition == nil || model.isPreparingExport)
+                    Spacer()
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 8)
+                if recording.isTruncated && recording.nextPosition == nil {
+                    CANNotice(title: "Could not continue reading this capture",
+                              detail: recording.truncationReasons.map(\.displayName).joined(separator: ", "),
+                              symbol: "exclamationmark.triangle")
+                }
             }
             CANCapturePlaybackBar(model: model, duration: recording.duration)
                 .padding(.horizontal)
@@ -96,7 +106,7 @@ struct CANCaptureView: View {
                     .tabItem { Label("Signals", systemImage: "waveform.path") }
                 CANGaugesPane(model: model, series: recording.series)
                     .tabItem { Label("Gauges", systemImage: "gauge.with.dots.needle.33percent") }
-                CANInventoryPane(recording: recording)
+                CANInventoryPane(recording: recording, source: model.source)
                     .tabItem { Label("Frames & Quality", systemImage: "list.bullet.rectangle") }
                 CANProfilePane(profile: recording.profile)
                     .tabItem { Label("Profile & Sources", systemImage: "doc.text.magnifyingglass") }
@@ -309,7 +319,9 @@ private struct CANObservationChart: View {
 
 private struct CANInventoryPane: View {
     let recording: CANRecording
+    let source: CANCaptureSource?
     @State private var selectedID: String?
+    @State private var rawEntry: CANInventoryEntry?
 
     private var selectedEntry: CANInventoryEntry? {
         recording.inventory.first { $0.id == selectedID }
@@ -321,7 +333,7 @@ private struct CANInventoryPane: View {
             Table(recording.inventory, selection: $selectedID) {
                 TableColumn("Bus", value: \.interface).width(min: 60, ideal: 85)
                 TableColumn("CAN ID") { entry in
-                    Text(canFrameID(entry.messageID)).monospaced()
+                    Text(canFrameID(entry.messageID, extended: entry.isExtended)).monospaced()
                 }.width(min: 70, ideal: 90)
                 TableColumn("Format") { entry in Text(entry.isExtended ? "29-bit" : "11-bit") }
                     .width(55)
@@ -343,21 +355,26 @@ private struct CANInventoryPane: View {
             GroupBox("Original payload examples") {
                 if let entry = selectedEntry {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(entry.interface) · \(canFrameID(entry.messageID)) · \(entry.actualDLC) bytes")
-                            .font(.caption).foregroundStyle(.secondary)
+                        HStack {
+                            Text("\(entry.interface) · \(canFrameID(entry.messageID, extended: entry.isExtended)) · \(entry.actualDLC) bytes")
+                                .font(.caption).foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Browse Raw Frames…") { rawEntry = entry }
+                                .disabled(source == nil)
+                        }
                         ForEach(entry.examplePayloads, id: \.self) { payload in
                             Text(payload).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    Text("Select a frame row to inspect up to three retained payload examples.")
+                    Text("Select a frame row to browse its recorded payloads.")
                         .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            Text("DLC mismatches are counted and excluded from decoding; the inventory retains bounded raw examples. Unknown IDs have no inferred signals. Checksum and counter fields are displayed as data; integrity is not verified.")
+            Text("Raw frames include unknown IDs and length mismatches. The decoder displays checksum and counter fields as data without verifying integrity.")
                 .font(.caption).foregroundStyle(.secondary)
-            Text("Plain candump logs do not establish capture direction or transport loss. The counts above describe parser findings in the retained portion of the file.")
+            Text("Plain candump logs do not establish capture direction or transport loss. Counts describe the current window.")
                 .font(.caption).foregroundStyle(.secondary)
             if recording.statistics.timestampReversals > 0 {
                 Text("Playback is ordered by timestamp. Original source line numbers remain attached to observations and are included in CSV exports.")
@@ -365,6 +382,12 @@ private struct CANInventoryPane: View {
             }
         }
         .padding()
+        .sheet(item: $rawEntry) { entry in
+            if let source {
+                CANRawFramesView(source: source, entry: entry,
+                                 start: recording.startPosition, end: recording.endPosition)
+            }
+        }
     }
 
     private func layoutStatus(_ entry: CANInventoryEntry) -> String {

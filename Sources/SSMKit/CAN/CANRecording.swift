@@ -65,6 +65,27 @@ public struct CANInventoryEntry: Sendable, Equatable, Identifiable {
     public var examplePayloads: [String]
 }
 
+/// A complete-line boundary in the same unchanged recording.
+public struct CANLogPosition: Sendable, Equatable {
+    let byteOffset: Int
+    public let precedingLines: Int
+
+    public static let beginning = Self(byteOffset: 0, precedingLines: 0)
+}
+
+public struct CANRawFrameObservation: Sendable, Equatable, Identifiable {
+    public let frame: CANFrame
+    public let timestampText: String
+    public let sourceLine: Int
+    public var id: Int { sourceLine }
+    public var payloadHex: String { frame.payload.map { String(format: "%02X", $0) }.joined() }
+}
+
+public struct CANRawFramePage: Sendable, Equatable {
+    public let frames: [CANRawFrameObservation]
+    public let nextPosition: CANLogPosition?
+}
+
 public enum CANImportLimit: String, Sendable, Codable, CaseIterable {
     case frameLimit, inputByteLimit, observationLimit, seriesLimit, inventoryLimit
 }
@@ -126,7 +147,10 @@ public struct CANRecording: Sendable, Equatable {
     public let inventory: [CANInventoryEntry]
     public let statistics: CANImportStatistics
     public let truncationReasons: [CANImportLimit]
+    public let startPosition: CANLogPosition
+    public let endPosition: CANLogPosition
     public var isTruncated: Bool { !truncationReasons.isEmpty }
+    public var nextPosition: CANLogPosition? { isTruncated && endPosition != startPosition ? endPosition : nil }
 
     public func snapshot(at elapsedSeconds: TimeInterval) -> [CANSignalSnapshot] {
         series.compactMap { $0.snapshot(at: elapsedSeconds) }

@@ -54,14 +54,23 @@ Clock reversals are reported; retained points are ordered by timestamp with
 input order preserved for ties. Original timestamp text remains available for
 export because a floating-point epoch timestamp can round small intervals.
 
-The viewer can export the selected signal's retained decoded observations as CSV. This export is a
-research table with source identity, raw value and actual observation time;
-it is not a dense RomRaider log or a copy of every original CAN frame. Keep the
-original recording to revisit frames outside the preview or unknown fields.
-The CSV also carries the source filename, partial-capture flag, stop reasons
-and retained frame/observation counts. Its default filename includes `-partial`
-when the import stopped at a limit; renaming the file does not remove the
-qualification stored in its rows. Private directory paths are not exported.
+**Export Signal CSV…** saves the selected field's decoded observations for
+the current window, with source identity, raw value and recorded timestamp.
+The CSV includes the source filename, whether the export covers a portion
+of the capture, stop reasons, line range and retained frame and observation
+counts. Private directory paths are omitted.
+
+Under **Frames & Quality**, select an inventory row and choose **Browse Raw
+Frames…** to read its original timestamps, source line numbers and payloads.
+Pages contain up to 250 matching frames from the current window, including
+unknown IDs and length mismatches. Each row selects a bus, ID width and
+payload length. Standard and extended IDs remain distinct.
+
+To stream raw classic data frames from the entire file as CSV, use
+`subiescope-cli recording frames frames.log`. Add `--id 362` for a standard
+ID or pass eight hex digits for an extended ID. `--bus` and `--dlc` further
+filter the export. CSV preserves file order and the original timestamp text.
+Unsupported and malformed records remain in the source file.
 
 ### Bounded import and rendering
 
@@ -69,20 +78,21 @@ Import streams the source file in 64 KiB chunks outside MainActor. Default
 limits are 250,000 admitted classic data frames, 64 MiB of input, 500,000
 decoded observations, 512 distinct series, 1,024 inventory entries and 512
 bytes per input line. Inventory retains at most three payload examples per
-interface/ID/format/DLC key. Limits stop the entire recording at a coherent
-prefix and the viewer reports why it stopped; it does not independently trim
-fast signals and imply that the remainder is complete.
+interface/ID/format/DLC key. These limits apply to one window at a time.
+**Next Window** continues from the first unprocessed line and **Previous
+Window** returns to an earlier section. Original timestamps and line numbers
+span the file, while elapsed time, gauges and quality counts describe the
+current window. A frame that would exceed a limit moves intact to the next
+window. Keep the source file available and unchanged during playback.
 
 The chart renders a bounded selection of actual points from the retained
 series, preserving extrema within its display buckets. It reports displayed
 versus retained point counts. Cursor lookup and CSV export use the retained
 observations, not that display reduction. The file on disk is not modified.
 
-Large recordings therefore open as a bounded preview. This increment does not
-provide a persistent whole-file index, arbitrary-window loading or a complete
-multi-million-frame analysis in one import. Parser counts describe only the
-inspected prefix. They cannot establish how many frames the recording device
-lost before it wrote the file.
+The viewer loads large recordings sequentially, keeping the current window
+and the locations of earlier windows. Parser counts cannot establish how many
+frames the recording device lost before it wrote the file.
 
 ### Profile, lengths and units
 

@@ -9,6 +9,8 @@ import UniformTypeIdentifiers
 @Observable
 final class CANCaptureModel {
     private(set) var recording: CANRecording?
+    private(set) var source: CANCaptureSource?
+    private var previousWindows: [CANLogPosition] = []
     private(set) var isImporting = false
     private(set) var isPreparingChart = false
     private(set) var isPreparingExport = false
@@ -47,42 +49,78 @@ final class CANCaptureModel {
 
     var exportFilename: String {
         let source = recording.map { ($0.sourceName as NSString).deletingPathExtension } ?? "can"
-        let partial = recording?.isTruncated == true ? "-partial" : ""
+        let partial = isWindowed ? "-window-\(windowNumber)" : ""
         let signal = selectedSeries?.signal.name.replacingOccurrences(of: "/", with: "-") ?? "signal"
         return "\(source)\(partial)-\(signal)-observations.csv"
     }
 
+    var canOpenPreviousWindow: Bool { !previousWindows.isEmpty }
+    var windowNumber: Int { previousWindows.count + 1 }
+    var isWindowed: Bool { canOpenPreviousWindow || recording?.isTruncated == true }
+
     func open(_ url: URL) {
+        load(url, startAt: .beginning, history: [], existingSource: nil)
+    }
+
+    func openNextWindow() {
+        guard let source, let recording, let next = recording.nextPosition else { return }
+        load(source.url, startAt: next, history: previousWindows + [recording.startPosition], existingSource: source)
+    }
+
+    func openPreviousWindow() {
+        guard let source, let previous = previousWindows.last else { return }
+        load(source.url, startAt: previous, history: Array(previousWindows.dropLast()), existingSource: source)
+    }
+
+    private func load(_ url: URL, startAt start: CANLogPosition, history: [CANLogPosition],
+                      existingSource: CANCaptureSource?) {
         cancelTasks()
         let requestGeneration = generation
-        recording = nil
-        selectedSeriesID = nil
-        gaugeSeriesIDs = []
-        chartPoints = []
-        search = ""
-        playhead = 0
+        if existingSource == nil {
+            recording = nil
+            source = nil
+            previousWindows = []
+            selectedSeriesID = nil
+            gaugeSeriesIDs = []
+            chartPoints = []
+            search = ""
+            playhead = 0
+        }
         error = nil
         status = nil
         isImporting = true
         importTask = Task { [weak self] in
             let worker = Task.detached(priority: .userInitiated) {
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                let profile = try CANProfile.foresterSJ()
-                return try CANLogImporter.read(from: url, profile: profile,
-                                               shouldCancel: { Task.isCancelled })
+                try CANCaptureSource.withAccess(to: url) {
+                    let source = try existingSource ?? CANCaptureSource(url: url)
+                    try source.checkUnchanged()
+                    let profile = try CANProfile.foresterSJ()
+                    let capture = try CANLogImporter.read(from: url, profile: profile, startAt: start,
+                                                          shouldCancel: { Task.isCancelled })
+                    try source.checkUnchanged()
+                    return (source, capture)
+                }
             }
             do {
-                let capture = try await withTaskCancellationHandler {
+                let (source, capture) = try await withTaskCancellationHandler {
                     try await worker.value
                 } onCancel: { worker.cancel() }
                 guard let self, !Task.isCancelled, self.generation == requestGeneration else { return }
                 self.recording = capture
-                self.gaugeSeriesIDs = Self.initialGauges(in: capture)
+                self.source = source
+                self.previousWindows = history
+                self.playhead = 0
+                if existingSource == nil {
+                    self.gaugeSeriesIDs = Self.initialGauges(in: capture)
+                }
                 self.isImporting = false
                 self.importTask = nil
-                self.selectedSeriesID = capture.series.first(where: { $0.signal.name == "Engine_RPM" })?.id
-                    ?? capture.series.first?.id
+                if let selected = self.selectedSeriesID, capture.series.contains(where: { $0.id == selected }) {
+                    self.prepareChart()
+                } else {
+                    self.selectedSeriesID = capture.series.first(where: { $0.signal.name == "Engine_RPM" })?.id
+                        ?? capture.series.first?.id
+                }
                 if capture.statistics.framesRead == 0 {
                     self.status = "No supported CAN frames were found. Check the capture format in Frames & Quality."
                 }
@@ -246,7 +284,7 @@ final class CANCaptureModel {
 
     nonisolated private static func csv(series: CANSignalSeries, context: CANExportContext) throws -> Data {
         func escaped(_ field: String) -> String { "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
-        var output = "elapsed_seconds,timestamp_seconds,source_line,bus,frame_id,id_width_bits,message,signal,series_id,value,raw_bits,raw_value,unit,enum_label,outside_declared_range,profile_id,profile_revision,verification,capture_source,capture_is_truncated,capture_truncation_reasons,retained_duration_seconds,retained_frame_count,total_retained_observations\n"
+        var output = "elapsed_seconds,timestamp_seconds,source_line,bus,frame_id,id_width_bits,message,signal,series_id,value,raw_bits,raw_value,unit,enum_label,outside_declared_range,profile_id,profile_revision,verification,capture_source,capture_is_truncated,capture_truncation_reasons,retained_duration_seconds,retained_frame_count,total_retained_observations,window_first_line,window_last_line\n"
         for (index, point) in series.points.enumerated() {
             if index % 1_024 == 0 { try Task.checkCancellation() }
             let fields: [String] = [String(point.time), point.timestampText, String(point.sourceLine), series.interface,
@@ -256,7 +294,7 @@ final class CANCaptureModel {
                           point.enumLabel ?? "", String(point.isOutsideDeclaredRange), context.profileID,
                           context.revisions, context.verification, context.sourceName, String(context.isTruncated),
                           context.truncationReasons, String(context.duration), String(context.retainedFrames),
-                          String(context.retainedObservations)]
+                          String(context.retainedObservations), String(context.firstLine), String(context.lastLine)]
             output += fields.map(escaped).joined(separator: ",") + "\n"
         }
         return Data(output.utf8)
@@ -272,20 +310,56 @@ private struct CANExportContext: Sendable {
     let duration: Double
     let retainedFrames: Int
     let retainedObservations: Int
+    let firstLine: Int
+    let lastLine: Int
     let profileID: String
     let revisions: String
     let verification: String
 
     init(recording: CANRecording) {
         sourceName = recording.sourceName
-        isTruncated = recording.isTruncated
+        isTruncated = recording.isTruncated || recording.startPosition != .beginning
         truncationReasons = recording.truncationReasons.map(\.rawValue).sorted().joined(separator: ";")
         duration = recording.duration
         retainedFrames = recording.statistics.framesRead
         retainedObservations = recording.statistics.observations
+        firstLine = recording.startPosition.precedingLines + 1
+        lastLine = recording.endPosition.precedingLines
         profileID = recording.profile.id
         revisions = Set(recording.profile.provenance.map(\.revision)).sorted().joined(separator: ";")
         verification = recording.profile.verification
+    }
+}
+
+struct CANCaptureSource: Sendable {
+    let url: URL
+    private let byteCount: Int?
+    private let modifiedAt: Date?
+
+    init(url: URL) throws {
+        let attributes = try Self.attributes(at: url)
+        self.url = url
+        byteCount = attributes.fileSize
+        modifiedAt = attributes.contentModificationDate
+    }
+
+    func checkUnchanged() throws {
+        let attributes = try Self.attributes(at: url)
+        guard attributes.fileSize == byteCount, attributes.contentModificationDate == modifiedAt else {
+            throw CANImportError.invalidPosition
+        }
+    }
+
+    private static func attributes(at url: URL) throws -> URLResourceValues {
+        // Resolve a fresh URL so resource values from an earlier read are not reused.
+        let file = URL(fileURLWithPath: url.path).resolvingSymlinksInPath()
+        return try file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+    }
+
+    static func withAccess<T>(to url: URL, _ use: () throws -> T) rethrows -> T {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try use()
     }
 }
 
@@ -308,7 +382,9 @@ struct CANObservationsDocument: FileDocument {
     }
 }
 
-func canFrameID(_ id: UInt32) -> String { String(format: "0x%03X", id) }
+func canFrameID(_ id: UInt32, extended: Bool = false) -> String {
+    String(format: extended ? "0x%08X" : "0x%03X", id)
+}
 
 func canTime(_ seconds: Double) -> String { String(format: "%.3f s", seconds) }
 

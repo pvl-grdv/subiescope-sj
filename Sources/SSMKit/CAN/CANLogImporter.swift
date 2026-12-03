@@ -3,79 +3,149 @@ import Foundation
 /// A bounded classic-candump importer. Call on a worker task, never on the UI actor.
 /// It opens the supplied file for reading only and never opens an adapter or CAN socket.
 public enum CANLogImporter {
-    public static func read(from url: URL, profile: CANProfile, limits: CANImportLimits = .init(),
+    public static func read(from url: URL, profile: CANProfile, startAt start: CANLogPosition = .beginning,
+                            limits: CANImportLimits = .init(),
                             shouldCancel: @Sendable () -> Bool = { false }) throws -> CANRecording {
         try limits.validate()
+        return try withCapture(url, startAt: start, shouldCancel: shouldCancel) { size, readChunk in
+            try read(sourceName: url.lastPathComponent, sourceByteCount: size, profile: profile, startAt: start,
+                     limits: limits, shouldCancel: shouldCancel, readChunk: readChunk)
+        }
+    }
+
+    private static func withCapture<T>(_ url: URL, startAt start: CANLogPosition, shouldCancel: @Sendable () -> Bool,
+                                       use: (Int, (Int) throws -> Data) throws -> T) throws -> T {
         try checkCancellation(shouldCancel)
         // Opening a FIFO can block before a reader has a chance to check cancellation.
         // Inspect the resolved target first, accepting a symlink only when its target is a regular file.
         guard url.isFileURL else { throw CANImportError.unsupportedFileType }
         let resolvedURL = url.resolvingSymlinksInPath()
         let attributes = try resolvedURL.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
-        guard attributes.isRegularFile == true else { throw CANImportError.unsupportedFileType }
+        guard attributes.isRegularFile == true, let size = attributes.fileSize else {
+            throw CANImportError.unsupportedFileType
+        }
+        guard start.byteOffset <= size else { throw CANImportError.invalidPosition }
         try checkCancellation(shouldCancel)
         let handle = try FileHandle(forReadingFrom: resolvedURL)
         defer { try? handle.close() }
-        return try read(sourceName: url.lastPathComponent, sourceByteCount: attributes.fileSize, profile: profile,
-                        limits: limits, shouldCancel: shouldCancel) { count in
+        if start.byteOffset != 0 { try handle.seek(toOffset: UInt64(start.byteOffset)) }
+        return try use(size) { count in
             try handle.read(upToCount: count) ?? Data()
         }
     }
 
     /// In-memory entry point for generated fixtures and small user-provided data. File import streams instead.
     public static func read(data: Data, sourceName: String = "CAN recording", profile: CANProfile,
-                            limits: CANImportLimits = .init(),
+                            startAt start: CANLogPosition = .beginning, limits: CANImportLimits = .init(),
                             shouldCancel: @Sendable () -> Bool = { false }) throws -> CANRecording {
-        var offset = 0
+        guard start.byteOffset <= data.count else { throw CANImportError.invalidPosition }
+        var offset = start.byteOffset
         return try read(sourceName: sourceName, sourceByteCount: data.count, profile: profile,
-                        limits: limits, shouldCancel: shouldCancel) { count in
+                        startAt: start, limits: limits, shouldCancel: shouldCancel) { count in
             let end = min(data.count, offset + count)
             defer { offset = end }
             return data.subdata(in: offset..<end)
         }
     }
 
-    private static func read(sourceName: String, sourceByteCount: Int?, profile: CANProfile,
+    private static func read(sourceName: String, sourceByteCount: Int, profile: CANProfile, startAt start: CANLogPosition,
                              limits: CANImportLimits, shouldCancel: @Sendable () -> Bool,
                              readChunk: (Int) throws -> Data) throws -> CANRecording {
         try limits.validate()
         try checkCancellation(shouldCancel)
         var builder = try Builder(profile: profile, limits: limits)
+        let remaining = sourceByteCount - start.byteOffset
+        let byteCount = min(remaining, limits.maximumInputBytes)
+        let result = try scan(startAt: start, byteCount: byteCount, includesEndOfFile: byteCount == remaining,
+                              limits: limits, shouldCancel: shouldCancel, readChunk: readChunk) { bytes, oversized, line in
+            builder.consumeLine(bytes, oversized: oversized, sourceLine: line)
+            return !builder.stopped
+        }
+        if !builder.stopped && byteCount < remaining { builder.truncationReasons.append(.inputByteLimit) }
+        builder.statistics.bytesRead = result.bytesRead
+        return try builder.finish(sourceName: sourceName, startAt: start, endAt: result.end,
+                                  shouldCancel: shouldCancel)
+    }
+
+    /// Stream original classic data frames in source order, independent of a decoding profile or preview limits.
+    public static func forEachRawFrame(from url: URL, shouldCancel: @Sendable () -> Bool = { false },
+                                       visit: (CANRawFrameObservation) throws -> Void) throws {
+        _ = try scanRaw(from: url, startAt: .beginning, through: nil, shouldCancel: shouldCancel) { frame in
+            try visit(frame)
+            return true
+        }
+    }
+
+    /// Read a bounded page for one inventory row in the current recording window.
+    public static func readRawPage(from url: URL, entry: CANInventoryEntry, startAt start: CANLogPosition = .beginning,
+                                   through end: CANLogPosition, pageSize: Int = 250,
+                                   shouldCancel: @Sendable () -> Bool = { false }) throws -> CANRawFramePage {
+        guard pageSize > 0 else { throw CANImportError.invalidLimits }
+        var frames = [CANRawFrameObservation]()
+        let position = try scanRaw(from: url, startAt: start, through: end, shouldCancel: shouldCancel) { observation in
+            let frame = observation.frame
+            guard frame.interface == entry.interface, frame.messageID == entry.messageID,
+                  frame.isExtended == entry.isExtended, frame.payload.count == entry.actualDLC else { return true }
+            guard frames.count < pageSize else { return false }
+            frames.append(observation)
+            return true
+        }
+        return CANRawFramePage(frames: frames, nextPosition: position == end ? nil : position)
+    }
+
+    private static func scanRaw(from url: URL, startAt start: CANLogPosition, through end: CANLogPosition?,
+                                shouldCancel: @Sendable () -> Bool,
+                                visit: (CANRawFrameObservation) throws -> Bool) throws -> CANLogPosition {
+        try withCapture(url, startAt: start, shouldCancel: shouldCancel) { size, readChunk in
+            let stop = end?.byteOffset ?? size
+            guard start.byteOffset <= stop, stop <= size else { throw CANImportError.invalidPosition }
+            let result = try scan(startAt: start, byteCount: stop - start.byteOffset, includesEndOfFile: stop == size,
+                                  limits: .init(), shouldCancel: shouldCancel, readChunk: readChunk) { bytes, oversized, line in
+                guard !oversized, case .frame(let frame, _, let text) = parse(bytes) else { return true }
+                return try visit(.init(frame: frame, timestampText: text, sourceLine: line))
+            }
+            return result.end
+        }
+    }
+
+    private static func scan(startAt start: CANLogPosition, byteCount: Int, includesEndOfFile: Bool,
+                             limits: CANImportLimits, shouldCancel: @Sendable () -> Bool,
+                             readChunk: (Int) throws -> Data,
+                             consume: ([UInt8], Bool, Int) throws -> Bool) throws -> (end: CANLogPosition, bytesRead: Int) {
         var pending = [UInt8]()
         pending.reserveCapacity(min(limits.maximumLineBytes, 1024))
         var oversized = false
-        var reachedEOF = false
+        var bytesRead = 0
+        var position = start
 
         // Keep at most one bounded line and one bounded read chunk, not the original file contents.
-        input: while !builder.stopped {
+        while bytesRead < byteCount {
             try checkCancellation(shouldCancel)
-            let remaining = limits.maximumInputBytes - builder.statistics.bytesRead
-            if remaining == 0 {
-                if sourceByteCount == builder.statistics.bytesRead { reachedEOF = true }
-                else { builder.truncationReasons.append(.inputByteLimit) }
-                break
-            }
-            let chunk = try readChunk(min(limits.chunkSize, remaining))
-            if chunk.isEmpty { reachedEOF = true; break }
+            let chunk = try readChunk(min(limits.chunkSize, byteCount - bytesRead))
+            if chunk.isEmpty { throw CANImportError.invalidPosition }
             for byte in chunk {
-                builder.statistics.bytesRead += 1
-                if builder.statistics.bytesRead % 4096 == 0 { try checkCancellation(shouldCancel) }
+                bytesRead += 1
+                if bytesRead % 4096 == 0 { try checkCancellation(shouldCancel) }
                 if byte == 10 {
-                    builder.consumeLine(pending, oversized: oversized)
+                    let line = position.precedingLines + 1
+                    guard try consume(pending, oversized, line) else { return (position, bytesRead) }
+                    position = .init(byteOffset: start.byteOffset + bytesRead, precedingLines: line)
                     pending.removeAll(keepingCapacity: true)
                     oversized = false
-                    if builder.stopped { break input }
                 } else if pending.count < limits.maximumLineBytes {
                     pending.append(byte)
                 } else { oversized = true }
             }
         }
-        // A byte-budget cut in the middle of a line is not a malformed record and is never admitted.
-        if reachedEOF && !builder.stopped && (!pending.isEmpty || oversized) {
-            builder.consumeLine(pending, oversized: oversized)
+        // At a byte limit, leave the partial line for the next window. A final line can omit its newline.
+        if includesEndOfFile && (!pending.isEmpty || oversized) {
+            let line = position.precedingLines + 1
+            if try consume(pending, oversized, line) {
+                position = .init(byteOffset: start.byteOffset + bytesRead, precedingLines: line)
+            }
         }
         try checkCancellation(shouldCancel)
-        return try builder.finish(sourceName: sourceName, shouldCancel: shouldCancel)
+        return (position, bytesRead)
     }
 
     private static func checkCancellation(_ shouldCancel: @Sendable () -> Bool) throws {
@@ -194,18 +264,18 @@ public enum CANLogImporter {
             revisionKey = profile.id + "@" + (revisions.isEmpty ? "unversioned" : revisions)
         }
 
-        mutating func consumeLine(_ bytes: [UInt8], oversized: Bool) {
+        mutating func consumeLine(_ bytes: [UInt8], oversized: Bool, sourceLine: Int) {
             statistics.linesRead += 1
             if oversized { statistics.malformedLines += 1; return }
             switch CANLogImporter.parse(bytes) {
             case .blank: return
             case .malformed: statistics.malformedLines += 1
             case .unsupported: statistics.unsupportedFrames += 1
-            case .frame(let frame, let stamp, let text): admit(frame, stamp: stamp, text: text)
+            case .frame(let frame, let stamp, let text): admit(frame, stamp: stamp, text: text, sourceLine: sourceLine)
             }
         }
 
-        mutating func admit(_ frame: CANFrame, stamp: Stamp, text: String) {
+        mutating func admit(_ frame: CANFrame, stamp: Stamp, text: String, sourceLine: Int) {
             if statistics.framesRead >= limits.maximumFrames { truncationReasons.append(.frameLimit); return }
             let frameKey = frame.interface + "|" + (frame.isExtended ? "extended:" : "standard:") + String(frame.messageID, radix: 16)
             let inventoryKey = frameKey + "|" + String(frame.payload.count)
@@ -256,14 +326,15 @@ public enum CANLogImporter {
                     }
                     if value.isOutsideDeclaredRange { statistics.outOfRangeObservations += 1 }
                     observations[key, default: []].append(RawObservation(stamp: stamp, timestampText: text,
-                        sourceLine: statistics.linesRead, rawBits: value.rawBits, rawValue: value.rawValue,
+                        sourceLine: sourceLine, rawBits: value.rawBits, rawValue: value.rawValue,
                         value: value.value, enumLabel: value.enumLabel,
                         isOutsideDeclaredRange: value.isOutsideDeclaredRange))
                 }
             }
         }
 
-        mutating func finish(sourceName: String, shouldCancel: @Sendable () -> Bool) throws -> CANRecording {
+        mutating func finish(sourceName: String, startAt start: CANLogPosition, endAt end: CANLogPosition,
+                             shouldCancel: @Sendable () -> Bool) throws -> CANRecording {
             var series = [CANSignalSeries]()
             if let origin = minimumStamp {
                 for key in metadata.keys.sorted() {
@@ -293,7 +364,7 @@ public enum CANLogImporter {
                 startTimestamp: minimumStamp?.approximate, endTimestamp: maximumStamp?.approximate,
                 duration: minimumStamp.flatMap { start in maximumStamp.map { $0.elapsed(since: start) } } ?? 0,
                 series: series, inventory: inventory.values.sorted { $0.id < $1.id },
-                statistics: statistics, truncationReasons: truncationReasons)
+                statistics: statistics, truncationReasons: truncationReasons, startPosition: start, endPosition: end)
         }
     }
 }

@@ -177,6 +177,7 @@ public enum CANImportError: Error, LocalizedError, Equatable {
     case invalidProfile(String)
     case invalidLimits
     case unsupportedFileType
+    case invalidPosition
 
     public var errorDescription: String? {
         switch self {
@@ -184,6 +185,7 @@ public enum CANImportError: Error, LocalizedError, Equatable {
         case .invalidProfile(let reason): return "Invalid CAN profile: \(reason)"
         case .invalidLimits: return "CAN import limits must be positive."
         case .unsupportedFileType: return "Choose a regular CAN log file. Directories, devices, pipes and non-file URLs are not supported."
+        case .invalidPosition: return "The capture no longer contains this section. Open the file again."
         }
     }
 }

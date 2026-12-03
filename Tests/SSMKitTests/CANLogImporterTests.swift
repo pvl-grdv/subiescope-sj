@@ -155,6 +155,69 @@ struct CANLogImporterTests {
         #expect(!exactEOF.isTruncated)
     }
 
+    @Test func successiveWindowsKeepTheRejectedFrameAndOriginalLineNumbers() throws {
+        let data = Data("(1.0) can0 100#01\r\n\r\n(2.0) can0 100#02\r\n(3.0) can0 100#03".utf8)
+        let limits = CANImportLimits(maximumObservations: 1, chunkSize: 40)
+        var position = CANLogPosition.beginning
+        for (index, sourceLine) in [1, 3, 4].enumerated() {
+            let window = try CANLogImporter.read(data: data, profile: profile, startAt: position, limits: limits)
+            #expect(window.series[0].points.map(\.sourceLine) == [sourceLine])
+            #expect(window.series[0].points.map(\.value) == [Double(index + 1)])
+            #expect(window.series[0].points.map(\.timestampText) == ["\(index + 1).0"])
+            #expect(window.statistics.framesRead == 1)
+            if index < 2 {
+                position = try #require(window.nextPosition)
+            } else {
+                #expect(window.nextPosition == nil)
+                #expect(!window.isTruncated)
+            }
+        }
+    }
+
+    @Test func aByteLimitInsideALineResumesAtTheStartOfThatLine() throws {
+        let text = "(1.0) can0 100#01\n(2.0) can0 100#02\n"
+        let data = Data(text.utf8)
+        let limits = CANImportLimits(maximumInputBytes: 25, chunkSize: 9)
+        let first = try CANLogImporter.read(data: data, profile: profile, limits: limits)
+        let next = try #require(first.nextPosition)
+        let second = try CANLogImporter.read(data: data, profile: profile, startAt: next, limits: limits)
+        #expect(second.series[0].points.map(\.sourceLine) == [2])
+        #expect(second.series[0].points.map(\.rawBits) == [2])
+        #expect(second.nextPosition == nil)
+    }
+
+    @Test func rawPagesKeepUnknownFramesAndDistinguishWidthBusAndDLC() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let data = Data("""
+        (1.0) can0 200#A1
+        malformed
+        (1.000000001) can0 00000200#B1
+        (2.0) can0 200#0203
+        (3.0) can1 200#C1
+        (4.0) can0 200#D1
+        (5.0) can0 200#E1
+        """.utf8)
+        try data.write(to: url)
+        let window = try CANLogImporter.read(from: url, profile: profile, limits: .init(maximumFrames: 5))
+        let entry = try #require(window.inventory.first { $0.interface == "can0" && !$0.isExtended && $0.actualDLC == 1 })
+        let first = try CANLogImporter.readRawPage(from: url, entry: entry, through: window.endPosition, pageSize: 1)
+        let second = try CANLogImporter.readRawPage(from: url, entry: entry,
+            startAt: try #require(first.nextPosition), through: window.endPosition, pageSize: 1)
+        #expect(first.frames.map(\.payloadHex) == ["A1"])
+        #expect(second.frames.map(\.payloadHex) == ["D1"])
+        #expect(second.frames.map(\.sourceLine) == [6])
+        #expect(second.nextPosition == nil)
+
+        var frames: [CANRawFrameObservation] = []
+        try CANLogImporter.forEachRawFrame(from: url) { frames.append($0) }
+        #expect(frames.map(\.sourceLine) == [1, 3, 4, 5, 6, 7])
+        #expect(frames[1].frame.isExtended)
+        #expect(frames[1].timestampText == "1.000000001")
+        #expect(frames[2].payloadHex == "0203")
+        #expect(frames.last?.payloadHex == "E1")
+    }
+
     @Test func multiSignalFrameIsAtomicAtObservationBudget() throws {
         let multi = CANDecoderTests.profile([
             .init(id: 0x100, name: "A", dlc: 1, signals: [.init(name: "a", startBit: 0, bitLength: 8)]),
