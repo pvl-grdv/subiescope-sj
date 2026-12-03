@@ -1,17 +1,19 @@
+import Combine
 import SSMKit
 import SwiftUI
 
-/// The connection status at the bottom of the sidebar: a clear badge, a Connect
-/// button when not connected, and a panel with instructions and details.
+/// The adapter picker and connection status in the sidebar.
 struct ConnectionCard: View {
     @Environment(AppModel.self) private var model
     @State private var showingPanel = false
+    @State private var showingOtherAdapters = false
     private let rescan = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
     var body: some View {
         let status = ConnectionStatus(model: model)
         VStack(alignment: .leading, spacing: 10) {
             Button {
+                showingOtherAdapters = false
                 showingPanel.toggle()
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
@@ -32,56 +34,19 @@ struct ConnectionCard: View {
             .buttonStyle(.plain)
             .help("Connection details and instructions")
 
-            if model.isPlayingBack {
-                Button {
-                    model.closePlayback()
-                    Task { await model.connect() }
-                } label: {
-                    Label("Connect to Car", systemImage: "bolt.horizontal.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .help("Stop the playback and show live data from the car")
-                Button("Stop playback") { model.closePlayback() }
-                    .buttonStyle(.link)
-                    .font(.callout)
-            } else if model.connection.isConnected {
-                if model.openPortIsTheCable { OpenPortLinePicker() }
-                HStack {
-                    Button("Details") { showingPanel = true }
-                        .buttonStyle(.link)
-                    Spacer()
-                    Button("Disconnect") { model.disconnect() }
-                        .controlSize(.small)
-                }
-            } else if model.connection == .connecting {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Connecting…").font(.callout)
-                    Spacer()
-                    Button("Cancel") { model.disconnect() }.controlSize(.small)
-                }
-            } else {
-                ConnectionSettings()
-                Button {
-                    Task { await model.connect() }
-                } label: {
-                    Label("Connect", systemImage: "bolt.horizontal.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(model.mode == .obd ? model.selectedAdapterID == nil : model.selectedPortID == nil)
-                .help((model.mode == .obd ? model.selectedAdapterID == nil : model.selectedPortID == nil)
-                      ? "Pick \(model.mode == .obd ? "an adapter" : "a cable") first, or try the demo car" : "Connect to the car (⌘K)")
-                Button {
+            if model.connection == .connecting {
+                ProgressView("Connecting…").controlSize(.small)
+            } else if !model.connection.isConnected {
+                ConnectionSettings {
+                    model.applyChosenMode(.obd)
+                    model.startBLEScan()
+                    showingOtherAdapters = true
                     showingPanel = true
-                } label: {
-                    Label("How to connect", systemImage: "questionmark.circle")
                 }
-                .buttonStyle(.link)
-                .font(.callout)
+            }
+            if model.isPlayingBack {
+                Button("Stop Playback") { model.closePlayback() }
+                    .buttonStyle(.link)
             }
         }
         .padding(12)
@@ -89,7 +54,7 @@ struct ConnectionCard: View {
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(status.color.opacity(0.45), lineWidth: model.connection.isConnected ? 1.5 : 1))
         .popover(isPresented: $showingPanel, arrowEdge: .trailing) {
-            ConnectionPanel(close: { showingPanel = false })
+            ConnectionPanel(showingOtherAdapters: $showingOtherAdapters, close: { showingPanel = false })
                 .environment(model)
         }
         .onReceive(rescan) { _ in
@@ -99,14 +64,18 @@ struct ConnectionCard: View {
     }
 }
 
-/// Adapter and vehicle profile beside Connect.
+/// Adapter and vehicle profile for the next connection.
 struct ConnectionSettings: View {
     @Environment(AppModel.self) private var model
+    let searchBluetooth: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             DevicePicker()
                 .frame(maxWidth: .infinity)
+            Button("Find Bluetooth Adapter…", systemImage: "antenna.radiowaves.left.and.right",
+                   action: searchBluetooth)
+                .buttonStyle(.link)
 
             if model.openPortIsTheCable { OpenPortLinePicker() }
             if model.selectedAdapterID == AppModel.nativeOpenPortID && model.mode == .obd { OpenPortVehiclePicker() }
@@ -155,7 +124,12 @@ struct DevicePicker: View {
                 Text(AppModel.nativeOpenPortLabel).tag(Optional(AppModel.nativeOpenPortID))
             }
             if model.mode == .obd {
-                if let id = model.selectedAdapterID, id != AppModel.nativeOpenPortID, id != AppModel.demoOBDID {
+                let adapters = model.bleAdapters.filter { $0.looksLikeOBD || $0.id == model.selectedAdapterID }
+                ForEach(adapters) { adapter in
+                    Text(adapter.name).tag(Optional(adapter.id))
+                }
+                if let id = model.selectedAdapterID, id != AppModel.nativeOpenPortID, id != AppModel.demoOBDID,
+                   !adapters.contains(where: { $0.id == id }) {
                     Text(model.selectedAdapterLabel).tag(Optional(id))
                 } else if model.selectedAdapterID == nil {
                     Text("Choose an adapter").tag(String?.none)
@@ -346,6 +320,7 @@ struct ConnectionStatus {
 /// Popover with everything about the connection, and the actions to change it.
 struct ConnectionPanel: View {
     @Environment(AppModel.self) private var model
+    @Binding var showingOtherAdapters: Bool
     let close: () -> Void
 
     var body: some View {
@@ -364,7 +339,7 @@ struct ConnectionPanel: View {
                     }
 
                     if model.mode == .obd {
-                        DisclosureGroup("Other adapters") { adapterSection }
+                        DisclosureGroup("Other adapters", isExpanded: $showingOtherAdapters) { adapterSection }
                     }
 
                     // Cable

@@ -64,6 +64,74 @@ public struct SSM4FactoryRead: Identifiable, Sendable {
         return (try decode(reply).value, reply.receivedAt)
     }
 
+    /// The pilot groups only the three reviewed live charging gauges for ECM 12002.
+    /// Their combined request fits a single classic ISO-TP frame.
+    var groupedDID: [UInt8]? {
+        guard endpoint == .engine, definition.protocolName == "subaru-fhican-on-isotp",
+              definition.applicability.ecuIdentifiers == ["12002"],
+              definition.request.count == 3, definition.request.first == 0x22 else { return nil }
+        let did = Array(definition.request.dropFirst())
+        guard definition.responsePrefix == [0x62] + did else { return nil }
+        switch (id, did, definition.exactDataLength) {
+        case ("ssm4.na.forester17my.12002.294", [0x10, 0xB2], 1),
+             ("ssm4.na.forester17my.12002.724", [0x13, 0x21], 2),
+             ("ssm4.na.forester17my.12002.725", [0x13, 0x22], 4):
+            return did
+        default:
+            return nil
+        }
+    }
+
+    /// Nil means that the ECU declined this group or returned a valid subset.
+    /// The session can then schedule each reading individually.
+    static func sampleGroup(_ reads: [Self], using client: DiagnosticOBDClient)
+        throws -> (values: [String: Double], time: Date)? {
+        let identifiers = reads.compactMap(\.groupedDID)
+        guard (2...3).contains(reads.count), identifiers.count == reads.count,
+              Set(identifiers).count == reads.count else {
+            throw DiagnosticTransportError.invalidRequest("A factory group requires two or three distinct qualified engine readings.")
+        }
+
+        let endpoint = DiagnosticEndpoint.engine
+        let reply: DiagnosticReply
+        let data: [UInt8]
+        do {
+            reply = try client.request([0x22] + identifiers.flatMap { $0 }, endpoint: endpoint, timeout: 1)
+            data = try DiagnosticResponse.data(in: reply, endpoint: endpoint, requestService: 0x22,
+                                               positivePrefix: [0x62])
+        } catch DiagnosticTransportError.negativeResponse(service: 0x22, code: let code)
+                    where [0x13, 0x14, 0x31].contains(code) {
+            return nil
+        }
+
+        guard !data.isEmpty else {
+            throw DiagnosticTransportError.malformed("The grouped factory response contained no records.")
+        }
+        var pending = Dictionary(uniqueKeysWithValues: zip(identifiers, reads))
+        var values: [String: Double] = [:]
+        var index = 0
+        while index < data.count {
+            guard data.count - index >= 2 else {
+                throw DiagnosticTransportError.malformed("Truncated identifier in a grouped factory response.")
+            }
+            let did = Array(data[index..<(index + 2)])
+            guard let read = pending.removeValue(forKey: did) else {
+                throw DiagnosticTransportError.malformed("Unknown or repeated identifier in a grouped factory response.")
+            }
+            guard let size = read.definition.exactDataLength, size <= data.count - index - 2 else {
+                throw DiagnosticTransportError.malformed("Truncated value in a grouped factory response.")
+            }
+            let end = index + 2 + size
+            let record = DiagnosticReply(responseID: reply.responseID, payload: [0x62] + data[index..<end],
+                                         receivedAt: reply.receivedAt,
+                                         adapterTimestampMicroseconds: reply.adapterTimestampMicroseconds)
+            values[read.id] = try read.decode(record).value
+            index = end
+        }
+        guard pending.isEmpty else { return nil }
+        return (values, reply.receivedAt)
+    }
+
     public func decode(_ reply: DiagnosticReply) throws -> DiagnosticDecodedSignal {
         _ = try DiagnosticResponse.data(in: reply, endpoint: endpoint, requestService: 0x22,
                                         positivePrefix: definition.responsePrefix)

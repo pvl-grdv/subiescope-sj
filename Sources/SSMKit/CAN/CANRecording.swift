@@ -40,15 +40,32 @@ public struct CANSignalSeries: Sendable, Equatable, Identifiable {
 
     public func snapshot(at elapsedSeconds: TimeInterval) -> CANSignalSnapshot? {
         guard elapsedSeconds.isFinite else { return nil }
+        let end = observationBoundary(at: elapsedSeconds, includingEqual: true)
+        guard end > 0 else { return nil }
+        let point = points[end - 1]
+        return CANSignalSnapshot(seriesID: id, observation: point, age: elapsedSeconds - point.time)
+    }
+
+    /// Move to the nearest distinct observation time on the requested side of the playhead.
+    public func adjacentObservationTime(to elapsedSeconds: TimeInterval, forward: Bool) -> TimeInterval? {
+        guard elapsedSeconds.isFinite else { return nil }
+        let boundary = observationBoundary(at: elapsedSeconds, includingEqual: forward)
+        let index = forward ? boundary : boundary - 1
+        return points.indices.contains(index) ? points[index].time : nil
+    }
+
+    private func observationBoundary(at time: TimeInterval, includingEqual: Bool) -> Int {
         var low = 0, high = points.count
         while low < high {
             let middle = low + (high - low) / 2
-            if points[middle].time <= elapsedSeconds { low = middle + 1 }
-            else { high = middle }
+            let candidate = points[middle].time
+            if candidate < time || (includingEqual && candidate == time) {
+                low = middle + 1
+            } else {
+                high = middle
+            }
         }
-        guard low > 0 else { return nil }
-        let point = points[low - 1]
-        return CANSignalSnapshot(seriesID: id, observation: point, age: elapsedSeconds - point.time)
+        return low
     }
 }
 
@@ -142,6 +159,7 @@ public struct CANRecording: Sendable, Equatable {
     public let profile: CANProfile
     public let startTimestamp: TimeInterval?
     public let endTimestamp: TimeInterval?
+    package let exactTimeBounds: ClosedRange<Decimal>?
     public let duration: TimeInterval
     public let series: [CANSignalSeries]
     public let inventory: [CANInventoryEntry]

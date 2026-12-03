@@ -9,10 +9,11 @@ private enum PlotInsets {
 
 struct LogViewerView: View {
     let playback: LogPlayback
+    var workspace: AppModel? = nil
 
     var body: some View {
         VStack(spacing: 0) {
-            PlaybackControls(playback: playback)
+            PlaybackControls(playback: playback, workspace: workspace)
             if playback.isObservationRecording {
                 Text("Each point is a received measurement. A dash at the cursor means that sample did not include the channel.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -42,9 +43,9 @@ struct LogViewerView: View {
 
 // MARK: - Transport
 
-struct PlaybackControls: View {
-    @Environment(AppModel.self) private var model
+private struct PlaybackControls: View {
     let playback: LogPlayback
+    let workspace: AppModel?
 
     var body: some View {
         @Bindable var playback = playback
@@ -94,18 +95,20 @@ struct PlaybackControls: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Button {
-                model.section = .dashboard
-            } label: {
-                Label("Gauges", systemImage: "gauge.with.dots.needle.67percent")
-            }
-            .help(model.connection.isConnected ? "The dashboard shows live data while connected" : "Watch the playback on the dashboard gauges")
-            .disabled(model.connection.isConnected)
-            Button { model.closePlayback() } label: {
-                Label("Close Log", systemImage: "xmark").labelStyle(.iconOnly)
-            }
+            if let workspace {
+                Button {
+                    workspace.section = .dashboard
+                } label: {
+                    Label("Gauges", systemImage: "gauge.with.dots.needle.67percent")
+                }
+                .help(workspace.connection.isConnected ? "The dashboard shows live data while connected" : "Watch the playback on the dashboard gauges")
+                .disabled(workspace.connection.isConnected)
+                Button { workspace.closePlayback() } label: {
+                    Label("Close Log", systemImage: "xmark").labelStyle(.iconOnly)
+                }
                 .buttonStyle(.borderless)
                 .help("Close this log")
+            }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

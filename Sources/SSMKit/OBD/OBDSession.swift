@@ -49,6 +49,8 @@ public final class OBDSession: @unchecked Sendable {
     private var cycle = 0
     private var nativeNextDue: [UInt8: TimeInterval] = [:]
     private var factoryNextDue: [String: TimeInterval] = [:]
+    private var groupFactoryReads = false
+    private var factoryGroupingDeclined = false
     private var factorySupply = SSM4SupplyMonitor()
     private var unsupportedPIDs = Set<UInt8>()
     private var unsupportedFactoryIDs = Set<String>()
@@ -142,6 +144,7 @@ public final class OBDSession: @unchecked Sendable {
     public func startPolling(items: [PollItem], allParameters: [String: ParameterDefinition],
                              factoryReads: [SSM4FactoryRead] = [],
                              conversionFor: @escaping (ParameterDefinition) -> Conversion? = { $0.conversions.first },
+                             groupFactoryReads: Bool = false,
                              tolerateUnsupportedSelection: Bool = false,
                              resumeAfterBacklog: Bool = false,
                              onUnavailable: @escaping @Sendable (Set<String>) -> Void = { _ in },
@@ -156,6 +159,7 @@ public final class OBDSession: @unchecked Sendable {
             cycle = 0
             nativeNextDue = [:]
             factoryNextDue = [:]
+            self.groupFactoryReads = groupFactoryReads
             factorySupply = SSM4SupplyMonitor()
             lastReplies = [:]
             lastMeasurementTimes = [:]
@@ -229,6 +233,7 @@ public final class OBDSession: @unchecked Sendable {
         let fast = active.filter { !OBDParameters.slowPIDs.contains($0) }
         var due = fast.isEmpty || cycle % 8 == 1 ? active : fast
         var factory: SSM4FactoryRead?
+        var factoryGroup: [SSM4FactoryRead] = []
         if client.stopPollingOnFirstFault {
             let nextPID = active.min(by: {
                 let lhs = nativeNextDue[$0, default: 0], rhs = nativeNextDue[$1, default: 0]
@@ -240,7 +245,8 @@ public final class OBDSession: @unchecked Sendable {
             })
             let pidTime = nextPID.map { nativeNextDue[$0, default: 0] } ?? .infinity
             let factoryTime = nextFactory.map { factoryNextDue[$0.id, default: 0] } ?? .infinity
-            let wait = min(pidTime, factoryTime) - ProcessInfo.processInfo.systemUptime
+            let now = ProcessInfo.processInfo.systemUptime
+            let wait = min(pidTime, factoryTime) - now
             if wait.isFinite, wait > 0 {
                 queue.asyncAfter(deadline: .now() + min(wait, 0.25)) {
                     self.poll(generation: generation, onSample: onSample, onError: onError)
@@ -251,16 +257,40 @@ public final class OBDSession: @unchecked Sendable {
             // every PID has been read, and one-off operations run between individual requests.
             factory = factoryTime < pidTime ? nextFactory : nil
             due = factory == nil ? nextPID.map { [$0] } ?? [] : []
+            if groupFactoryReads, !factoryGroupingDeclined, factory?.groupedDID != nil {
+                factoryGroup = plan.factoryReads.filter {
+                    $0.groupedDID != nil && (factoryNextDue[$0.id] ?? 0) <= now
+                }.sorted { $0.id < $1.id }
+            }
         }
         do {
             if let factory, let native = client as? DiagnosticOBDClient {
                 try factorySupply.check(native.identificationVoltage())
-                let reading = try factory.sample(using: native)
-                factoryNextDue[factory.id] = ProcessInfo.processInfo.systemUptime + 2
+                let readings: (values: [String: Double], time: Date)
+                let completed: [SSM4FactoryRead]
+                if factoryGroup.count > 1 {
+                    guard let grouped = try SSM4FactoryRead.sampleGroup(factoryGroup, using: native) else {
+                        factoryGroupingDeclined = true
+                        DiagnosticLog.shared.info("obd", "The ECM declined grouped factory reads. Returning to single readings.")
+                        queue.async { self.poll(generation: generation, onSample: onSample, onError: onError) }
+                        return
+                    }
+                    readings = grouped
+                    completed = factoryGroup
+                } else {
+                    let single = try factory.sample(using: native)
+                    readings = (single.value.map { [factory.id: $0] } ?? [:], single.time)
+                    completed = [factory]
+                }
+                let nextDue = ProcessInfo.processInfo.systemUptime + 2
+                var measurementTimes: [String: Date] = [:]
+                for read in completed {
+                    factoryNextDue[read.id] = nextDue
+                    measurementTimes[read.id] = readings.time
+                }
                 statsSamples += 1
-                let values = reading.value.map { [factory.id: $0] } ?? [:]
-                onSample(Sample(time: reading.time, values: values, roundTrip: Date().timeIntervalSince(started),
-                                measurementTimes: [factory.id: reading.time]))
+                onSample(Sample(time: readings.time, values: readings.values, roundTrip: Date().timeIntervalSince(started),
+                                measurementTimes: measurementTimes))
                 logStatsIfDue()
                 queue.async { self.poll(generation: generation, onSample: onSample, onError: onError) }
                 return
@@ -326,7 +356,7 @@ public final class OBDSession: @unchecked Sendable {
             // Keep unrelated gauges running, but never swallow a timeout or a transport fault.
             if let reportUnavailable, case let DiagnosticTransportError.negativeResponse(service, code) = error,
                [0x11, 0x12, 0x31].contains(code) {
-                if service == 0x22, let factory {
+                if service == 0x22, let factory, factoryGroup.count < 2 {
                     unsupportedFactoryIDs.insert(factory.id)
                     self.plan?.factoryReads.removeAll { $0.id == factory.id }
                     reportUnavailable([factory.id])

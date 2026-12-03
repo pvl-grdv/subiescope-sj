@@ -161,6 +161,7 @@ public enum CANLogImporter {
         }
 
         var approximate: Double { Double(seconds) + Double(nanoseconds) / 1_000_000_000 }
+        var exact: Decimal { Decimal(seconds) + Decimal(nanoseconds) / 1_000_000_000 }
         func elapsed(since origin: Stamp) -> Double {
             Double(seconds - origin.seconds) + Double(nanoseconds - origin.nanoseconds) / 1_000_000_000
         }
@@ -362,6 +363,7 @@ public enum CANLogImporter {
             }
             return CANRecording(sourceName: sourceName, profile: profile,
                 startTimestamp: minimumStamp?.approximate, endTimestamp: maximumStamp?.approximate,
+                exactTimeBounds: minimumStamp.flatMap { start in maximumStamp.map { start.exact...$0.exact } },
                 duration: minimumStamp.flatMap { start in maximumStamp.map { $0.elapsed(since: start) } } ?? 0,
                 series: series, inventory: inventory.values.sorted { $0.id < $1.id },
                 statistics: statistics, truncationReasons: truncationReasons, startPosition: start, endPosition: end)

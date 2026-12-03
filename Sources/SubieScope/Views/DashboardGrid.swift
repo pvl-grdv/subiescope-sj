@@ -72,6 +72,8 @@ struct DashboardGridLayout: Layout {
 // MARK: - Tile
 
 struct GaugeTile: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityShowBorders) private var showBorders
     let parameter: ParameterDefinition
     let config: TileConfig
     var showsMenu = true
@@ -102,7 +104,13 @@ struct GaugeTile: View {
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator.opacity(0.5)))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator.opacity(showBorders ? 1 : 0.5)))
+        .focusable(interactions: .edit)
+        .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
+            guard showsMenu, press.modifiers == .option else { return .ignored }
+            model.moveDashboardTile(parameter.id, by: press.key == .leftArrow ? -1 : 1)
+            return .handled
+        }
     }
 }
 
@@ -191,6 +199,12 @@ private struct GaugeTileReadout: View {
         .accessibilityActions {
             if hasScale {
                 Button("Reset Minimum and Maximum") { model.resetExtremes(for: parameter.id) }
+            }
+            if model.dashboardMove(parameter.id, by: -1) != nil {
+                Button("Move Gauge Earlier") { model.moveDashboardTile(parameter.id, by: -1) }
+            }
+            if model.dashboardMove(parameter.id, by: 1) != nil {
+                Button("Move Gauge Later") { model.moveDashboardTile(parameter.id, by: 1) }
             }
         }
     }

@@ -298,6 +298,12 @@ final class AppModel {
     var parametersByID: [String: ParameterDefinition] = [:]
     var codeDefinitions: [DiagnosticCodeDefinition] = []
     var ssm4LoggerReads: [String: SSM4FactoryRead] = [:]
+    var groupFactoryReads = UserDefaults.standard.bool(forKey: "groupFactoryReads") {
+        didSet {
+            UserDefaults.standard.set(groupFactoryReads, forKey: "groupFactoryReads")
+            selectionChanged()
+        }
+    }
 
     // MARK: Selection (persisted)
     var loggedIDs: Set<String> = [] { didSet { persistSelection(); selectionChanged() } }
@@ -1391,40 +1397,71 @@ final class AppModel {
 
     var playback: LogPlayback?
     var playbackError: String?
+    @ObservationIgnored private var playbackLoadID = UUID()
+    #if os(macOS)
+    var selectedCANCapture: URL?
+    @ObservationIgnored var recordingOpenTask: Task<Void, Never>?
+    #endif
 
     /// The dashboard and trends show the open log instead of live data (only while offline).
     var isPlayingBack: Bool { playback != nil && !connection.isConnected }
 
+    func dashboardTileID(for savedID: String) -> String? {
+        parametersByID[savedID] == nil ? equivalentID(for: savedID) : savedID
+    }
+
+    var savedVisibleDashboardIDs: [String] {
+        var seen: Set<String> = []
+        return dashboardIDs.compactMap { id in
+            guard let match = dashboardTileID(for: id), seen.insert(match).inserted else { return nil }
+            return match
+        }
+    }
+
     /// Dashboard gauges to show: the saved ones that exist, or the log's first columns.
     var visibleDashboardIDs: [String] {
-        var existing: [String] = []
-        for id in dashboardIDs {
-            guard let match = parametersByID[id] != nil ? id : equivalentID(for: id) else { continue }
-            if !existing.contains(match) { existing.append(match) }
-        }
+        let existing = savedVisibleDashboardIDs
         if isPlayingBack && existing.isEmpty, let playback {
             return Array(playback.parameters.filter { $0.kind != .switchBit }.prefix(9).map(\.id))
         }
         return existing
     }
 
+    /// Loads an independent viewer without modifying the connection, dashboard, or other playheads.
+    func makeLogPlayback(_ url: URL) async throws -> LogPlayback? {
+        let log = try await Task.detached {
+            #if os(macOS)
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            #endif
+            return try RecordedLog.load(url)
+        }.value
+        try Task.checkCancellation()
+        guard log.rowCount > 0, !log.columns.isEmpty else { return nil }
+        var all = (definitions?.parameterSet(for: nil).parameters ?? []) + [AEMWideband.definition]
+        if log.observationRows {
+            all = OBDParameters.allParameters + ssm4LoggerReads.values.map(\.loggerParameter) + all
+        }
+        return LogPlayback(url: url, log: log, definitions: all)
+    }
+
     func openLog(_ url: URL) async {
+        guard !Task.isCancelled else { return }
         #if os(macOS)
         diagnosticWorkspace.navigation.showingSnapshots = false
+        selectedCANCapture = nil
         #endif
         if playback?.url == url { return }
         closePlayback()
+        let loadID = playbackLoadID
         do {
-            let log = try await Task.detached { try RecordedLog.load(url) }.value
-            guard log.rowCount > 0, !log.columns.isEmpty else {
+            let loaded = try await makeLogPlayback(url)
+            guard loadID == playbackLoadID, !Task.isCancelled else { return }
+            guard let playback = loaded else {
                 playbackError = "\(url.lastPathComponent) contains no log rows."
                 return
             }
-            var all = (definitions?.parameterSet(for: nil).parameters ?? []) + [AEMWideband.definition]
-            if log.observationRows {
-                all = OBDParameters.allParameters + ssm4LoggerReads.values.map(\.loggerParameter) + all
-            }
-            let playback = LogPlayback(url: url, log: log, definitions: all)
+            let log = playback.log
             playback.onPlayhead = { [weak self] t in self?.applyPlayback(at: t) }
             self.playback = playback
             lastPlaybackRow = -1
@@ -1435,11 +1472,14 @@ final class AppModel {
             }
             self.log("Opened \(url.lastPathComponent): \(log.rowCount) rows, \(log.columns.count) columns")
         } catch {
+            guard loadID == playbackLoadID, !Task.isCancelled else { return }
             playbackError = "Could not open \(url.lastPathComponent): \(error.localizedDescription)"
         }
     }
 
     func closePlayback() {
+        playbackLoadID = UUID()
+        playbackError = nil
         guard let playback else { return }
         playback.pause()
         self.playback = nil

@@ -42,19 +42,19 @@ extension RecordingCommand {
         let canID: String
         let signal: String
         let unit: String
-        let samples: Int
-        let minimum: Double
-        let minimumTimestamp: String
-        let maximum: Double
-        let maximumTimestamp: String
+        var samples: Int
+        var minimum: Double
+        var minimumTimestamp: String
+        var maximum: Double
+        var maximumTimestamp: String
 
         init?(_ channel: ObservedSeries) {
             let series = channel.series
             guard let first = series.points.first else { return nil }
             var low = first, high = first
-            for observation in series.points.dropFirst() {
-                if observation.value < low.value { low = observation }
-                if observation.value > high.value { high = observation }
+            for point in series.points.dropFirst() {
+                if point.value < low.value { low = point }
+                if point.value > high.value { high = point }
             }
             interface = series.interface
             canID = channel.canID
@@ -65,6 +65,57 @@ extension RecordingCommand {
             minimumTimestamp = low.timestampText
             maximum = high.value
             maximumTimestamp = high.timestampText
+        }
+
+        mutating func merge(_ other: SignalRange) {
+            samples += other.samples
+            if other.minimum < minimum || (other.minimum == minimum && earlier(other.minimumTimestamp, than: minimumTimestamp)) {
+                minimum = other.minimum
+                minimumTimestamp = other.minimumTimestamp
+            }
+            if other.maximum > maximum || (other.maximum == maximum && earlier(other.maximumTimestamp, than: maximumTimestamp)) {
+                maximum = other.maximum
+                maximumTimestamp = other.maximumTimestamp
+            }
+        }
+
+        private func earlier(_ timestamp: String, than other: String) -> Bool {
+            guard timestamp != other,
+                  let lhs = Decimal(string: timestamp, locale: Locale(identifier: "en_US_POSIX")),
+                  let rhs = Decimal(string: other, locale: Locale(identifier: "en_US_POSIX")) else { return false }
+            return lhs < rhs
+        }
+    }
+
+    private struct CANScan {
+        var framesRead = 0
+        var malformedLines = 0
+        var unsupportedFrames = 0
+        var dlcMismatchFrames = 0
+        var windows = 0
+        private var bounds: ClosedRange<Decimal>?
+        private var windowDuration = 0.0
+
+        var duration: Double {
+            guard windows > 1, let bounds else { return windowDuration }
+            return NSDecimalNumber(decimal: bounds.upperBound - bounds.lowerBound).doubleValue
+        }
+
+        mutating func include(_ recording: CANRecording) {
+            let stats = recording.statistics
+            framesRead += stats.framesRead
+            malformedLines += stats.malformedLines
+            unsupportedFrames += stats.unsupportedFrames
+            dlcMismatchFrames += stats.dlcMismatchFrames
+            windows += 1
+            windowDuration = recording.duration
+            if let window = recording.exactTimeBounds {
+                if let bounds {
+                    self.bounds = min(bounds.lowerBound, window.lowerBound)...max(bounds.upperBound, window.upperBound)
+                } else {
+                    bounds = window
+                }
+            }
         }
     }
 
@@ -88,34 +139,58 @@ extension RecordingCommand {
         let flags = Array(arguments.dropFirst())
         guard flags.isEmpty || flags == ["--json"] || flags == ["--csv"] else { fail(selection.usage) }
 
-        let recording = try CANLogImporter.read(from: URL(fileURLWithPath: path), profile: CANProfile.foresterSJ())
-        let stats = recording.statistics
-        guard !recording.isTruncated else {
-            let limits = recording.truncationReasons.map(\.rawValue).joined(separator: ", ")
-            fail("CAN import reached \(limits) after \(stats.framesRead) frames; split the recording and retry.")
+        let url = URL(fileURLWithPath: path)
+        let profile = try CANProfile.foresterSJ()
+        let csv = flags == ["--csv"]
+        var start = CANLogPosition.beginning
+        var scan = CANScan()
+        var rangesByID = [String: SignalRange]()
+        var wroteCSVHeader = false
+        while true {
+            let recording = try CANLogImporter.read(from: url, profile: profile, startAt: start)
+            scan.include(recording)
+            let channels = recording.series.compactMap { series in
+                selection.unit(for: series).map { ObservedSeries(series: series, unit: $0) }
+            }
+            if csv {
+                if !channels.isEmpty {
+                    if !wroteCSVHeader {
+                        print("timestamp,source_line,interface,can_id,signal,unit,value")
+                        wroteCSVHeader = true
+                    }
+                    printCANCSV(channels)
+                }
+            } else {
+                for channel in channels {
+                    guard let range = SignalRange(channel) else { continue }
+                    let id = channel.series.id
+                    if rangesByID[id] == nil { rangesByID[id] = range }
+                    else { rangesByID[id]?.merge(range) }
+                }
+            }
+            guard recording.isTruncated else { break }
+            guard let next = recording.nextPosition else {
+                let limits = recording.truncationReasons.map(\.rawValue).joined(separator: ", ")
+                fail("CAN import could not continue at source line \(recording.endPosition.precedingLines) (\(limits)).")
+            }
+            start = next
         }
-        let channels = recording.series.compactMap { series in
-            selection.unit(for: series).map { ObservedSeries(series: series, unit: $0) }
+        let skipped = "\(scan.malformedLines) malformed lines, \(scan.unsupportedFrames) unsupported frames, \(scan.dlcMismatchFrames) frames with unexpected length"
+        guard wroteCSVHeader || !rangesByID.isEmpty else {
+            fail("no matching Forester SJ \(selection.rawValue) signals in \(scan.framesRead) CAN frames (\(skipped)). Expected timestamped classic candump.")
         }
-        let skipped = "\(stats.malformedLines) malformed lines, \(stats.unsupportedFrames) unsupported frames, \(stats.dlcMismatchFrames) frames with unexpected length"
-        guard !channels.isEmpty else {
-            fail("no matching Forester SJ \(selection.rawValue) signals in \(stats.framesRead) CAN frames (\(skipped)). Expected timestamped classic candump.")
-        }
-        if stats.malformedLines + stats.unsupportedFrames + stats.dlcMismatchFrames > 0 {
+        if scan.malformedLines + scan.unsupportedFrames + scan.dlcMismatchFrames > 0 {
             FileHandle.standardError.write(Data("Skipped \(skipped).\n".utf8))
         }
-        if flags == ["--csv"] {
-            printCANCSV(channels)
-            return
-        }
-        let ranges = channels.compactMap(SignalRange.init)
+        if csv { return }
+        let ranges = rangesByID.sorted(by: { $0.key < $1.key }).map(\.value)
         if flags == ["--json"] {
-            try printJSON(CANSummary(profileID: recording.profile.id, framesRead: stats.framesRead,
-                                         durationSeconds: recording.duration, malformedLines: stats.malformedLines,
-                                         unsupportedFrames: stats.unsupportedFrames, dlcMismatchFrames: stats.dlcMismatchFrames,
+            try printJSON(CANSummary(profileID: profile.id, framesRead: scan.framesRead,
+                                         durationSeconds: scan.duration, malformedLines: scan.malformedLines,
+                                         unsupportedFrames: scan.unsupportedFrames, dlcMismatchFrames: scan.dlcMismatchFrames,
                                          channels: ranges))
         } else {
-            print("\(stats.framesRead) CAN frames in \(recording.duration) s")
+            print("\(scan.framesRead) CAN frames in \(scan.duration) s")
             print("Interface\tCAN ID\tSignal\tUnit\tSamples\tMin\tFirst min at\tMax\tFirst max at")
             for row in ranges {
                 print("\(row.interface)\t\(row.canID)\t\(row.signal)\t\(row.unit)\t\(row.samples)\t\(row.minimum)\t\(row.minimumTimestamp)\t\(row.maximum)\t\(row.maximumTimestamp)")
@@ -141,7 +216,6 @@ extension RecordingCommand {
             if left.sourceLine != right.sourceLine { return left.sourceLine < right.sourceLine }
             return lhs.channel < rhs.channel
         }
-        print("timestamp,source_line,interface,can_id,signal,unit,value")
         for index in indexes {
             let channel = channels[index.channel]
             let point = channel.series.points[index.point]

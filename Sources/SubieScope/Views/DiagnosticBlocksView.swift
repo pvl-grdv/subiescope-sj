@@ -32,7 +32,7 @@ struct DiagnosticBlocksView: View {
             .frame(maxWidth: 390)
 
             switch state.page {
-            case .catalog: catalogBody
+            case .catalog: catalogBody.searchable(text: $state.query, prompt: "Search parameters by name or identifier")
             case .results: resultsBody
             case .vehicle: ECUInfoView()
             }
@@ -101,8 +101,12 @@ struct DiagnosticBlocksView: View {
     private var connectionHelp: String {
         if workspace.isShowingSaved { return "Viewing a saved snapshot." }
         if selection?.installation == nil { return "Imported catalog · Reference information only." }
-        if !source.matchesVIN(model.obdInfo?.vin) { return "The connected VIN does not match this profile." }
-        if !canRead { return "Connect with OpenPort 2.0 to identify the vehicle's control units." }
+        if !model.connection.isConnected { return "Offline catalog. Connect with OpenPort 2.0 for live identification." }
+        if model.mode != .obd || model.selectedAdapterID != AppModel.nativeOpenPortID {
+            return "The factory catalog is available. Select OpenPort 2.0 for live identification."
+        }
+        if !source.matchesVIN(model.obdInfo?.vin) { return "Check the vehicle profile against the connected vehicle." }
+        if !canRead { return "Live identification is currently unavailable." }
         return "Identify the installed control units, or browse the factory catalog."
     }
 
@@ -231,7 +235,6 @@ struct DiagnosticBlocksView: View {
             return ParameterRow(id: offset, value: parameter)
         }
         return VStack(alignment: .leading, spacing: 7) {
-            TextField("Search parameters by name or identifier", text: $state.query)
             Table(rows, selection: $state.selectedParameter) {
                 TableColumn("Channel", value: \.value.channelID).width(58)
                 TableColumn("ID", value: \.value.pid).width(72)

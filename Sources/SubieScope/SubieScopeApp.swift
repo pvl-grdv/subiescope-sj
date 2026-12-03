@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct SubieScopeApp: App {
     @Environment(\.locale) private var locale
+    @Environment(\.openWindow) private var openWindow
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.shared
 
@@ -36,14 +37,19 @@ struct SubieScopeApp: App {
                 Button("Buy Me a Coffee ☕︎") { NSWorkspace.shared.open(About.coffeeURL) }
             }
             CommandGroup(replacing: .newItem) {
-                Button("Open Log…") { openLogPanel(model) }
+                Button("Open Recording…") { openLogPanel(model) }
                     .keyboardShortcut("o", modifiers: [.command])
+                Button("Open Recording in New Window…") {
+                    if let url = chooseRecording(in: model.logsFolder) {
+                        openWindow(id: "recording", value: url)
+                    }
+                }
+                .keyboardShortcut("o", modifiers: [.command, .shift])
             }
             CommandMenu("Car") {
-                Button(model.connection == .connecting ? "Cancel Connection" : (model.connection.isConnected ? "Disconnect" : "Connect")) {
-                    if model.connection.isConnected || model.connection == .connecting { model.disconnect() } else { Task { await model.connect() } }
-                }
-                .keyboardShortcut("k", modifiers: [.command])
+                ConnectionActionButton()
+                    .environment(model)
+                    .keyboardShortcut("k", modifiers: [.command])
                 Button(model.isRecording ? "Stop Recording" : "Start Recording") { model.toggleRecording() }
                     .keyboardShortcut("r", modifiers: [.command])
                     .disabled(!model.isRecording && !model.canStartRecording)
@@ -73,6 +79,15 @@ struct SubieScopeApp: App {
                 }
             }
         }
+
+        WindowGroup("Recording", id: "recording", for: URL.self) { $url in
+            RecordingWindowView(url: url, workspace: model)
+                .frame(minWidth: 700, minHeight: 500)
+        }
+        .defaultSize(width: 900, height: 680)
+        .defaultLaunchBehavior(.suppressed)
+        .windowToolbarStyle(.unified)
+        .commandsRemoved()
 
         Settings {
             SettingsView()
@@ -117,12 +132,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DiagnosticLog.shared.markCleanExit()
     }
 
-    /// CSV logs opened from Finder ("Open With > SubieScope") or dropped on the Dock icon.
+    /// Recordings opened from Finder or dropped on the Dock icon.
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard let url = urls.first(where: { $0.pathExtension.lowercased() == "csv" }) else { return }
-        Task { @MainActor in
-            AppModel.shared.section = .logs
-            await AppModel.shared.openLog(url)
-        }
+        guard let url = urls.first(where: { RecordingFormat(url: $0) != nil }) else { return }
+        Task { @MainActor in openRecording(url, in: AppModel.shared) }
     }
 }

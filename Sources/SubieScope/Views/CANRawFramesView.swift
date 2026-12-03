@@ -8,7 +8,7 @@ struct CANRawFramesView: View {
     let start: CANLogPosition
     let end: CANLogPosition
 
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     @State private var history: [CANLogPosition] = []
     @State private var page: CANRawFramePage?
     @State private var byteIndex = 0
@@ -25,7 +25,8 @@ struct CANRawFramesView: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Back to Frame Inventory", systemImage: "chevron.left", action: close)
+                    .keyboardShortcut(.cancelAction)
             }
             if let page {
                 bytePlot(page)
@@ -57,7 +58,6 @@ struct CANRawFramesView: View {
             }
         }
         .padding()
-        .frame(minWidth: 620, minHeight: 440)
         .task(id: position) { await read(at: position) }
     }
 

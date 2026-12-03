@@ -174,9 +174,13 @@ struct SettingsView: View {
                         }
                     }
                     .disabled(ssm4Source.isLoading || (ssm4Source.selection != nil && ssm4Source.selection?.installation == nil))
+                    Toggle("Group engine charging readings (experimental)", isOn: $model.groupFactoryReads)
+                    Text("With OpenPort, selected factory battery voltage, battery current and alternator duty can share one request. SubieScope returns to individual reads if the engine ECU declines the group.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     if ssm4Source.isLoading { ProgressView("Reading SSM4 data…") }
                     if let message = ssm4Source.message { Text(message).foregroundStyle(.secondary) }
-                    Text("Choose a decoded SSM4 folder, its VehicleSystem.xml with the accompanying regional tables, or an exported JSON catalog.")
+                    Text("Standard OBD-II readings and the built-in Forester CAN gauges work without SSM4 files. Load a decoded SSM4 folder or its VehicleSystem.xml for factory definitions and live factory reads through OpenPort. An exported JSON catalog provides the offline reference.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

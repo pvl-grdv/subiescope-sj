@@ -153,6 +153,12 @@ final class CANCaptureModel {
         isPreparingExport = false
     }
 
+    func stepToObservation(forward: Bool) {
+        guard let time = selectedSeries?.adjacentObservationTime(to: playhead, forward: forward) else { return }
+        pausePlayback()
+        playhead = time
+    }
+
     func togglePlayback() {
         if isPlaying {
             pausePlayback()
@@ -213,7 +219,8 @@ final class CANCaptureModel {
         isPreparingChart = true
         chartTask = Task { [weak self] in
             let worker = Task.detached(priority: .userInitiated) {
-                Self.plotPreview(series.points, maximum: 2_000)
+                Self.plotPreview(series.points, maximum: 2_000,
+                                 signalName: series.signal.name, unit: series.signal.unit)
             }
             let points = await withTaskCancellationHandler {
                 await worker.value
@@ -255,12 +262,18 @@ final class CANCaptureModel {
         }
     }
 
-    /// First/last and each bucket's actual extrema retain real observation identities and times.
+    /// Keep the first and last observations and each bucket's actual extrema with their original times.
     /// This is only a bounded chart preview; snapshots and export use the complete retained series.
-    nonisolated private static func plotPreview(_ points: [CANObservation], maximum: Int) -> [CANPlotObservation] {
+    nonisolated private static func plotPreview(
+        _ points: [CANObservation], maximum: Int, signalName: String, unit: String?
+    ) -> [CANPlotObservation] {
         func item(_ index: Int) -> CANPlotObservation {
-            .init(id: index, time: points[index].time, value: points[index].value,
-                  timeLabel: canTime(points[index].time), valueLabel: canValue(points[index].value))
+            let point = points[index]
+            return CANPlotObservation(
+                time: point.time, value: point.value,
+                accessibilityLabel: "\(signalName) at \(canTime(point.time))",
+                accessibilityValue: "\(canValue(point.value)) \(unit ?? "")"
+            )
         }
         guard points.count > maximum else { return points.indices.map(item) }
         let buckets = max(1, (maximum - 2) / 2)
@@ -363,12 +376,11 @@ struct CANCaptureSource: Sendable {
     }
 }
 
-struct CANPlotObservation: Identifiable, Sendable {
-    let id: Int
+struct CANPlotObservation: Sendable {
     let time: Double
     let value: Double
-    let timeLabel: String
-    let valueLabel: String
+    let accessibilityLabel: String
+    let accessibilityValue: String
 }
 
 struct CANObservationsDocument: FileDocument {

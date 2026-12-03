@@ -392,6 +392,66 @@ struct J2534HelperProcessTests {
         _ = try await session.run { _ in true }
     }
 
+    enum FactoryGroupResult: CaseIterable {
+        case accepted, declined, disabled
+    }
+
+    @Test(arguments: FactoryGroupResult.allCases)
+    func pollingGroupsQualifiedFactoryReadsOrReturnsToSingles(_ result: FactoryGroupResult) async throws {
+        let alternator = SSM4FactoryRead.chargingFixture(0x10B2)
+        let battery = SSM4FactoryRead.chargingFixture(0x1321)
+        let reads = [alternator, battery]
+        let items = reads.map { PollItem(parameter: $0.loggerParameter, conversion: $0.loggerParameter.conversions[0]) }
+        let groupReply: [UInt8] = result == .declined
+            ? [0x7F, 0x22, 0x31] : [0x62, 0x10, 0xB2, 0x32, 0x13, 0x21, 0x32, 0xC8]
+        var body = try HelperProcessFixture.command(events: [opened()])
+        var nextID: UInt64 = 2
+        if result != .disabled {
+            body += try HelperProcessFixture.command(events: [.init(id: nextID, kind: "voltage", millivolts: 12_456)])
+            body += try HelperProcessFixture.command(events: [response(id: nextID + 1, payload: groupReply)])
+            nextID += 2
+        }
+        if result != .accepted {
+            body += try HelperProcessFixture.command(events: [.init(id: nextID, kind: "voltage", millivolts: 12_456)])
+            body += try HelperProcessFixture.command(events: [response(id: nextID + 1, payload: [0x62, 0x10, 0xB2, 0x32])])
+            body += try HelperProcessFixture.command(events: [.init(id: nextID + 2, kind: "voltage", millivolts: 12_456)])
+            body += try HelperProcessFixture.command(events: [response(id: nextID + 3, payload: [0x62, 0x13, 0x21, 0x32, 0xC8])])
+            nextID += 4
+        }
+        body += try HelperProcessFixture.command(events: [.init(id: nextID, kind: "closed")])
+        let fixture = try HelperProcessFixture(body: body)
+        defer { fixture.cleanup() }
+        let session = OBDSession(client: DiagnosticOBDClient(transport: fixture.transport, minimumRequestInterval: 0))
+        _ = try await session.run { try $0.start() }
+        let observed = NativePollingObservation()
+        session.startPolling(items: items, allParameters: [:], factoryReads: reads,
+                             groupFactoryReads: result != .disabled,
+                             onSample: { observed.add($0) }, onError: { observed.fail($0, fatal: $1) })
+        let expected = result == .accepted ? 1 : 2
+        let deadline = ProcessInfo.processInfo.systemUptime + 1.5
+        while observed.samples.count < expected && observed.errors.isEmpty && ProcessInfo.processInfo.systemUptime < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        session.close()
+        _ = try await session.run { _ in true }
+
+        #expect(observed.errors.isEmpty)
+        let groupedRequest: [UInt8] = [0x22, 0x10, 0xB2, 0x13, 0x21]
+        let singleRequests = [alternator.definition.request, battery.definition.request]
+        let payloads = try fixture.capturedCommands().compactMap(\.payload)
+        switch result {
+        case .accepted:
+            #expect(payloads == [groupedRequest])
+            let sample = try #require(observed.samples.first)
+            #expect(observed.samples.count == 1)
+            #expect(sample.values == [alternator.id: 50, battery.id: 13])
+            #expect(sample.measurementTimes == [alternator.id: sample.time, battery.id: sample.time])
+        case .declined, .disabled:
+            #expect(payloads == (result == .declined ? [groupedRequest] + singleRequests : singleRequests))
+            #expect(observed.samples.map(\.values) == [[alternator.id: 50], [battery.id: 13]])
+        }
+    }
+
     @Test(arguments: [UInt8(0x50), UInt8(0xFF)])
     func factoryChannelSharesStandardPollingAndWritesSparseCSV(rawTemperature: UInt8) async throws {
         let endpoint = DiagnosticEndpoint(requestID: 0x7E1, responseID: 0x7E9)

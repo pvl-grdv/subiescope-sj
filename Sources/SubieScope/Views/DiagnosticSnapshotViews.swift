@@ -40,8 +40,10 @@ struct DiagnosticSnapshotHeader: View {
     }
 
     private func status(_ snapshot: DiagnosticSnapshot) -> String {
-        if workspace.isShowingSaved { return "Saved snapshot" }
-        return workspace.isCurrent(snapshot, model: model) ? "Current session" : "Last session"
+        let russian = locale.language.languageCode?.identifier == "ru"
+        if workspace.isShowingSaved { return russian ? "Сохранённый снимок" : "Saved Snapshot" }
+        if workspace.isCurrent(snapshot, model: model) { return russian ? "Текущий сеанс" : "Current Session" }
+        return russian ? "Последний сеанс" : "Last Session"
     }
 }
 

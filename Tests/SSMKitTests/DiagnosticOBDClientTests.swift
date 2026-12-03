@@ -18,6 +18,54 @@ struct DiagnosticOBDClientTests {
                                  receivedAt: Date(timeIntervalSince1970: time)))
     }
 
+    @Test func factoryGroupUsesOneExchangeAndTracksReorderedDIDsByIdentifier() throws {
+        let reads = [SSM4FactoryRead.chargingFixture(0x1321), .chargingFixture(0x10B2), .chargingFixture(0x1322)]
+        let (client, transport) = try make([reply([
+            0x62, 0x10, 0xB2, 0x32, 0x13, 0x22, 0x00, 0x1E, 0x70, 0xF8, 0x13, 0x21, 0x32, 0xC8
+        ])])
+        let response = try SSM4FactoryRead.sampleGroup(reads, using: client)
+        let sample = try #require(response)
+        #expect(sample.time == Date(timeIntervalSince1970: 1_000))
+        #expect(sample.values[reads[0].id] == 13)
+        #expect(sample.values[reads[1].id] == 50)
+        #expect(sample.values[reads[2].id] == -5)
+        #expect(transport.requests.map(\.payload) == [[0x22, 0x13, 0x21, 0x10, 0xB2, 0x13, 0x22]])
+        #expect(transport.requests.first?.endpoint == .engine)
+    }
+
+    @Test(arguments: [[UInt8(0x7F), 0x22, 0x13], [UInt8(0x7F), 0x22, 0x14],
+                      [UInt8(0x7F), 0x22, 0x31], [UInt8(0x62), 0x10, 0xB2, 0x47]])
+    func explicitGroupRefusalOrMissingDIDDoesNotPublishPartialValues(payload: [UInt8]) throws {
+        let reads = [SSM4FactoryRead.chargingFixture(0x1321), .chargingFixture(0x10B2)]
+        let (client, transport) = try make([reply(payload)])
+        #expect(try SSM4FactoryRead.sampleGroup(reads, using: client) == nil)
+        #expect(transport.requests.count == 1)
+    }
+
+    @Test(arguments: [[UInt8(0x62)], [UInt8(0x62), 0x13, 0x21, 0x38],
+                      [UInt8(0x62), 0x10, 0xB2, 0x47, 0x10, 0xB2, 0x48],
+                      [UInt8(0x62), 0x10, 0xB2, 0x47, 0x99, 0x99, 0x00],
+                      [UInt8(0x62), 0x13, 0x21, 0x38, 0x07, 0x10, 0xB2, 0x47, 0x00]])
+    func malformedFactoryGroupFailsWithoutAnotherExchange(payload: [UInt8]) throws {
+        let reads = [SSM4FactoryRead.chargingFixture(0x1321), .chargingFixture(0x10B2)]
+        let (client, transport) = try make([reply(payload)])
+        #expect(throws: DiagnosticTransportError.self) { try SSM4FactoryRead.sampleGroup(reads, using: client) }
+        #expect(transport.requests.count == 1)
+    }
+
+    @Test func factoryGroupDoesNotRetryATimeoutOrAcceptDuplicateRequests() throws {
+        let alternator = SSM4FactoryRead.chargingFixture(0x10B2)
+        let battery = SSM4FactoryRead.chargingFixture(0x1321)
+        let timeout = DiagnosticTransportError.timeout("synthetic")
+        let (client, transport) = try make([.failure(timeout)])
+        #expect(throws: DiagnosticTransportError.self) {
+            try SSM4FactoryRead.sampleGroup([alternator, alternator], using: client)
+        }
+        #expect(transport.requests.isEmpty)
+        #expect(throws: timeout) { try SSM4FactoryRead.sampleGroup([alternator, battery], using: client) }
+        #expect(transport.requests.count == 1)
+    }
+
     @Test func startupOpensTransportWithoutSendingProbesAndCloseIsExplicit() throws {
         let (client, transport) = try make([])
         #expect(transport.openCount == 1)
@@ -387,6 +435,29 @@ struct DiagnosticOBDClientTests {
         _ = try client.readPIDs([5, 7])
         #expect(transport.requests.count == 2)
         #expect(transport.requests[1].monotonicTime - firstWrite >= interval)
+    }
+}
+
+extension SSM4FactoryRead {
+    static func chargingFixture(_ did: UInt16) -> SSM4FactoryRead {
+        let payload = [UInt8(did >> 8), UInt8(truncatingIfNeeded: did)]
+        let channelID: String
+        let bytes: Int
+        let unit: String
+        let scaling: DiagnosticScaling
+        switch did {
+        case 0x1321: (channelID, bytes, unit, scaling) = ("724", 2, "V", .init(divisor: 1_000))
+        case 0x1322: (channelID, bytes, unit, scaling) = ("725", 4, "A", .init(divisor: 1_000, offset: -2_000))
+        case 0x10B2: (channelID, bytes, unit, scaling) = ("294", 1, "%", .init())
+        default: preconditionFailure("Unknown charging fixture")
+        }
+        return .init(endpoint: .engine, definition: .init(
+            id: "ssm4.na.forester17my.12002.\(channelID)", name: "Charging fixture \(channelID)",
+            protocolName: "subaru-fhican-on-isotp", requestAddress: 0x7E0, responseAddress: 0x7E8,
+            request: [0x22] + payload, responsePrefix: [0x62] + payload,
+            signals: [.init(id: channelID, name: "Reading", bitWidth: bytes * 8, scaling: scaling, unit: unit)],
+            exactDataLength: bytes, provenance: [.init(sourceURL: "fixture://synthetic", license: "test", attribution: "test")],
+            applicability: .init(models: ["Forester"], modelYears: [2017], ecuIdentifiers: ["12002"], markets: ["NA"])))
     }
 }
 

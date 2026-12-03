@@ -440,7 +440,8 @@ extension AppModel {
                              factoryReads: Array(ssm4LoggerReads.values), conversionFor: { p in
             if let units = choice[p.id], let c = p.conversions.first(where: { $0.units == units }) { return c }
             return AppModel.preferredConversion(p.conversions, system: system, pressure: pressure)
-        }, tolerateUnsupportedSelection: activePassiveProfile != nil, resumeAfterBacklog: resumeAfterBacklog,
+        }, groupFactoryReads: groupFactoryReads,
+           tolerateUnsupportedSelection: activePassiveProfile != nil, resumeAfterBacklog: resumeAfterBacklog,
            onUnavailable: { [weak self] ids in
             Task { @MainActor in
                 guard let self, epoch == self.pollEpoch else { return }

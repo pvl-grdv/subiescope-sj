@@ -19,11 +19,10 @@ struct LogFile: Identifiable, Hashable {
 
 struct LogsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
     @State private var files: [LogFile] = []
     @State private var selection: LogFile?
     @State private var confirmDelete: LogFile?
-    @State private var showingCANCapture = false
-    @State private var canCaptureURL: URL?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -37,8 +36,10 @@ struct LogsView: View {
                     }
                     .tag(file)
                     .contextMenu {
-                        if let url = file.canCaptureURL {
-                            Button("Open CAN Capture") { showCAN(url) }
+                        Button("Open in New Window") { openWindow(id: "recording", value: file.url) }
+                        if let url = file.canCaptureURL, !file.isCANOnly {
+                            Button("Open CAN Capture") { openRecording(url, in: model) }
+                            Button("Open CAN Capture in New Window") { openWindow(id: "recording", value: url) }
                         }
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
                         Button("Open With Default App") { NSWorkspace.shared.open(file.url) }
@@ -65,7 +66,7 @@ struct LogsView: View {
                     } label: {
                         Label("Open…", systemImage: "doc.badge.plus")
                     }
-                    .help("Open a diagnostic CSV recording (⌘O)")
+                    .help("Open a CSV log or a CAN recording (⌘O)")
                     Spacer()
                     Button { reload() } label: { Image(systemName: "arrow.clockwise") }
                         .help("Reload")
@@ -73,52 +74,54 @@ struct LogsView: View {
                 .buttonStyle(.borderless)
                 .padding(8)
                 Divider()
-                Button("Import CAN Capture…", systemImage: "waveform.path") {
-                    showCAN(nil)
-                }
-                .buttonStyle(.borderless)
-                .help("Inspect a recorded candump log with the Forester SJ broadcast CAN profile")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                if let url = selection?.canCaptureURL {
-                    Button("Open CAN Capture", systemImage: "waveform") { showCAN(url) }
-                        .buttonStyle(.borderless)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding([.horizontal, .bottom], 10)
+                if let url = selection?.canCaptureURL, selection?.isCANOnly == false {
+                    HStack {
+                        Button("CSV", systemImage: "tablecells") {
+                            if let selection { openRecording(selection.url, in: model) }
+                        }
+                        .disabled(model.selectedCANCapture == nil)
+                        Button("CAN", systemImage: "waveform") { openRecording(url, in: model) }
+                            .disabled(model.selectedCANCapture == url)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
                 }
                 OpenPortCardPreparation()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 10)
                     .padding(.bottom, 10)
             }
-            .frame(width: 290)
+            .frame(width: 250)
             Divider()
 
             Group {
-                if let playback = model.playback {
-                    LogViewerView(playback: playback)
+                if let url = model.selectedCANCapture {
+                    CANCaptureView(initialURL: url)
+                        .id(url)
+                } else if let playback = model.playback {
+                    LogViewerView(playback: playback, workspace: model)
                         .id(playback.url)
                 } else if let error = model.playbackError {
                     ContentUnavailableView("Could not open the log", systemImage: "exclamationmark.triangle", description: Text(error))
                 } else {
                     ContentUnavailableView("Select a log", systemImage: "chart.xyaxis.line",
-                                           description: Text("Pick a recording to replay it, or open a CSV exported from SubieScope, RomRaider, SSM4 or the SubaruKit logger."))
+                                           description: Text("Select or open a CSV log or CAN recording."))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
             reload()
-            if let url = model.playback?.url { selection = files.first { $0.url == url } }
+            synchronizeSelection()
         }
+        .onChange(of: model.selectedCANCapture) { synchronizeSelection() }
+        .onChange(of: model.playback?.url) { synchronizeSelection() }
         .onChange(of: selection) { _, file in
-            if let file {
-                if file.isCANOnly { showCAN(file.url) }
-                else { Task { await model.openLog(file.url) } }
+            if let file, file.url != model.recordingListURL {
+                openRecording(file.url, in: model)
             }
         }
         .onChange(of: model.isRecording) { _, _ in reload() }
-        .sheet(isPresented: $showingCANCapture) { CANCaptureView(initialURL: canCaptureURL) }
         .confirmationDialog("Move \(confirmDelete?.url.lastPathComponent ?? "") to the Trash?",
                             isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } })) {
             Button("Move to Trash", role: .destructive) {
@@ -144,20 +147,81 @@ struct LogsView: View {
         .sorted { $0.date > $1.date }
     }
 
-    private func showCAN(_ url: URL?) {
-        canCaptureURL = url
-        showingCANCapture = true
+    private func synchronizeSelection() {
+        if let url = model.recordingListURL {
+            selection = files.first { $0.url == url }
+        }
+    }
+}
+
+enum RecordingFormat {
+    case csv, can
+
+    init?(url: URL) {
+        switch url.pathExtension.lowercased() {
+        case "csv": self = .csv
+        case "log", "candump", "can": self = .can
+        case "txt":
+            // Existing plain-text CSV exports still route to the CSV viewer.
+            let hasSecurityAccess = url.startAccessingSecurityScopedResource()
+            defer { if hasSecurityAccess { url.stopAccessingSecurityScopedResource() } }
+            let handle = try? FileHandle(forReadingFrom: url)
+            defer { try? handle?.close() }
+            let header = (try? handle?.read(upToCount: 4096)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+            let isCandump = header.split(whereSeparator: \.isNewline).contains {
+                let fields = $0.split(whereSeparator: \.isWhitespace)
+                return fields.count == 3 && fields[0].hasPrefix("(") && fields[2].contains("#")
+            }
+            self = isCandump ? .can : .csv
+        default: return nil
+        }
+    }
+}
+
+@MainActor
+private extension AppModel {
+    var recordingListURL: URL? {
+        if let capture = selectedCANCapture {
+            if capture.lastPathComponent.hasSuffix(".can.log") {
+                let companion = capture.deletingPathExtension().deletingPathExtension().appendingPathExtension("csv")
+                if FileManager.default.fileExists(atPath: companion.path) { return companion }
+            }
+            return capture
+        }
+        return playback?.url
+    }
+}
+
+@MainActor
+func openRecording(_ url: URL, in model: AppModel) {
+    guard let format = RecordingFormat(url: url) else { return }
+    model.recordingOpenTask?.cancel()
+    model.diagnosticWorkspace.navigation.showingSnapshots = false
+    model.section = .logs
+    switch format {
+    case .can:
+        model.closePlayback()
+        model.selectedCANCapture = url
+    case .csv:
+        model.selectedCANCapture = nil
+        model.recordingOpenTask = Task { [weak model] in await model?.openLog(url) }
     }
 }
 
 @MainActor
 func openLogPanel(_ model: AppModel) {
-    let panel = NSOpenPanel()
-    panel.allowedContentTypes = [.commaSeparatedText, .plainText]
-    panel.directoryURL = model.logsFolder
-    panel.message = "Choose a diagnostic CSV recording"
-    if panel.runModal() == .OK, let url = panel.url {
-        model.section = .logs
-        Task { await model.openLog(url) }
+    if let url = chooseRecording(in: model.logsFolder) {
+        openRecording(url, in: model)
     }
+}
+
+@MainActor
+func chooseRecording(in directory: URL) -> URL? {
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.commaSeparatedText, .plainText] +
+        ["log", "candump", "can"].compactMap { UTType(filenameExtension: $0) }
+    panel.directoryURL = directory
+    panel.message = "Choose a CSV log or CAN recording"
+    guard panel.runModal() == .OK else { return nil }
+    return panel.url
 }

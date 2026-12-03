@@ -68,7 +68,6 @@ struct ContentView: View {
             .navigationTitle(model.section.desktopTitle(in: locale))
             .toolbar { MainToolbar() }
         }
-        .tint(.scopeBlue)
         .task {
             workspace.restore()
             await source.restore()
@@ -113,25 +112,38 @@ struct MainToolbar: ToolbarContent {
     @Environment(AppModel.self) private var model
 
     var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .primaryAction) {
-            if model.connection == .connecting {
-                ProgressView().controlSize(.small)
-            }
-            Button {
-                if model.connection.isConnected {
-                    model.disconnect()
-                } else {
-                    Task { await model.connect() }
-                }
-            } label: {
-                Label(model.connection.isConnected ? "Disconnect" : "Connect",
-                      systemImage: model.connection.isConnected ? "bolt.slash" : "bolt.horizontal")
-            }
-            .help(model.connection.isConnected ? "Disconnect from the car (⌘K)" : "Connect to the car (⌘K)")
-            .disabled(model.connection == .connecting)
+        ToolbarItem(placement: .primaryAction) {
+            ConnectionActionButton()
+                .help("Connect, cancel or disconnect (⌘K)")
+        }
+        .visibilityPriority(model.isRecording ? .init(lowerThan: .high) : .high)
 
+        ToolbarItem(placement: .primaryAction) {
             RecordButton()
         }
+        .visibilityPriority(model.isRecording ? .high : .low)
+    }
+}
+
+struct ConnectionActionButton: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Button {
+            if model.connection == .connecting || model.connection.isConnected {
+                model.disconnect()
+            } else {
+                Task { await model.connect() }
+            }
+        } label: {
+            switch model.connection {
+            case .connecting: Label("Cancel Connection", systemImage: "xmark")
+            case .connected: Label("Disconnect", systemImage: "bolt.slash")
+            case .disconnected, .failed: Label("Connect", systemImage: "bolt.horizontal")
+            }
+        }
+        .disabled(!model.connection.isConnected && model.connection != .connecting &&
+                  (model.mode == .obd ? model.selectedAdapterID == nil : model.selectedPortID == nil))
     }
 }
 

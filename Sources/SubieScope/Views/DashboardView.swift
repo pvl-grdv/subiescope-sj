@@ -5,7 +5,6 @@ struct DashboardView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showingPicker = false
-    @State private var dragging: String?
 
     var body: some View {
         ScrollView {
@@ -49,23 +48,17 @@ struct DashboardView: View {
                             let config = model.tileConfig(for: id)
                             GaugeTile(parameter: parameter, config: config)
                                 .tileSpan(config.size)
-                                .opacity(dragging == id ? 0.4 : 1)
-                                .draggable(id) {
-                                    Text(parameter.displayName)
-                                        .padding(10)
-                                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-                                        .onAppear { dragging = id }
-                                }
-                                .dropDestination(for: String.self) { items, _ in
-                                    dragging = nil
-                                    guard let moved = items.first else { return false }
-                                    model.moveTile(moved, before: id)
-                                    return true
-                                } isTargeted: { _ in }
                                 .contextMenu { GaugeTileMenu(parameter: parameter, config: config) }
                         }
                     }
+                    .reorderable()
                     addButton.tileSpan(.small)
+                }
+                .reorderContainer(for: String.self, itemID: \.self, isEnabled: model.savedVisibleDashboardIDs.count > 1) { difference in
+                    switch difference.destination.position {
+                    case .before(let target): model.moveDashboardTiles(difference.sources, before: target)
+                    case .end: model.moveDashboardTiles(difference.sources, before: nil)
+                    }
                 }
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.visibleDashboardIDs)
                 Text("Use a gauge’s menu to change its style, size, or position. You can also right-click or drag gauges.")
@@ -82,7 +75,6 @@ struct DashboardView: View {
             }
             .padding(18)
         }
-        .onDrop(of: [.text], isTargeted: nil) { _ in dragging = nil; return false }
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 Button {
@@ -150,11 +142,13 @@ struct GaugeTileMenu: View {
             Button("Reset Min/Max") { model.resetExtremes(for: id) }
         }
         Divider()
-        Button("Move Earlier") { move(by: -1) }
-            .disabled(!canMove(by: -1))
-        Button("Move Later") { move(by: 1) }
-            .disabled(!canMove(by: 1))
-        Button("Move to Start") { model.moveTile(id, before: model.dashboardIDs.first ?? id) }
+        Button("Move Earlier") { model.moveDashboardTile(id, by: -1) }
+            .disabled(model.dashboardMove(id, by: -1) == nil)
+        Button("Move Later") { model.moveDashboardTile(id, by: 1) }
+            .disabled(model.dashboardMove(id, by: 1) == nil)
+        Button("Move to Start") {
+            if let first = model.savedVisibleDashboardIDs.first { model.moveDashboardTiles([id], before: first) }
+        }
             .disabled(storedIndex(for: id) == nil || visibleIndex == nil || visibleIndex == 0)
         Button("Remove from Dashboard", role: .destructive) {
             model.dashboardIDs.removeAll { $0 == id || model.equivalentID(for: $0) == id }
@@ -162,30 +156,13 @@ struct GaugeTileMenu: View {
         .disabled(storedIndex(for: id) == nil)
     }
 
-    private func move(by offset: Int) {
-        let visible = model.visibleDashboardIDs
-        guard let index = visible.firstIndex(of: id), visible.indices.contains(index + offset),
-              let source = storedIndex(for: id),
-              let destination = storedIndex(for: visible[index + offset]) else { return }
-        model.dashboardIDs.swapAt(source, destination)
-    }
-
-    private func canMove(by offset: Int) -> Bool {
-        let visible = model.visibleDashboardIDs
-        guard let index = visible.firstIndex(of: id), visible.indices.contains(index + offset) else { return false }
-        return storedIndex(for: id) != nil && storedIndex(for: visible[index + offset]) != nil
-    }
-
     private func storedIndex(for visibleID: String) -> Int? {
-        // The ECU may expose an equivalent 1/2/4-byte parameter instead of the saved ID.
-        model.dashboardIDs.firstIndex(of: visibleID)
-            ?? model.dashboardIDs.firstIndex { model.equivalentID(for: $0) == visibleID }
+        model.dashboardIDs.firstIndex { model.dashboardTileID(for: $0) == visibleID }
     }
 }
 
 struct OfflineBanner: View {
     @Environment(AppModel.self) private var model
-    @State private var showingCANCapture = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -200,20 +177,16 @@ struct OfflineBanner: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Open CAN Recording…", systemImage: "waveform.path") { showingCANCapture = true }
+                Button("Open Recording…", systemImage: "waveform.path") { openLogPanel(model) }
                     .buttonStyle(.borderless)
             }
             Spacer()
             if model.mode == .ssm {
                 Button("Cable Setup…") { model.showCableSetup = true }
             }
-            Button("Connect") { Task { await model.connect() } }
-                .buttonStyle(.borderedProminent)
-                .disabled(model.connection == .connecting)
         }
         .padding(14)
         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
-        .sheet(isPresented: $showingCANCapture) { CANCaptureView() }
     }
 }
 
@@ -476,5 +449,53 @@ struct DefinitionsBanner: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+@MainActor
+extension AppModel {
+    func moveDashboardTiles(_ ids: [String], before target: String?) {
+        let visible = savedVisibleDashboardIDs
+        let movingIDs = Set(ids)
+        let moving = visible.filter { movingIDs.contains($0) }
+        guard !moving.isEmpty, moving.count == movingIDs.count else { return }
+
+        var reordered = visible.filter { !movingIDs.contains($0) }
+        let insertionIndex: Int
+        if let target {
+            guard let index = reordered.firstIndex(of: target) else { return }
+            insertionIndex = index
+        } else {
+            insertionIndex = reordered.endIndex
+        }
+        reordered.insert(contentsOf: moving, at: insertionIndex)
+        guard reordered != visible else { return }
+
+        // Keep unavailable slots in place and move every saved alias with its visible gauge.
+        var slots: [Int] = []
+        var aliases: [String: [String]] = [:]
+        for (index, savedID) in dashboardIDs.enumerated() {
+            guard let id = dashboardTileID(for: savedID) else { continue }
+            slots.append(index)
+            aliases[id, default: []].append(savedID)
+        }
+        var saved = dashboardIDs
+        for (index, id) in zip(slots, reordered.flatMap({ aliases[$0, default: []] })) {
+            saved[index] = id
+        }
+        dashboardIDs = saved
+    }
+
+    func dashboardMove(_ id: String, by offset: Int) -> (source: String, before: String)? {
+        let visible = savedVisibleDashboardIDs
+        guard let index = visible.firstIndex(of: id),
+              visible.indices.contains(index + offset) else { return nil }
+        let neighbor = visible[index + offset]
+        return offset < 0 ? (id, neighbor) : (neighbor, id)
+    }
+
+    func moveDashboardTile(_ id: String, by offset: Int) {
+        guard let move = dashboardMove(id, by: offset) else { return }
+        moveDashboardTiles([move.source], before: move.before)
     }
 }

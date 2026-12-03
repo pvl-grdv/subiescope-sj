@@ -5,15 +5,14 @@ import UniformTypeIdentifiers
 
 /// CAN recordings have their own viewer so broadcast fields never acquire SSM/OBD identities.
 struct CANCaptureView: View {
-    private let initialURL: URL?
-    @Environment(\.dismiss) private var dismiss
+    private enum Page { case signals, gauges, frames, events, profile }
+
+    let initialURL: URL
     @State private var model = CANCaptureModel()
-    @State private var importing = false
+    @State private var page: Page = .signals
     @State private var exporting = false
     @State private var exportDocument = CANObservationsDocument(data: Data())
     @State private var exportName = "can-observations.csv"
-
-    init(initialURL: URL? = nil) { self.initialURL = initialURL }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,19 +31,12 @@ struct CANCaptureView: View {
             }
             content
         }
-        .frame(minWidth: 900, idealWidth: 1_100, minHeight: 620, idealHeight: 760)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .data]) { result in
-            switch result {
-            case .success(let url): model.open(url)
-            case .failure(let error): model.report(error)
-            }
-        }
         .fileExporter(isPresented: $exporting, document: exportDocument,
                       contentType: .commaSeparatedText, defaultFilename: exportName) { result in
             if case .failure(let error) = result { model.report(error) }
         }
         .task {
-            if let initialURL, model.recording == nil, !model.isImporting { model.open(initialURL) }
+            if model.recording == nil, !model.isImporting { model.open(initialURL) }
         }
         .onDisappear { model.cancelTasks() }
     }
@@ -53,12 +45,10 @@ struct CANCaptureView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("CAN Capture").font(.title2.weight(.semibold))
-                Text(model.recording?.sourceName ?? "Open a recorded Forester SJ CAN log")
+                Text(model.recording?.sourceName ?? initialURL.lastPathComponent)
                     .font(.callout).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
-            Button("Import CAN Capture…", systemImage: "square.and.arrow.down") { importing = true }
-                .disabled(model.isImporting)
             Button("Export Signal CSV…", systemImage: "square.and.arrow.up") {
                 Task {
                     if let result = await model.prepareSelectedCSV() {
@@ -70,8 +60,6 @@ struct CANCaptureView: View {
             }
             .disabled(model.selectedSeries == nil || model.isPreparingExport || model.isImporting)
             .help("Export every retained observation of the selected signal, including its original timestamp")
-            Button("Done") { model.cancelTasks(); dismiss() }
-                .keyboardShortcut(.cancelAction)
         }
         .padding()
     }
@@ -107,32 +95,35 @@ struct CANCaptureView: View {
             CANCapturePlaybackBar(model: model, duration: recording.duration)
                 .padding(.horizontal)
                 .padding(.bottom, 8)
-            TabView {
+            TabView(selection: $page) {
                 CANSignalsPane(model: model, recording: recording)
                     .tabItem { Label("Signals", systemImage: "waveform.path") }
+                    .tag(Page.signals)
                 CANGaugesPane(model: model, series: recording.series)
                     .tabItem { Label("Gauges", systemImage: "gauge.with.dots.needle.33percent") }
+                    .tag(Page.gauges)
                 CANInventoryPane(recording: recording, source: model.source)
                     .tabItem { Label("Frames & Quality", systemImage: "list.bullet.rectangle") }
+                    .tag(Page.frames)
                 if let source = model.source, let journal = CANSessionSummary.companionJournal(for: source.url) {
                     CANSessionEventsPane(journal: journal, recording: recording) { model.playhead = $0 }
                         .id(journal)
                         .tabItem { Label("Session Events", systemImage: "list.bullet.rectangle.portrait") }
+                        .tag(Page.events)
                 }
                 CANProfilePane(profile: recording.profile)
                     .tabItem { Label("Profile & Sources", systemImage: "doc.text.magnifyingglass") }
+                    .tag(Page.profile)
             }
             .padding(.horizontal)
             .padding(.bottom)
         } else {
             ContentUnavailableView {
-                Label("Open a CAN capture", systemImage: "waveform.path")
+                Label("CAN Recording", systemImage: "waveform.path")
             } description: {
-                Text("Open a Forester SJ candump log to inspect signals and original frame bytes. Thermal and transmission definitions are specific to the North American 2017 FB25/CVT.")
+                Text("Import a Forester SJ candump log to inspect signals and original frame bytes.")
             } actions: {
-                Button("Choose Capture…") { importing = true }.buttonStyle(.borderedProminent)
-                Text("Offline viewer · No adapter connection is required")
-                    .font(.caption).foregroundStyle(.secondary)
+                Button("Retry Import") { model.open(initialURL) }
             }
         }
     }
@@ -190,12 +181,13 @@ private struct CANSignalsPane: View {
                     }
                 }
             }
-            .frame(minWidth: 230, idealWidth: 280, maxWidth: 360)
+            .frame(minWidth: 160, idealWidth: 215, maxWidth: 320)
             if let series = model.selectedSeries {
                 CANSignalDetail(series: series, duration: recording.duration,
                                 points: model.chartPoints, isPreparingChart: model.isPreparingChart,
-                                playhead: $model.playhead)
-                    .frame(minWidth: 480, maxWidth: .infinity, maxHeight: .infinity)
+                                playhead: $model.playhead, togglePlayback: model.togglePlayback,
+                                step: model.stepToObservation)
+                    .frame(minWidth: 320, maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ContentUnavailableView("Select a signal", systemImage: "chart.xyaxis.line",
                                        description: Text("Each signal keeps its own observation times."))
@@ -227,6 +219,8 @@ private struct CANSignalDetail: View {
     let points: [CANPlotObservation]
     let isPreparingChart: Bool
     @Binding var playhead: Double
+    let togglePlayback: () -> Void
+    let step: (Bool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -243,6 +237,11 @@ private struct CANSignalDetail: View {
                     CANObservationChart(points: points, signalName: series.signal.name,
                                         unit: series.signal.unit, duration: duration, playhead: $playhead)
                         .id(series.id)
+                        .focusable(interactions: .edit)
+                        .onKeyPress(.space) { togglePlayback(); return .handled }
+                        .onKeyPress(.leftArrow) { step(false); return .handled }
+                        .onKeyPress(.rightArrow) { step(true); return .handled }
+                        .help("Press Space to play or pause. Use the arrow keys to move between observations.")
                 }
             }
             .frame(minHeight: 180)
@@ -305,13 +304,13 @@ private struct CANObservationChart: View {
     @State private var selectedTime: Double?
 
     var body: some View {
+        let time = PlottableProjection<CANPlotObservation, Double>.value("Time (s)", \.time)
+        let value = PlottableProjection<CANPlotObservation, Double>.value(signalName, \.value)
         Chart {
-            ForEach(points) { point in
-                PointMark(x: .value("Time (s)", point.time), y: .value(signalName, point.value))
-                    .symbolSize(10)
-                    .accessibilityLabel("\(signalName) at \(point.timeLabel)")
-                    .accessibilityValue("\(point.valueLabel) \(unit ?? "")")
-            }
+            PointPlot(points, x: time, y: value)
+                .accessibilityLabel(\.accessibilityLabel)
+                .accessibilityValue(\.accessibilityValue)
+                .symbolSize(10)
             RuleMark(x: .value("Snapshot time", playhead))
                 .foregroundStyle(.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
@@ -339,6 +338,16 @@ private struct CANInventoryPane: View {
     }
 
     var body: some View {
+        if let rawEntry, let source {
+            CANRawFramesView(source: source, entry: rawEntry, start: recording.startPosition,
+                             end: recording.endPosition, close: { self.rawEntry = nil })
+                .id(recording.startPosition.precedingLines)
+        } else {
+            inventory
+        }
+    }
+
+    private var inventory: some View {
         VStack(alignment: .leading, spacing: 12) {
             CANQualitySummary(statistics: recording.statistics)
             Table(recording.inventory, selection: $selectedID) {
@@ -370,7 +379,7 @@ private struct CANInventoryPane: View {
                             Text("\(entry.interface) · \(canFrameID(entry.messageID, extended: entry.isExtended)) · \(entry.actualDLC) bytes")
                                 .font(.caption).foregroundStyle(.secondary)
                             Spacer()
-                            Button("Browse Raw Frames…") { rawEntry = entry }
+                            Button("Browse Raw Frames") { rawEntry = entry }
                                 .disabled(source == nil)
                         }
                         ForEach(entry.examplePayloads, id: \.self) { payload in
@@ -393,12 +402,6 @@ private struct CANInventoryPane: View {
             }
         }
         .padding()
-        .sheet(item: $rawEntry) { entry in
-            if let source {
-                CANRawFramesView(source: source, entry: entry,
-                                 start: recording.startPosition, end: recording.endPosition)
-            }
-        }
     }
 
     private func layoutStatus(_ entry: CANInventoryEntry) -> String {
@@ -414,17 +417,13 @@ private struct CANQualitySummary: View {
     let statistics: CANImportStatistics
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 26, verticalSpacing: 8) {
-            GridRow {
-                item("Unknown ID frames", statistics.unknownIDFrames)
-                item("DLC mismatches", statistics.dlcMismatchFrames)
-                item("Malformed lines", statistics.malformedLines)
-            }
-            GridRow {
-                item("Unsupported frames", statistics.unsupportedFrames)
-                item("Timestamp reversals", statistics.timestampReversals)
-                item("Values outside declared range", statistics.outOfRangeObservations)
-            }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), alignment: .leading)], spacing: 6) {
+            item("Unknown ID frames", statistics.unknownIDFrames)
+            item("DLC mismatches", statistics.dlcMismatchFrames)
+            item("Malformed lines", statistics.malformedLines)
+            item("Unsupported frames", statistics.unsupportedFrames)
+            item("Timestamp reversals", statistics.timestampReversals)
+            item("Values outside declared range", statistics.outOfRangeObservations)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -8,7 +8,7 @@ is assessed separately for each signal and ECU.
 
 | Data | Entry point | Meaning |
 |---|---|---|
-| Recorded broadcast CAN | Recorded Logs → Import CAN Capture… | Replay gauges and inspect observations and frame quality using the Forester SJ map |
+| Recorded broadcast CAN | File → Open Recording… (⌘O) | Replay gauges and inspect observations and frame quality using the Forester SJ map |
 | Live Forester dashboard | Adapter → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
 | Combined CAN session | Logger → Record | Save original CAN frames, diagnostic events and optional selected telemetry in one set of companion files |
 | Factory comparison sets | Checks → CAN Comparisons → Read Once | Read charging, CVT fluid temperature or brake control on an identified MY2017 Forester ECU and display recent companion CAN frames |
@@ -39,10 +39,12 @@ by this viewer. Compressed archives, openpilot `rlog`, CAN FD, RTR and diagnosti
 adapter journals are not supported as decodable input in this first version.
 Unsupported records are counted separately where their format is recognized.
 
-When the dashboard is offline, **Open CAN Recording…** opens the same viewer.
+When the dashboard is offline, **Open Recording…** opens the file in **Recorded Logs**. For a side-by-side comparison, use **File → Open Recording in New Window…** or a recording’s context menu. Each window has its own cursor and playback speed. In the Signals graph, Space plays or pauses and the arrow keys move between recorded observation times when the graph has focus.
 Choose **Gauges** to watch several signals together. **Play**, the speed menu
 and the timeline also control the cursor on the **Signals** tab. Gauges use
-the latest valid observation on that bus for up to 500 ms of recorded time.
+the latest valid observation on that bus for up to 500 ms of recorded time
+for fast signals. The limits for door state (`0x374`) and the instrument
+cluster units flag (`0x6D1`) are 2.0 and 2.4 seconds respectively.
 The supported Forester channels reuse the Dashboard scales. Other signals
 with a declared numeric range also have a needle. Status values and fields
 without a scale use a readout. Each gauge identifies its bus and CAN ID,
@@ -74,6 +76,13 @@ To stream raw classic data frames from the entire file as CSV, use
 ID or pass eight hex digits for an extended ID. `--bus` and `--dlc` further
 filter the export. CSV preserves file order and the original timestamp text.
 Unsupported and malformed records remain in the source file.
+
+`subiescope-cli recording thermal frames.log` and
+`subiescope-cli recording brakes frames.log` read all windows and report
+sample counts and ranges for the full file. Add `--json` for the same summary
+as JSON or `--csv` for the observations, with one header and the source
+timestamps and line numbers. CSV follows source window order and sorts
+observations by time and source line within each window.
 
 ### Bounded import and rendering
 

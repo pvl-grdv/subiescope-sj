@@ -49,6 +49,23 @@ struct CANLogImporterTests {
         #expect(recording.series[0].snapshot(at: 1)?.observation.sourceLine == 3)
     }
 
+    @Test func keyboardStepsBetweenDistinctRecordedTimestamps() throws {
+        let series = try #require(read("""
+        (1.0) can0 100#01
+        (1.5) can0 100#02
+        (1.5) can0 100#03
+        (2.0) can0 100#04
+        """).series.first)
+
+        #expect(series.adjacentObservationTime(to: 0, forward: true) == 0.5)
+        #expect(series.adjacentObservationTime(to: 0.5, forward: true) == 1)
+        #expect(series.adjacentObservationTime(to: 0.5, forward: false) == 0)
+        #expect(series.adjacentObservationTime(to: 0.75, forward: false) == 0.5)
+        #expect(series.adjacentObservationTime(to: 1, forward: true) == nil)
+        #expect(series.adjacentObservationTime(to: 0, forward: false) == nil)
+        #expect(series.adjacentObservationTime(to: .nan, forward: true) == nil)
+    }
+
     @Test func offlineGaugesExpireIndependentlyAndSeekingRestoresTheReading() throws {
         let recording = try read("(1.0) can0 100#0A\n(1.4) can0 101#14\n(2.0) can0 100#1E\n")
         let a = try #require(recording.series.first { $0.signal.name == "a" })
