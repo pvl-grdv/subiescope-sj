@@ -2,28 +2,37 @@ import Foundation
 import SSMKit
 
 extension RecordingCommand {
-    static let thermalUsage = "subiescope-cli recording thermal FILE [--json | --csv]"
+    enum CANSelection: String {
+        case thermal, brakes
 
-    private struct ThermalSeries {
+        var usage: String { "subiescope-cli recording \(rawValue) FILE [--json | --csv]" }
+
+        func unit(for series: CANSignalSeries) -> String? {
+            guard !series.isExtended, !series.points.isEmpty else { return nil }
+            let field = (series.messageID, series.signal.name)
+            switch self {
+            case .thermal:
+                switch field {
+                case (0x140, "Engine_RPM"), (0x149, "TCM_Requested_RPM"): return "rpm"
+                case (0x360, "Oil_Temp"), (0x360, "Coolant_Temp"), (0x368, "CVTF_Temp"): return "°C"
+                case (0x360, "Cold_Shift_Request"), (0x368, "AT_OIL_TEMP_Command"): return "0/1"
+                case (0x0D4, "FL"), (0x0D4, "FR"), (0x0D4, "RL"), (0x0D4, "RR"): return "km/h"
+                default: return nil
+                }
+            case .brakes:
+                switch field {
+                case (0x0D3, "Brake_Light"), (0x0D3, "Brake_Cruise_On"), (0x0D3, "Brake_Pedal_On"): return "0/1"
+                case (0x0D1, "Brake_Pedal"), (0x0D3, "COUNTER"), (0x0D3, "Speed_Counter"),
+                     (0x150, "Brake_Pressure_Right"), (0x150, "Brake_Pressure_Left"): return "raw"
+                default: return nil
+                }
+            }
+        }
+    }
+
+    private struct ObservedSeries {
         let series: CANSignalSeries
         let unit: String
-
-        init?(_ series: CANSignalSeries) {
-            guard !series.isExtended, !series.points.isEmpty else { return nil }
-            switch (series.messageID, series.signal.name) {
-            case (0x140, "Engine_RPM"), (0x149, "TCM_Requested_RPM"):
-                unit = "rpm"
-            case (0x360, "Oil_Temp"), (0x360, "Coolant_Temp"), (0x368, "CVTF_Temp"):
-                unit = "°C"
-            case (0x360, "Cold_Shift_Request"), (0x368, "AT_OIL_TEMP_Command"):
-                unit = "0/1"
-            case (0x0D4, "FL"), (0x0D4, "FR"), (0x0D4, "RL"), (0x0D4, "RR"):
-                unit = "km/h"
-            default:
-                return nil
-            }
-            self.series = series
-        }
 
         var canID: String { String(format: "0x%03X", series.messageID) }
     }
@@ -39,7 +48,7 @@ extension RecordingCommand {
         let maximum: Double
         let maximumTimestamp: String
 
-        init?(_ channel: ThermalSeries) {
+        init?(_ channel: ObservedSeries) {
             let series = channel.series
             guard let first = series.points.first else { return nil }
             var low = first, high = first
@@ -59,7 +68,7 @@ extension RecordingCommand {
         }
     }
 
-    private struct ThermalSummary: Encodable {
+    private struct CANSummary: Encodable {
         let profileID: String
         let framesRead: Int
         let durationSeconds: Double
@@ -69,15 +78,15 @@ extension RecordingCommand {
         let channels: [SignalRange]
     }
 
-    static func runThermal(_ arguments: ArraySlice<String>) throws {
+    static func runCAN(_ arguments: ArraySlice<String>, selection: CANSelection) throws {
         if arguments.elementsEqual(["--help"]) {
-            print(thermalUsage)
+            print(selection.usage)
             print("Read a classic candump file. --csv writes one row per observed signal with its original timestamp.")
             return
         }
-        guard let path = arguments.first, !path.isEmpty, !path.hasPrefix("--") else { fail(thermalUsage) }
+        guard let path = arguments.first, !path.isEmpty, !path.hasPrefix("--") else { fail(selection.usage) }
         let flags = Array(arguments.dropFirst())
-        guard flags.isEmpty || flags == ["--json"] || flags == ["--csv"] else { fail(thermalUsage) }
+        guard flags.isEmpty || flags == ["--json"] || flags == ["--csv"] else { fail(selection.usage) }
 
         let recording = try CANLogImporter.read(from: URL(fileURLWithPath: path), profile: CANProfile.foresterSJ())
         let stats = recording.statistics
@@ -85,21 +94,23 @@ extension RecordingCommand {
             let limits = recording.truncationReasons.map(\.rawValue).joined(separator: ", ")
             fail("CAN import reached \(limits) after \(stats.framesRead) frames; split the recording and retry.")
         }
-        let channels = recording.series.compactMap(ThermalSeries.init)
+        let channels = recording.series.compactMap { series in
+            selection.unit(for: series).map { ObservedSeries(series: series, unit: $0) }
+        }
         let skipped = "\(stats.malformedLines) malformed lines, \(stats.unsupportedFrames) unsupported frames, \(stats.dlcMismatchFrames) frames with unexpected length"
         guard !channels.isEmpty else {
-            fail("no matching Forester SJ thermal signals in \(stats.framesRead) CAN frames (\(skipped)). Expected timestamped classic candump.")
+            fail("no matching Forester SJ \(selection.rawValue) signals in \(stats.framesRead) CAN frames (\(skipped)). Expected timestamped classic candump.")
         }
         if stats.malformedLines + stats.unsupportedFrames + stats.dlcMismatchFrames > 0 {
             FileHandle.standardError.write(Data("Skipped \(skipped).\n".utf8))
         }
         if flags == ["--csv"] {
-            printThermalCSV(channels)
+            printCANCSV(channels)
             return
         }
         let ranges = channels.compactMap(SignalRange.init)
         if flags == ["--json"] {
-            try printJSON(ThermalSummary(profileID: recording.profile.id, framesRead: stats.framesRead,
+            try printJSON(CANSummary(profileID: recording.profile.id, framesRead: stats.framesRead,
                                          durationSeconds: recording.duration, malformedLines: stats.malformedLines,
                                          unsupportedFrames: stats.unsupportedFrames, dlcMismatchFrames: stats.dlcMismatchFrames,
                                          channels: ranges))
@@ -112,7 +123,7 @@ extension RecordingCommand {
         }
     }
 
-    private static func printThermalCSV(_ channels: [ThermalSeries]) {
+    private static func printCANCSV(_ channels: [ObservedSeries]) {
         // Keep indexes into the bounded import. Source line breaks ties when timestamps repeat.
         var indexes: [(channel: Int, point: Int)] = []
         for (index, channel) in channels.enumerated() {

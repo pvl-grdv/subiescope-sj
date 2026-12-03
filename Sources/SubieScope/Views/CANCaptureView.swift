@@ -328,7 +328,11 @@ private struct CANInventoryPane: View {
                 TableColumn("Message") { entry in Text(entry.messageName ?? "Unknown ID") }
                     .width(min: 110, ideal: 190)
                 TableColumn("Bytes") { entry in
-                    Text(entry.expectedDLC.map { "\(entry.actualDLC) / \($0) expected" } ?? "\(entry.actualDLC)")
+                    if let expected = entry.expectedDLC, let short = entry.shortDLC {
+                        Text("\(entry.actualDLC) / \(short) or \(expected)")
+                    } else {
+                        Text(entry.expectedDLC.map { "\(entry.actualDLC) / \($0) expected" } ?? "\(entry.actualDLC)")
+                    }
                 }.width(min: 100, ideal: 125)
                 TableColumn("Frames") { entry in Text(entry.count.formatted()).monospacedDigit() }
                     .width(min: 65, ideal: 85)
@@ -365,6 +369,7 @@ private struct CANInventoryPane: View {
 
     private func layoutStatus(_ entry: CANInventoryEntry) -> String {
         guard let expected = entry.expectedDLC else { return "Unknown" }
+        if entry.actualDLC == entry.shortDLC { return "Short layout" }
         if expected != entry.actualDLC { return "DLC mismatch" }
         let message = recording.profile.messages.first { $0.id == entry.messageID && $0.isExtended == entry.isExtended }
         return message?.signals.isEmpty == true ? "No defined signals" : "Matches profile"

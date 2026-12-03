@@ -52,7 +52,7 @@ public struct CANDecoder: Sendable {
 
     public func decode(_ frame: CANFrame) -> CANDecodeResult {
         guard let message = definition(for: frame) else { return .unknownMessage }
-        guard frame.payload.count == message.dlc else {
+        guard message.acceptsDLC(frame.payload.count) else {
             return .lengthMismatch(expected: message.dlc, actual: frame.payload.count)
         }
         let signals = message.signals.compactMap { signal -> CANDecodedSignal? in

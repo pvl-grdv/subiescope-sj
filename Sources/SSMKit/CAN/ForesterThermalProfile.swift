@@ -13,6 +13,12 @@ extension CANProfile {
         let messages = base.messages.map { message in
             let signals: [CANSignalDefinition]
             switch message.id {
+            case 0x0D3, 0x150:
+                // The published MY2017 CAN-LOG recordings contain these shorter sizes.
+                // The pinned signal definitions all fit without padding or changing offsets.
+                let shortDLC = message.id == 0x0D3 ? 7 : 2
+                return CANMessageDefinition(id: message.id, name: message.name, dlc: message.dlc,
+                    isExtended: message.isExtended, signals: message.signals, shortDLC: shortDLC)
             case ForesterCANDashboard.engineID:
                 // The open definition already has the RPM field and scaling.
                 signals = message.signals.map { signal in
@@ -46,7 +52,7 @@ extension CANProfile {
             ])
         let profile = CANProfile(id: foresterID, name: "Forester SJ",
             platform: base.platform, modelYears: base.modelYears,
-            verification: "Base definitions come from the 2017–18 SJ opendbc profile. On a stationary North American MY2017 FB25/TR580, the Stalk Runlights and Headlights fields tracked the parking-light and low-beam selections. Additional engine and transmission definitions are specific to the North American MY2017 FB25/TR580. Their interpretation on other variants is unverified. The broadcasts were observed on a parked vehicle. The cold-shift and AT OIL TEMP indications were identified in stock calibrations; their asserted states have not been observed on the vehicle. CVTF may include a substitute value.",
+            verification: "Base definitions come from the 2017–18 SJ opendbc profile. The seven-byte 0x0D3 and two-byte 0x150 lengths were observed in MY2017 recordings. Brake pressure fields have no calibrated units. On a stationary North American MY2017 FB25/TR580, the Stalk Runlights and Headlights fields tracked the parking-light and low-beam selections. Additional engine and transmission definitions are specific to the North American MY2017 FB25/TR580. Their interpretation on other variants is unverified. The broadcasts were observed on a parked vehicle. The cold-shift and AT OIL TEMP indications were identified in stock calibrations; their asserted states have not been observed on the vehicle. CVTF may include a substitute value.",
             provenance: base.provenance + [.foresterThermalOverlay], messages: messages + [transmissionTemps])
         try profile.validate()
         return profile

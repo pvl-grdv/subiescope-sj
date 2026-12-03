@@ -8,15 +8,17 @@ enum RecordingCommand {
     usage: subiescope-cli recording inspect FILE [--json]
            subiescope-cli recording samples FILE [--column N] [--from SECONDS] [--to SECONDS]
                                                 [--limit COUNT] [--json]
-           \(thermalUsage)
+           \(CANSelection.thermal.usage)
+           \(CANSelection.brakes.usage)
       inspect    List telemetry CSV columns, units, sample counts and duration.
       samples    List telemetry CSV rows within an inclusive time range, in seconds from the first recorded row.
       thermal    Summarize observed engine and CVT signals in a Forester SJ MY2017 classic candump log.
-                 Use --csv for individual observations in time order, or --json for the summary.
+      brakes     Summarize brake flags, counters and raw pedal/pressure fields in a Forester SJ candump log.
+                 Both CAN commands offer --csv for observations in time order, or --json for the summary.
       --column   Select a 1-based column number from inspect. Default: all columns.
       --limit    Maximum rows to print. Default: 100. Use 0 to print every match.
     In telemetry CSV samples, missing values appear as null in JSON and as empty fields in TSV.
-    Thermal output includes only observations present in the CAN log.
+    CAN output includes only recorded observations. Brake pressure bytes have no calibrated units.
     """
 
     private struct Options {
@@ -109,8 +111,8 @@ enum RecordingCommand {
 
     static func run(_ arguments: [String]) throws {
         if arguments == ["--help"] || arguments == ["help"] { print(help); return }
-        if arguments.first == "thermal" {
-            try runThermal(arguments.dropFirst())
+        if let command = arguments.first, let selection = CANSelection(rawValue: command) {
+            try runCAN(arguments.dropFirst(), selection: selection)
             return
         }
         let options = Options(arguments)

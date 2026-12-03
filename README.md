@@ -49,6 +49,7 @@ The executable is included at `/Applications/SubieScope.app/Contents/MacOS/subie
 cli="/Applications/SubieScope.app/Contents/MacOS/subiescope-cli"
 "$cli" recording inspect trip.csv
 "$cli" recording thermal frames.log
+"$cli" recording brakes frames.log --csv
 "$cli" snapshots open session.json --modules
 "$cli" catalog profiles --source /path/to/decoded/DB
 ```

@@ -97,11 +97,46 @@ struct CANLogImporterTests {
 
     @Test func exactLengthMismatchesNeverProduceMeasurements() throws {
         let text = "(1.0) can0 0D3#00000000000000\n(2.0) can0 150#0000\n(3.0) can0 0D1#00000000\n"
-        let recording = try CANLogImporter.read(data: Data(text.utf8), profile: CANProfile.foresterSJ())
+        let recording = try CANLogImporter.read(data: Data(text.utf8), profile: CANProfile.upstreamForesterSJ())
         #expect(recording.statistics.dlcMismatchFrames == 2)
         #expect(recording.statistics.decodedFrames == 1)
         #expect(recording.series.allSatisfy { $0.messageID == 0x0D1 })
         #expect(recording.inventory.first { $0.messageID == 0x150 }?.examplePayloads == ["0000"])
+    }
+
+    @Test func foresterBrakeFramesDecodeBothReviewedLengthsWithoutPadding() throws {
+        let text = """
+        (1.0) can0 0D3#00002000114407
+        (1.1) can0 0D3#00000000220008FF
+        (1.2) can0 0D3#000020001144
+        (1.3) can0 150#117F
+        (1.4) can0 150#22F0000000000000
+        (1.5) can0 150#66
+        (1.6) can0 150#778899
+        (1.7) can0 000000D3#00002000114407
+        """
+        let recording = try CANLogImporter.read(data: Data(text.utf8), profile: CANProfile.foresterSJ())
+        #expect(recording.statistics.framesRead == 8)
+        #expect(recording.statistics.decodedFrames == 4)
+        #expect(recording.statistics.dlcMismatchFrames == 3)
+        #expect(recording.statistics.unknownIDFrames == 1)
+        #expect(recording.statistics.observations == 14)
+        let shortBrake = try #require(recording.inventory.first {
+            $0.messageID == 0x0D3 && !$0.isExtended && $0.actualDLC == 7
+        })
+        #expect(shortBrake.expectedDLC == 8)
+        #expect(shortBrake.shortDLC == 7)
+        #expect(shortBrake.examplePayloads == ["00002000114407"])
+        let brakeLight = try #require(recording.series.first { $0.signal.name == "Brake_Light" })
+        #expect(brakeLight.points.map(\.value) == [1, 0])
+        #expect(brakeLight.points.map(\.sourceLine) == [1, 2])
+        let counter = try #require(recording.series.first { $0.signal.name == "COUNTER" })
+        #expect(counter.points.map(\.rawBits) == [7, 8])
+        let pressureFields = recording.series.filter { $0.messageID == 0x150 }
+        #expect(pressureFields.count == 2)
+        #expect(pressureFields.allSatisfy { $0.signal.unit == nil })
+        #expect(pressureFields.first { $0.signal.name == "Brake_Pressure_Right" }?.points.map(\.value) == [17, 34])
+        #expect(pressureFields.first { $0.signal.name == "Brake_Pressure_Left" }?.points.map(\.value) == [127, 240])
     }
 
     @Test func frameAndInputBudgetsRetainAnExactCompletePrefix() throws {

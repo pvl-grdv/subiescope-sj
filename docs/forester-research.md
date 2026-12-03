@@ -15,11 +15,12 @@ is assessed separately for each signal and ECU.
 | Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
 | Live charging gauges | Blocks → Engine → select a charging parameter → Add to Dashboard | Battery terminal voltage, battery charge/discharge current and alternator duty after the ECU is identified |
 
-A broadcast arbitration ID such as `0x140` is not a Mode 22 data identifier.
-The native diagnostic helper returns reassembled ISO-TP application payloads;
-the offline CAN decoder reads individual CAN data frames. The two bit layouts
-and identity namespaces remain separate. CAN series are not matched to SSM
-parameters by their display names and do not silently enter diagnostic recipes.
+Broadcast arbitration IDs identify individual CAN frames. Mode 22 identifies
+a data item within a request to a particular ECU, and the OpenPort helper
+returns its reassembled ISO-TP response. Keep the diagnostic path for readings
+such as ECM battery current and alternator duty, ABS diagnostic values and
+TPMS candidates. The passive Forester gauges and offline file importer need
+no diagnostic requests. The diagnostic registry retains separate source IDs.
 
 ## Recorded CAN workflow
 
@@ -99,18 +100,22 @@ a field name. Empty unit strings remain unspecified. Declared range excursions
 are flagged, not clamped. Source `[0|0]` bounds are treated as unspecified;
 the original metadata remains present.
 
-Payload length must exactly match the selected message definition. A shorter
-or longer payload remains in the inventory as a mismatch and produces no
-ordinary measurements, even if some listed fields fit within it. Zero padding
-and silent DBC edits are not used. Distinct standard/extended frame formats and
-source interfaces remain separate. A numerical ID match does not establish
-physical bus applicability or correct vehicle identity.
+Payload length must match an explicitly accepted length for the selected
+message definition. Other lengths remain in **Frames & Quality** as
+mismatches. The importer keeps standard and extended IDs and different
+interfaces separate.
 
-The bundled profile declares eight bytes for both `0x0D3` and `0x150`.
-The [published MY2017 CAN-LOG corpus](https://doi.org/10.11583/DTU.24805506.v1)
-contains seven-byte `0x0D3` and two-byte `0x150` frames. The app lists
-those frames under **Frames & Quality** as length mismatches. Absolute brake
-pressure units remain unqualified.
+The Forester SJ profile accepts seven bytes for `0x0D3` and two bytes for
+`0x150`, as observed in the
+[published MY2017 CAN-LOG corpus](https://doi.org/10.11583/DTU.24805506.v1).
+Both also retain the upstream eight-byte definition. The same source fields
+fit entirely within the shorter layouts. **Frames & Quality** identifies
+the short layout. The two `0x150` fields are uncalibrated byte values.
+
+`subiescope-cli recording brakes frames.log --csv` exports time-stamped
+brake flags, counters and raw pedal and pressure fields. Use `--json` for
+per-signal sample counts and ranges. Both read the same Forester profile as
+the offline viewer.
 
 `CVT_Ratio` (`0x149`) and `Fuel` (`0x362`) have no signal definitions in the
 pinned source. The combined map adds requested engine RPM to `0x149`. The `0x362` payload remains available as raw bytes. The existence of a named

@@ -73,7 +73,7 @@ struct CANDecoderTests {
     }
 
     @Test func exactLengthAndExtendedIdentityAreRequired() throws {
-        let decoder = try CANDecoder(profile: CANProfile.foresterSJ())
+        let decoder = try CANDecoder(profile: CANProfile.upstreamForesterSJ())
         #expect(decoder.decode(.init(interface: "can0", messageID: 0x0D3, payload: Array(repeating: 0, count: 7)))
                 == .lengthMismatch(expected: 8, actual: 7))
         #expect(decoder.decode(.init(interface: "can0", messageID: 0x150, payload: [0, 0]))
@@ -104,6 +104,14 @@ struct CANDecoderTests {
             #expect(throws: CANImportError.self) {
                 try CANDecoder(profile: Self.profile([.init(id: 0x100, name: "A", dlc: 1, signals: [signal])]))
             }
+        }
+    }
+
+    @Test func shortLayoutRequiresEveryFieldToFit() {
+        let lastByte = CANSignalDefinition(name: "last byte", startBit: 8, bitLength: 8)
+        let message = CANMessageDefinition(id: 0x100, name: "A", dlc: 2, signals: [lastByte], shortDLC: 1)
+        #expect(throws: CANImportError.self) {
+            try CANDecoder(profile: Self.profile([message]))
         }
     }
 

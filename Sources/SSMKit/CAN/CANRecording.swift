@@ -59,6 +59,7 @@ public struct CANInventoryEntry: Sendable, Equatable, Identifiable {
     public let isExtended: Bool
     public let actualDLC: Int
     public let expectedDLC: Int?
+    public let shortDLC: Int?
     public let messageName: String?
     public var count: Int
     public var examplePayloads: [String]

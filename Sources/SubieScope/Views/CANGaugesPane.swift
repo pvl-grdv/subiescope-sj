@@ -118,6 +118,8 @@ private struct CANCaptureGauge: View {
                     .font(.title2.monospacedDigit())
                 if let unit = conversion?.units ?? series.signal.unit {
                     Text(unit).font(.caption).foregroundStyle(.secondary)
+                } else if gaugeRange(using: conversion) != nil {
+                    Text("Unit unspecified").font(.caption).foregroundStyle(.secondary)
                 }
                 if value == nil {
                     Text(unavailableLabel(snapshot)).font(.caption).foregroundStyle(.secondary)

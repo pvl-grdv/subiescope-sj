@@ -80,12 +80,19 @@ public struct CANMessageDefinition: Codable, Sendable, Equatable, Identifiable {
     public let id: UInt32
     public let name: String
     public let dlc: Int
+    /// An observed shorter layout that carries every field at the same bit position.
+    public let shortDLC: Int?
     public let isExtended: Bool
     public let signals: [CANSignalDefinition]
 
     public init(id: UInt32, name: String, dlc: Int, isExtended: Bool = false,
-                signals: [CANSignalDefinition]) {
+                signals: [CANSignalDefinition], shortDLC: Int? = nil) {
         self.id = id; self.name = name; self.dlc = dlc; self.isExtended = isExtended; self.signals = signals
+        self.shortDLC = shortDLC
+    }
+
+    func acceptsDLC(_ count: Int) -> Bool {
+        count == dlc || count == shortDLC
     }
 }
 
@@ -126,16 +133,18 @@ public struct CANProfile: Codable, Sendable, Equatable, Identifiable {
         for message in messages {
             let key = "\(message.isExtended):\(message.id)"
             guard keys.insert(key).inserted, (0...8).contains(message.dlc),
+                  message.shortDLC.map({ (0..<message.dlc).contains($0) }) != false,
                   message.id <= (message.isExtended ? 0x1FFFFFFF : 0x7FF),
                   !message.name.isEmpty, message.signals.count <= 256 else {
                 throw CANImportError.invalidProfile("Invalid or duplicate CAN message \(message.name)")
             }
+            let availableBits = (message.shortDLC ?? message.dlc) * 8
             var names = Set<String>()
             for signal in message.signals {
                 let bits = signal.occupiedBits
                 guard !signal.name.isEmpty, names.insert(signal.name).inserted,
                       (1...64).contains(signal.bitLength), (0...63).contains(signal.startBit),
-                      bits.count == signal.bitLength, bits.allSatisfy({ $0 >= 0 && $0 < message.dlc * 8 }),
+                      bits.count == signal.bitLength, bits.allSatisfy({ $0 >= 0 && $0 < availableBits }),
                       signal.factor.isFinite, signal.offset.isFinite,
                       signal.minimum?.isFinite != false, signal.maximum?.isFinite != false else {
                     throw CANImportError.invalidProfile("Invalid signal \(message.name).\(signal.name)")

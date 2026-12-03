@@ -234,7 +234,8 @@ public enum CANLogImporter {
             if inventory[inventoryKey] == nil {
                 inventory[inventoryKey] = CANInventoryEntry(id: inventoryKey, interface: frame.interface,
                     messageID: frame.messageID, isExtended: frame.isExtended, actualDLC: frame.payload.count,
-                    expectedDLC: definition?.dlc, messageName: definition?.name, count: 0, examplePayloads: [])
+                    expectedDLC: definition?.dlc, shortDLC: definition?.shortDLC, messageName: definition?.name,
+                    count: 0, examplePayloads: [])
             }
             inventory[inventoryKey]!.count += 1
             if inventory[inventoryKey]!.examplePayloads.count < limits.maximumExamplesPerEntry {
