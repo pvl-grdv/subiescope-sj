@@ -5,6 +5,7 @@ enum DiagnosticChecksPage: String, CaseIterable, Identifiable {
     case guided = "Guided Checks"
     case battery = "Battery & Charging"
     case comparisons = "CAN Comparisons"
+    case tirePressure = "Tire Pressure"
     case telematics = "Telematics"
     case procedures = "Service References"
 
@@ -14,6 +15,7 @@ enum DiagnosticChecksPage: String, CaseIterable, Identifiable {
         guard locale.language.languageCode?.identifier == "ru" else { return rawValue }
         switch self {
         case .comparisons: return "Сверка CAN"
+        case .tirePressure: return "Давление в шинах"
         case .telematics: return "Телематика"
         default: return rawValue
         }
@@ -36,6 +38,7 @@ struct DiagnosticChecksView: View {
               let last = workspace.displayed?.reports.filter({ $0.section == .checks })
                   .max(by: { $0.capturedAt < $1.capturedAt }) else { return .guided }
         if last.id == DCMFactoryModeCheck.reportID { return .telematics }
+        if last.id == ForesterSJComparison.Kind.tirePressure.reportID { return .tirePressure }
         return ForesterSJComparison.Kind.allCases.contains { $0.reportID == last.id } ? .comparisons : .battery
     }
 
@@ -57,6 +60,8 @@ struct DiagnosticChecksView: View {
                 SSM4ChargingCheckView(check: source.selection?.catalog.chargingCheck)
             case .comparisons:
                 ForesterSJComparisonView()
+            case .tirePressure:
+                ForesterSJComparisonView(fixedKind: .tirePressure)
             case .telematics:
                 DCMFactoryModeView()
             case .procedures:

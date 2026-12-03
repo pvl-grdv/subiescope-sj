@@ -42,6 +42,9 @@ struct DashboardView: View {
                             .font(.callout)
                     }
                 }
+                if !model.isPlayingBack, (model.activePassiveProfile ?? model.selectedForesterProfile) == .foresterSJ {
+                    DashboardTirePressureCard()
+                }
                 DashboardGridLayout {
                     ForEach(model.visibleDashboardIDs, id: \.self) { id in
                         if let parameter = model.parametersByID[id] {
@@ -123,7 +126,7 @@ struct GaugeTileMenu: View {
             Text(model.readingSourceLabel(parameter))
             Divider()
         }
-        if parameter.kind != .switchBit && !parameter.isForesterSelectorCode {
+        if parameter.kind != .switchBit && !parameter.hasForesterDiscreteReadout {
             Picker("Style", selection: Binding(get: { config.style }, set: { model.setTileStyle(id, $0) })) {
                 ForEach(GaugeStyle.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
             }
@@ -138,7 +141,7 @@ struct GaugeTileMenu: View {
                 }
             }
         }
-        if parameter.kind != .switchBit && !parameter.isForesterSelectorCode {
+        if parameter.kind != .switchBit && !parameter.hasForesterDiscreteReadout {
             Button("Reset Min/Max") { model.resetExtremes(for: id) }
         }
         Divider()

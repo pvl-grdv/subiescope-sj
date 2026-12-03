@@ -126,15 +126,15 @@ private struct GaugeTileReadout: View {
         let extremes = model.extremes[parameter.id]
         let range = GaugeRange.for(parameter: parameter, conversion: conversion, extremes: extremes)
         let tint = GaugeRange.tint(parameter: parameter, value: value)
-        let hasScale = parameter.kind != .switchBit && !parameter.isForesterSelectorCode
+        let hasScale = parameter.kind != .switchBit && !parameter.hasForesterDiscreteReadout
         VStack(alignment: .leading, spacing: 6) {
             if parameter.kind == .switchBit {
                 Spacer(minLength: 0)
                 SwitchPill(isOn: (value ?? 0) != 0, known: value != nil)
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
-            } else if parameter.isForesterSelectorCode {
-                Text(value.flatMap { parameter.foresterSelectorReadout($0) } ?? "–")
+            } else if parameter.hasForesterDiscreteReadout {
+                Text(value.flatMap { parameter.foresterDiscreteReadout($0) } ?? "–")
                     .font(.system(size: config.size == .large ? 52 : 36, weight: .semibold, design: .rounded))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)

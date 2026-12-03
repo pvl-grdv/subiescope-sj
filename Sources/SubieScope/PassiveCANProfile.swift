@@ -9,13 +9,13 @@ extension OpenPortVehicleProfile {
 
 /// Broadcast signals get their own identities. Diagnostic polling never uses these IDs.
 enum PassiveCANChannel: String, CaseIterable, Sendable {
-    case cvtf, oil, coolant, rpm, requestedRPM, speed, atOilTempCommand, coldShiftRequest
+    case cvtf, oil, coolant, rpm, requestedRPM, speed, atOilTempCommand, coldShiftRequest, cvtGear
 
     case parkingLightSwitch, headlightSwitch
     case frontLeftWheelSpeed, frontRightWheelSpeed, rearLeftWheelSpeed, rearRightWheelSpeed
     case steeringAngle, brakeLightFlag, brakePedalFlag, selectorPosition, leftBlinkerFlag, rightBlinkerFlag
 
-    // Original field order used by unmarked passive-only CSVs and the initial dashboard.
+    // Original field order used by unmarked passive-only CSVs and default logging.
     static let originalThermalLayout: [Self] = [.cvtf, .oil, .coolant, .rpm, .requestedRPM, .speed,
                                                 .atOilTempCommand, .coldShiftRequest]
 
@@ -50,6 +50,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
     var title: String {
         switch self {
         case .cvtf: return "CVT Fluid Temperature"
+        case .cvtGear: return "CVT Gear"
         case .oil: return "Engine Oil Temperature"
         case .coolant: return "Coolant Temperature"
         case .rpm: return "Measured Engine RPM"
@@ -93,13 +94,18 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
                            .init(units: "mph", expression: "x*0.621371", format: "0.0", gaugeMin: 0, gaugeMax: 125)]
         case .steeringAngle:
             conversions = [.init(units: "°", expression: "x", format: "0.0", gaugeMin: -500, gaugeMax: 500)]
-        case .selectorPosition:
+        case .selectorPosition, .cvtGear:
             conversions = [.init(units: "code", expression: "x", format: "0")]
         case .atOilTempCommand, .coldShiftRequest, .parkingLightSwitch, .headlightSwitch,
              .brakeLightFlag, .brakePedalFlag, .leftBlinkerFlag, .rightBlinkerFlag:
             conversions = [.init(units: "0/1", expression: "x", format: "0", gaugeMin: 0, gaugeMax: 1)]
         }
-        let description = self == .selectorPosition ? "Reported transmission Gear field. CSV stores the raw code." : ""
+        let description: String
+        switch self {
+        case .selectorPosition: description = "Reported transmission Gear field. CSV stores the raw code."
+        case .cvtGear: description = "Virtual gear code (1–6) from the transmission CAN broadcast in Drive."
+        default: description = ""
+        }
         return ParameterDefinition(id: id, name: title, description: description,
                                    kind: isSwitch ? .switchBit : .external, conversions: conversions)
     }
@@ -108,6 +114,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         let value: Double?
         switch self {
         case .cvtf: value = readings.cvtfC
+        case .cvtGear: value = readings.cvtGear.map(Double.init)
         case .oil: value = readings.oilC
         case .coolant: value = readings.coolantC
         case .rpm: value = readings.rpm
@@ -151,10 +158,13 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
 }
 
 extension ParameterDefinition {
-    var isForesterSelectorCode: Bool { id == PassiveCANChannel.selectorPosition.id }
+    var hasForesterDiscreteReadout: Bool {
+        id == PassiveCANChannel.selectorPosition.id || id == PassiveCANChannel.cvtGear.id
+    }
 
-    func foresterSelectorReadout(_ value: Double) -> String? {
-        guard isForesterSelectorCode, let code = UInt8(exactly: value) else { return nil }
+    func foresterDiscreteReadout(_ value: Double) -> String? {
+        guard hasForesterDiscreteReadout, let code = UInt8(exactly: value) else { return nil }
+        if id == PassiveCANChannel.cvtGear.id { return (1...6).contains(code) ? String(code) : nil }
         return ForesterCANDashboard.selectorLabel(for: code) ?? "Code \(code)"
     }
 }

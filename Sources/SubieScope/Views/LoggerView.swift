@@ -152,7 +152,7 @@ struct ParameterRow: View {
             .help(parameter.description)
             Spacer(minLength: 4)
             ParameterLiveValue(parameter: parameter)
-            if parameter.kind != .switchBit && !parameter.isForesterSelectorCode {
+            if parameter.kind != .switchBit && !parameter.hasForesterDiscreteReadout {
                 if parameter.conversions.count > 1 {
                     Menu(conversion?.displayUnits ?? "") {
                         ForEach(parameter.conversions, id: \.units) { c in
@@ -196,7 +196,8 @@ private struct ParameterLiveValue: View {
         let conversion = model.conversion(for: parameter)
         Text(value.map { reading in
             if parameter.kind == .switchBit { return reading != 0 ? "ON" : "OFF" }
-            return parameter.foresterSelectorReadout(reading) ?? conversion?.formatted(reading) ?? ""
+            if parameter.hasForesterDiscreteReadout { return parameter.foresterDiscreteReadout(reading) ?? "" }
+            return conversion?.formatted(reading) ?? ""
         } ?? "–")
             .monospacedDigit()
             .foregroundStyle(.primary)

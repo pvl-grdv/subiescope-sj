@@ -737,8 +737,17 @@ final class AppModel {
         let defaults = channels.map(\.id)
         func canonical(_ id: String) -> String { broadcastChannel(for: id)?.id ?? id }
         loggedIDs = Set((d.stringArray(forKey: "loggedIDs" + suffix) ?? defaults).map(canonical))
+        let dashboardKey = "dashboardIDs" + suffix
         var seen = Set<String>()
-        dashboardIDs = (d.stringArray(forKey: "dashboardIDs" + suffix) ?? defaults).map(canonical).filter { seen.insert($0).inserted }
+        var dashboard = (d.stringArray(forKey: dashboardKey) ?? defaults).map(canonical).filter { seen.insert($0).inserted }
+        let cvtMigrationKey = "dashboardCVTGaugesAdded" + suffix
+        if selectedForesterProfile == .foresterSJ && !d.bool(forKey: cvtMigrationKey) {
+            let cvtIDs = [PassiveCANChannel.cvtf.id, PassiveCANChannel.cvtGear.id]
+            dashboard.append(contentsOf: cvtIDs.filter { seen.insert($0).inserted })
+            d.set(dashboard, forKey: dashboardKey)
+            d.set(true, forKey: cvtMigrationKey)
+        }
+        dashboardIDs = dashboard
         unitChoice = d.dictionary(forKey: "unitChoice" + suffix) as? [String: String] ?? [:]
         tileConfigs = d.data(forKey: "tileConfigs" + suffix).flatMap { try? JSONDecoder().decode([String: TileConfig].self, from: $0) }
             ?? Dictionary(uniqueKeysWithValues: channels.filter { !$0.isSwitch }.map { ($0.id, TileConfig(style: .needle, size: .small)) })

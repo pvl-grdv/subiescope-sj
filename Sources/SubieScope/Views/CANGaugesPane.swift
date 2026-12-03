@@ -121,7 +121,7 @@ private struct CANCaptureGauge: View {
                         .accessibilityHidden(true)
                 }
                 Text(value.map { reading in
-                    snapshot?.observation.enumLabel ?? parameter?.foresterSelectorReadout(reading)
+                    snapshot?.observation.enumLabel ?? parameter?.foresterDiscreteReadout(reading)
                         ?? conversion?.formatted(reading) ?? canValue(reading)
                 } ?? "—")
                     .font(.title2.monospacedDigit())

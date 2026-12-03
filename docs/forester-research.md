@@ -12,6 +12,7 @@ is assessed separately for each signal and ECU.
 | Live Forester dashboard | Adapter → OpenPort 2.0 → Vehicle profile → Forester SJ | Combine supported broadcast gauges and selected diagnostic readings on one dashboard |
 | Combined CAN session | Logger → Record | Save original CAN frames, diagnostic events and optional selected telemetry in one set of companion files |
 | Factory comparison sets | Checks → CAN Comparisons → Read Once | Read charging, CVT fluid temperature or brake control on an identified MY2017 Forester ECU and display recent companion CAN frames |
+| Factory tire pressures | Dashboard → Tire Pressure → Open Check | Read four numbered slots once through Checks → Tire Pressure and show the timestamped readings on the Dashboard |
 | Mode 22 diagnostic candidates | Trouble Codes → Results → ECU Tools… | Select one explicit request/reply route and definition, then choose Read Once or Monitor on a connected OpenPort |
 | Standard OBD live data | Adapter → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
 | Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
@@ -177,8 +178,9 @@ automatically match the formula to the connected ECU. Establish the module's
 identity/calibration and compare against an independent reading before
 promoting a research definition into a supported vehicle profile.
 
-The TPMS pressure candidate returns four values in one response. Verify their
-wheel positions on the car before assigning Dashboard labels such as Front Left.
+The TPMS pressure candidate returns four values in one response. The separate
+factory read uses the numbers defined by the matching regional SSM4 catalog.
+Wheel positions require independent sensor identification.
 
 ## Live Forester SJ dashboard
 
@@ -207,7 +209,6 @@ and electrical load require independent measurements.
 
 Add individual wheels and switches with **Dashboard → Add Gauge** or select
 them in **Logger**.
-The initial eight-channel layout and existing saved selections are preserved.
 A switch reads 0 (off) or 1 (on) for a fresh frame and clears when stale.
 
 The engine and transmission signals below are specific to the North American
@@ -222,6 +223,7 @@ the frame bytes and timestamps until the source of each signal is established.
 |---|---|---|
 | Engine oil / coolant temperature | `0x360`, bytes 2 and 3 | °C, each independently unavailable at raw `FF` |
 | CVT fluid temperature | `0x368`, byte 3 | °C reported by the TCM. A displayed 80 °C may also be its substitute value in a sensor fault. |
+| CVT gear | `0x148`, byte 6 low nibble | Virtual step 1–6 while the selector code in byte 0 indicates D. Other codes leave the gear blank. |
 | Requested engine RPM | `0x149`, byte 2 | Request from the transmission, which may be present when actual RPM is zero |
 | Cold shift-pattern request | `0x360`, byte 6 bit 3 | Engine requests a shift pattern for cold coolant |
 | AT OIL TEMP command | `0x368`, byte 1 bits 7–6 | Transmission requests lamp on for the encoded state `01`. Lamp illumination is independently observable at the cluster. |
@@ -236,6 +238,15 @@ broadcast CVT fluid temperature and an engine fuel-trim gauge on the same screen
 profile's broadcasts where available. Wheel-mean speed and the standard OBD
 vehicle-speed PID are distinct measurements. An explicitly chosen factory
 reading keeps its own diagnostic source.
+
+CVT Gear and CVT Fluid Temperature are included in the Forester SJ Dashboard
+layout. An existing layout gains any missing CVT gauges once. They can then be
+moved or removed. Read tire pressure with the matching North American MY2017 SSM4
+catalog selected. After a drive, park with the ignition still on and use
+**Read Once** in the tire pressure check. The dashboard displays the latest
+result for that connection with a timestamp. Unavailable slots show a dash.
+The two factory reads verify the TPMS response route and use the ECU’s four
+slot numbers. The dashboard does not start TPMS polling.
 
 The Forester session opens a raw 500 kbit/s channel first. With only broadcast
 gauges selected, opening the dashboard sends zero ECU requests. The first

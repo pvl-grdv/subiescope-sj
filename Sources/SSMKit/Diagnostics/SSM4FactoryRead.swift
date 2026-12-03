@@ -132,14 +132,27 @@ public struct SSM4FactoryRead: Identifiable, Sendable {
         return (values, reply.receivedAt)
     }
 
+    public func measurementID(for signal: DiagnosticDecodedSignal) -> String {
+        guard definition.signals.count > 1 else { return id }
+        return Self.groupedMeasurementID(readID: id, signalID: signal.signalID)
+    }
+
+    static func groupedMeasurementID(readID: String, signalID: String) -> String {
+        "\(readID)/\(signalID)"
+    }
+
     public func decode(_ reply: DiagnosticReply) throws -> DiagnosticDecodedSignal {
-        _ = try DiagnosticResponse.data(in: reply, endpoint: endpoint, requestService: 0x22,
-                                        positivePrefix: definition.responsePrefix)
-        guard let signal = try DiagnosticDefinitionDecoder.decode(response: reply.payload, from: reply.responseID,
-                                                                   using: definition).first else {
+        guard let signal = try decodeSignals(reply).first else {
             throw DiagnosticTransportError.malformed("The factory reading did not contain a value.")
         }
         return signal
+    }
+
+    public func decodeSignals(_ reply: DiagnosticReply) throws -> [DiagnosticDecodedSignal] {
+        _ = try DiagnosticResponse.data(in: reply, endpoint: endpoint, requestService: 0x22,
+                                        positivePrefix: definition.responsePrefix)
+        return try DiagnosticDefinitionDecoder.decode(response: reply.payload, from: reply.responseID,
+                                                      using: definition)
     }
 }
 

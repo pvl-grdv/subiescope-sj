@@ -3,13 +3,14 @@ import Foundation
 /// A bounded Mode 22 read plan from a reviewed regional SSM4 table.
 public struct ForesterSJComparison: Sendable {
     public enum Kind: String, CaseIterable, Sendable {
-        case charging, cvt, brakes
+        case charging, cvt, brakes, tirePressure
 
         public var title: String {
             switch self {
             case .charging: "Charging"
             case .cvt: "CVT Fluid Temperature"
             case .brakes: "Brake Control"
+            case .tirePressure: "Tire Pressure"
             }
         }
 
@@ -20,6 +21,7 @@ public struct ForesterSJComparison: Sendable {
             case .charging: ("12002", "103", .engine)
             case .cvt: ("12022", "201", .init(requestID: 0x7E1, responseID: 0x7E9))
             case .brakes: ("12052", "701", .init(requestID: 0x7B0, responseID: 0x7B8))
+            case .tirePressure: ("12071", "801", .init(requestID: 0x753, responseID: 0x75B))
             }
         }
 
@@ -28,6 +30,7 @@ public struct ForesterSJComparison: Sendable {
             case .charging: [("724", "$1321"), ("725", "$1322"), ("294", "$10B2"), ("378", "$1137")]
             case .cvt: [("320", "$10D2")]
             case .brakes: [("41", "$1064"), ("13", "$102B"), ("20", "$1032"), ("21", "$1033")]
+            case .tirePressure: []
             }
         }
 
@@ -36,6 +39,7 @@ public struct ForesterSJComparison: Sendable {
             case .charging: "CAN 0x362 byte 6 is a raw voltage candidate. Its physical meaning is unconfirmed."
             case .cvt: "CAN 0x368 carries the broadcast CVT fluid temperature."
             case .brakes: "CAN 0x0D3 carries brake flags. The two brake pressure fields in 0x150 have raw values only."
+            case .tirePressure: "Drive to wake the tire sensors, then read while parked. The results use the module’s four sensor slot numbers."
             }
         }
 
@@ -44,6 +48,7 @@ public struct ForesterSJComparison: Sendable {
             case .charging: [0x362]
             case .cvt: [0x368]
             case .brakes: [0x0D3, 0x150]
+            case .tirePressure: []
             }
         }
     }
@@ -83,6 +88,10 @@ extension SSM4ReferenceCatalog {
             }
             guard indices.count == 1, let index = indices.first else { return nil }
             let ecu = ecus[index]
+            if kind == .tirePressure {
+                guard let reads = Self.tirePressureReads(ecu.dtm, endpoint: target.endpoint) else { return nil }
+                return ForesterSJComparison(kind: kind, target: target, reads: reads, ecuIndex: index)
+            }
             let reads = kind.parameters.compactMap { entry -> SSM4FactoryRead? in
                 let rows = ecu.dtm.filter { $0.channelID == entry.channel && $0.pid == entry.pid }
                 guard rows.count == 1, let row = rows.first else { return nil }

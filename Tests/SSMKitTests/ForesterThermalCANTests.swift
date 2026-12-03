@@ -192,6 +192,26 @@ struct ForesterThermalCANTests {
         #expect(dashboard.snapshot(at: 1.501).selectorCode == nil)
     }
 
+    @Test func cvtGearUsesForwardCodesInDriveAndExpiresWithTheTransmissionFrame() throws {
+        var dashboard = try ForesterCANDashboard(profile: .foresterSJ())
+        for code in UInt8(1)...6 {
+            let driving = frame(0x148, [0x0B, 0, 0, 0, 0, 0, 0x40 | code, 0])
+            #expect(dashboard.ingest(driving, at: 1).cvtGear == code)
+        }
+        #expect(dashboard.snapshot(at: 1.5).cvtGear == 6)
+        #expect(dashboard.snapshot(at: 1.501).cvtGear == nil)
+
+        let nonForward: [(selector: UInt8, code: UInt8)] = [(0x0B, 0), (0x0B, 7), (0x0C, 0), (0x0D, 14), (0x0E, 15), (0x0E, 6), (0, 6)]
+        for (index, state) in nonForward.enumerated() {
+            let time = Double(index) + 2
+            let driving = frame(0x148, [0x0B, 0, 0, 0, 0, 0, 0x46, 0])
+            #expect(dashboard.ingest(driving, at: time).cvtGear == 6)
+            let other = frame(0x148, [state.selector, 0, 0, 0, 0, 0, 0x40 | state.code, 0])
+            #expect(dashboard.ingest(other, at: time + 0.25).cvtGear == nil)
+            #expect(dashboard.snapshot(at: time + 0.25).cvtGear == nil)
+        }
+    }
+
     @Test func replayAllowsNormalSlowFrameGapsWithoutExtendingFastGaugeLifetime() throws {
         let text = """
         (1.0) can0 374#0000000100000000

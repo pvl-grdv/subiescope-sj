@@ -10,10 +10,20 @@ struct ForesterSJComparisonView: View {
     @State private var task: Task<Void, Never>?
     @State private var message: String?
     nonisolated private static let broadcastDecoder = try? CANDecoder(profile: .foresterSJ())
+    private let fixedKind: ForesterSJComparison.Kind?
+
+    init(fixedKind: ForesterSJComparison.Kind? = nil) {
+        self.fixedKind = fixedKind
+    }
+
+    private var comparisonKinds: [ForesterSJComparison.Kind] {
+        ForesterSJComparison.Kind.allCases.filter { $0 != .tirePressure }
+    }
 
     private var kind: ForesterSJComparison.Kind {
+        if let fixedKind { return fixedKind }
         if let selectedKind { return selectedKind }
-        return ForesterSJComparison.Kind.allCases.compactMap { kind in report(for: kind).map { (kind, $0.capturedAt) } }
+        return comparisonKinds.compactMap { kind in report(for: kind).map { (kind, $0.capturedAt) } }
             .max(by: { $0.1 < $1.1 })?.0 ?? .charging
     }
 
@@ -45,18 +55,20 @@ struct ForesterSJComparisonView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("CAN Comparisons").font(.title2.bold())
-                Picker("Read Set", selection: Binding(get: { kind }, set: { selectedKind = $0; message = nil })) {
-                    ForEach(ForesterSJComparison.Kind.allCases, id: \.self) { item in
-                        Text(item.title).tag(item)
+                Text(fixedKind?.title ?? "CAN Comparisons").font(.title2.bold())
+                if fixedKind == nil {
+                    Picker("Read Set", selection: Binding(get: { kind }, set: { selectedKind = $0; message = nil })) {
+                        ForEach(comparisonKinds, id: \.self) { item in
+                            Text(item.title).tag(item)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    .disabled(task != nil)
+                    .frame(maxWidth: 495)
                 }
-                .pickerStyle(.segmented)
-                .disabled(task != nil)
-                .frame(maxWidth: 495)
 
                 Text(kind.passiveSourceDescription).foregroundStyle(.secondary)
-                if let comparison {
+                if let comparison, fixedKind == nil {
                     Text(comparison.reads.map(\.definition.name).joined(separator: " · "))
                         .font(.callout).foregroundStyle(.secondary)
                 }
@@ -108,6 +120,7 @@ struct ForesterSJComparisonView: View {
             defer { task = nil }
             var supply = SSM4SupplyMonitor()
             var rows: [DiagnosticSnapshot.Row] = []
+            var completedReads = 0
             var lastReply = Date.now
 
             @MainActor func validateConnection() throws {
@@ -159,17 +172,16 @@ struct ForesterSJComparisonView: View {
                     lastReply = reply.receivedAt
                     let detail = "\(Self.timestamp(reply.receivedAt)) · \(Self.hex(reply.payload))"
                     do {
-                        let signal = try read.decode(reply)
-                        let value: String?
-                        if signal.unit == "mode" || signal.unit == "status" {
-                            value = signal.enumerationLabel ?? String(format: "Unknown (0x%02X)", Int(signal.rawValue))
-                        } else {
-                            value = signal.value.map { "\($0.formatted()) \(signal.unit)" }
+                        let signals = try read.decodeSignals(reply)
+                        rows += zip(read.definition.signals, signals).map { definition, signal in
+                            let grouped = read.definition.signals.count > 1
+                            let label = grouped ? definition.name : read.definition.name
+                            let id = read.measurementID(for: signal)
+                            return .init(label: label, value: Self.displayValue(signal), detail: detail,
+                                         measurement: signal.value.map {
+                                             .init(id: id, value: $0, unit: signal.unit, measuredAt: reply.receivedAt)
+                                         })
                         }
-                        rows.append(.init(label: read.definition.name, value: value ?? "Unavailable", detail: detail,
-                                          measurement: signal.value.map {
-                                              .init(id: read.id, value: $0, unit: signal.unit, measuredAt: reply.receivedAt)
-                                          }))
                     } catch DiagnosticTransportError.negativeResponse(_, let code) {
                         rows.append(.init(label: read.definition.name, value: String(format: "Rejected (%02X)", code), detail: detail))
                         if ![0x11, 0x12, 0x31].contains(code) { throw DiagnosticTransportError.negativeResponse(service: 0x22, code: code) }
@@ -177,7 +189,8 @@ struct ForesterSJComparisonView: View {
                         rows.append(.init(label: read.definition.name, value: "Invalid reply", detail: detail))
                         throw error
                     }
-                    save(note: rows.count - 1 < comparison.reads.count ? "Partial result" : nil)
+                    completedReads += 1
+                    save(note: completedReads < comparison.reads.count ? "Partial result" : nil)
                 }
                 message = "Read set complete."
             } catch is CancellationError {
@@ -188,6 +201,20 @@ struct ForesterSJComparisonView: View {
                 message = error.localizedDescription
                 model.handleNativeFault(error, session: session, generation: generation)
             }
+        }
+    }
+
+    nonisolated private static func displayValue(_ signal: DiagnosticDecodedSignal) -> String {
+        guard let value = signal.value else { return "Unavailable" }
+        switch signal.unit {
+        case "mode", "status":
+            return signal.enumerationLabel ?? String(format: "Unknown (0x%02X)", Int(signal.rawValue))
+        case "kPa":
+            let pressure = value.formatted(.number.precision(.fractionLength(1)))
+            let bar = (value / 100).formatted(.number.precision(.fractionLength(2)))
+            return "\(pressure) kPa · \(bar) bar"
+        default:
+            return "\(value.formatted()) \(signal.unit)"
         }
     }
 
