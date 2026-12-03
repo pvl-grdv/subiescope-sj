@@ -46,8 +46,8 @@ struct ForesterSJComparisonTests {
         #expect(sets.map { $0.target.endpoint.requestID } == [0x7E0, 0x7E1, 0x7B0])
         #expect(sets.map { $0.reads.count } == [4, 1, 4])
         #expect(sets[0].reads.last?.definition.request == [0x22, 0x11, 0x37])
-        let atf = try sets[1].reads[0].decode(.init(responseID: 0x7E9, payload: [0x62, 0x10, 0xD2, 0x3D]))
-        #expect(atf.value == 11)
+        let atf = try sets[1].reads[0].decode(.init(responseID: 0x7E9, payload: [0x62, 0x10, 0xD2, 0x5A]))
+        #expect(atf.value == 40)
         #expect(atf.unit == "°C")
     }
 

@@ -257,6 +257,8 @@ the recording. The offline gauges allow two nominal periods for the known slow
 Start **Record** in **Logger** with the Forester SJ OpenPort profile. The
 recording saves a `.can.log` file for received classic CAN frames and an
 `.events.jsonl` journal for diagnostic requests, replies, timeouts and marks.
+The next adapter read or diagnostic exchange starts supplying raw batches to
+the recorder, so an exchange already in progress stays outside the capture.
 Select Logger channels to also write a telemetry CSV. A blank CSV cell means
 that channel supplied no new sample on that row. **Mark Event** adds a label
 to the session while it records. Existing files stay readable after an
