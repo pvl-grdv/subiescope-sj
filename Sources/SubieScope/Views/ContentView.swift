@@ -13,7 +13,7 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $model.section) {
                 Section("Car") {
-                    ForEach([AppSection.dashboard, .logger, .ecuInfo, .diagnostics, .recipes]) { section in
+                    ForEach([AppSection.dashboard, .logger, .monitor, .ecuInfo, .diagnostics, .recipes]) { section in
                         // The tag must be the outermost modifier or the row can't be selected.
                         Label(section.desktopTitle(in: locale), systemImage: section.symbol)
                             .badge(section == .diagnostics ? badgeCount : 0)
@@ -41,6 +41,7 @@ struct ContentView: View {
                 switch model.section {
                 case .dashboard: DashboardView()
                 case .logger: LoggerView()
+                case .monitor: DataMonitorView(workspace: model.monitor)
                 case .recipes:
                     diagnosticPage {
                         if workspace.isShowingSaved {

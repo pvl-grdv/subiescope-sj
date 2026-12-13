@@ -17,12 +17,18 @@ struct ConsoleLine: Identifiable {
 
 enum AppSection: String, CaseIterable, Identifiable {
     case dashboard, logger, recipes, diagnostics, ecuInfo, logs, dyno, rom, console
+    #if os(macOS)
+    case monitor
+    #endif
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .dashboard: return "Dashboard"
         case .logger: return "Logger"
+        #if os(macOS)
+        case .monitor: return "Data Monitor"
+        #endif
         case .recipes: return "Troubleshooting"
         case .diagnostics: return "Trouble Codes"
         case .ecuInfo: return "ECU Info"
@@ -37,6 +43,9 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .dashboard: return "gauge.with.dots.needle.67percent"
         case .logger: return "waveform.path.ecg"
+        #if os(macOS)
+        case .monitor: return "chart.xyaxis.line"
+        #endif
         case .recipes: return "stethoscope"
         case .diagnostics: return "exclamationmark.triangle"
         case .ecuInfo: return "cpu"
@@ -111,6 +120,7 @@ final class AppModel {
     }
     #if os(macOS)
     let ssm4Source = SSM4ReferenceSource()
+    let monitor = MonitorWorkspace()
     let diagnosticWorkspace = DiagnosticWorkspace()
     #endif
 
@@ -380,6 +390,7 @@ final class AppModel {
     /// connection that is gone.
     @ObservationIgnored var pollEpoch = 0
     private var liveStart = Date()
+    var monitorElapsed: TimeInterval { max(0, Date().timeIntervalSince(liveStart)) }
     private var restartTask: Task<Void, Never>?
 
     // MARK: Recording

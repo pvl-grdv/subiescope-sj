@@ -41,6 +41,8 @@ diagnostic snapshot.
 
 ## Recorded CAN workflow
 
+For synchronized plots, channel sets, interval statistics and comparisons with recorded factory replies, see [Data Monitor](data-monitor.md).
+
 Open a text recording in classic candump compact format:
 
 ```text

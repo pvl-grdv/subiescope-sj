@@ -167,6 +167,14 @@ def check_recording_cli(binary):
         limited = recording("samples", "--limit", "1")
         require(limited.returncode == 0 and json.loads(limited.stdout)["truncated"], "Expected truncation notice")
         require(recording("samples", "--column", "3").returncode != 0, "An unknown recording column must fail")
+        result = subprocess.run([str(binary), "monitor", file.name, "--compare", file.name, "--samples", "--json"],
+                                cwd=temporary, text=True, capture_output=True, timeout=15)
+        require(result.returncode == 0, f"Could not compare trips: {result.stderr}")
+        monitor = json.loads(result.stdout)
+        require(len(monitor["sharedIDs"]) == 2 and len(monitor["trips"]) == 2, "Data Monitor lost matching channels")
+        speed = monitor["trips"][0]["channels"][0]
+        require(speed["stats"]["gaps"] == 1 and [p["time"] for p in speed["points"]] == [0, 1],
+                "Data Monitor filled a gap or moved a sample")
         require(file.read_bytes() == original, "Reading a recording modified its source")
 
 

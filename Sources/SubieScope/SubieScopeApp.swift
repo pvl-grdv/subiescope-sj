@@ -75,7 +75,7 @@ struct SubieScopeApp: App {
             CommandGroup(after: .sidebar) {
                 ForEach(Array(AppSection.allCases.enumerated()), id: \.element) { index, section in
                     Button(section.desktopTitle(in: locale)) { model.section = section }
-                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command])
+                        .keyboardShortcut(KeyEquivalent(Character("\((index + 1) % 10)")), modifiers: [.command])
                 }
             }
         }

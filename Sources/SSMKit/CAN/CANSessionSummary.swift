@@ -107,13 +107,24 @@ public struct CANSessionSummary: Encodable, Equatable {
     }
 
     public static func load(from url: URL, includeReadResults: Bool = false) throws -> Self {
+        try load(from: url, includeReadResults: includeReadResults, frameBounds: nil)
+    }
+
+    /// A monitor import has already counted the frames. Keep the journal's own clock anchor
+    /// to distinguish a late ECU reply from a companion file recorded in another session.
+    static func load(from url: URL, includeReadResults: Bool, frameBounds: ClosedRange<Double>?) throws -> Self {
         guard let session = sessionBase(from: url) else { throw LoadError.invalidFilename }
         var events: [String: Int] = [:]
         var counts: [String: Int] = [:]
         var faultMessage: String?
         var pass = ModulePass()
+        var hasAnchor = false
         var results: [Event]? = includeReadResults ? [] : nil
         let incomplete = try readJournal(session.appendingPathExtension("events.jsonl")) { event in
+            if let frameBounds, event.kind == "clock", !event.estimatedAdapterTime,
+               let stamp = event.adapterTimeMicroseconds, frameBounds.contains(Double(stamp) / 1_000_000) {
+                hasAnchor = true
+            }
             events[event.kind, default: 0] += 1
             pass.observe(event)
             if event.kind == "fault" { faultMessage = event.text }
@@ -125,7 +136,10 @@ public struct CANSessionSummary: Encodable, Equatable {
         }
         let capture = session.appendingPathExtension("can.log")
         let frameCount: Int?
-        if FileManager.default.fileExists(atPath: capture.path) {
+        if frameBounds != nil && !hasAnchor && !counts.isEmpty {
+            throw MonitorError.invalid("The module journal has no matching CAN clock. Check the companion files.")
+        }
+        if frameBounds == nil && FileManager.default.fileExists(atPath: capture.path) {
             var count = 0
             try CANLogImporter.forEachRawFrame(from: capture) { _ in count += 1 }
             frameCount = count
@@ -209,6 +223,7 @@ public struct CANSessionSummary: Encodable, Equatable {
         var lastAnchor: (host: UInt64, adapter: UInt64)?
 
         func consume(_ data: Data) throws -> Bool {
+            try Task.checkCancellation()
             guard data.count <= maximumEventBytes else { throw LoadError.invalidEvent(line: line) }
             if data.allSatisfy({ $0 == 9 || $0 == 13 || $0 == 32 }) { return true }
             let event = try decoder.decode(JournalEvent.self, from: data)

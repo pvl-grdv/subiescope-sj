@@ -37,6 +37,10 @@ struct LogsView: View {
                     .tag(file)
                     .contextMenu {
                         Button("Open in New Window") { openWindow(id: "recording", value: file.url) }
+                        Button("Open in Data Monitor") { model.openMonitor(file.url) }
+                        if model.monitor.primary != nil {
+                            Button("Compare in Data Monitor") { model.openMonitor(file.url, compare: true) }
+                        }
                         if let url = file.canCaptureURL, !file.isCANOnly {
                             Button("Open CAN Capture") { openRecording(url, in: model) }
                             Button("Open CAN Capture in New Window") { openWindow(id: "recording", value: url) }
