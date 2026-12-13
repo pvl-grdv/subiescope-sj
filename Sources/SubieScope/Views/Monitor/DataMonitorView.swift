@@ -125,8 +125,8 @@ struct DataMonitorView: View {
 
     private var tripHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(trips.indices, id: \.self) { i in
-                let trip = trips[i]
+            // SwiftUI may reevaluate a row while closing one or both recordings.
+            ForEach(Array(trips.enumerated()), id: \.offset) { i, trip in
                 HStack {
                     Text(i == 0 ? "A" : "B").font(.caption.bold()).foregroundStyle(i == 0 ? Color.blue : .orange)
                     Text(trip.name).font(.headline).lineLimit(1).truncationMode(.middle)

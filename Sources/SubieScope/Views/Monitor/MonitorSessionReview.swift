@@ -19,15 +19,13 @@ struct MonitorSessionReview: View {
             Text("Nearest frame on the same adapter clock. Δt is CAN time minus reply time. The period is the median interval of that CAN signal. The time filter is for review only.")
                 .font(.callout).foregroundStyle(.secondary)
             List {
-                ForEach(trips.indices, id: \.self) { i in
-                    let trip = trips[i]
+                ForEach(Array(trips.enumerated()), id: \.offset) { i, trip in
                     let pairs = trip.pairs.filter { abs($0.offsetMicroseconds) <= threshold * 1000 }
                     Section("\(i == 0 ? "A" : "B") · \(trip.name) · \(pairs.count) of \(trip.pairs.count) pairs") {
                         ForEach(trip.warnings, id: \.self) { warning in
                             Label(warning, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                         }
-                        ForEach(pairs.indices, id: \.self) { j in
-                            let pair = pairs[j]
+                        ForEach(Array(pairs.enumerated()), id: \.offset) { _, pair in
                             pairRow(pair, trip)
                         }
                     }

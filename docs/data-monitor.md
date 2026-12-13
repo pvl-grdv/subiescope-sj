@@ -27,6 +27,10 @@ Choose a legally obtained single-list SSM4 28.6 recording with the same-stem `.S
 
 **Live** shows the last 60 seconds of the existing observation history, or the current CSV playback. The UI refreshes four times per second independently of acquisition. **Show Logger Selection** displays the current logging set. **Add to Logger** explicitly includes available selections without removing existing ones. Use **Blocks** to qualify factory channels on the current connection first. The existing Dashboard and Logger govern polling and recording. The Forester SJ profile adds Logger requests during recording. **Demo Car** is available for offline practice. This version does not enable new continuous multi-ECU polling schedules.
 
+## Offline window check
+
+Launch with the adapter disconnected. Open two recordings, set the start cursor and move the slider. Check the interval summary and choose **Recording options → Close Recordings**. Verify the welcome screen appears with both filenames. Reopen A and add B again. Close B using the × in its header. A must stay visible and its time slider must stay within A's duration. Close A and reopen a recording from **Opened this session**.
+
 ## Offline CLI
 
 ```sh
