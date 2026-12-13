@@ -4,7 +4,7 @@ Open **Car → Data Monitor** (⌘0). Select **Recordings** for offline work or 
 
 ## Compare trips
 
-1. Open a SubieScope or RomRaider CSV, a classic Forester SJ candump or a saved SSM4 `.SSIF` via **Open Trip…**. **Recorded Logs** also offers **Open in Data Monitor** in each recording's context menu.
+1. Open a SubieScope or RomRaider CSV, a classic Forester SJ candump or a saved SSM4 `.SSIF` via **Open Trip…**. **Recorded Logs** also offers **Open in Data Monitor** in each recording's context menu. The welcome screen shows up to four recordings opened successfully during this session. Opening Data Monitor itself does not scan your logs folder.
 2. Search by signal name, ECU family, frame ID or unit. Tick channels from different sources. **Channel Sets → Save Selection…** stores their ordered identities on this Mac. Reload, rename by replacing, or delete sets from the same menu. A saved set retains its missing channels and displays them as unavailable.
 3. Use **Compare…** to add trip B. A uses a solid blue trace, B a dashed orange trace. Their origins are the start of each recording. Select **matching channels** to see all shared measurements. A trip keeps its own elapsed times, even when the other file has different sample rates, gaps or duration.
 4. Move the pointer across a graph to inspect nearby samples with their actual times. Click to place the cursor or use the time slider. **Set Start** fixes one cursor. Move the second cursor to see elapsed time and, for numeric channels, sample count, minimum, arithmetic mean and maximum over the inclusive range. State codes have labels and no numeric mean. **Fit**, **4×** and **16×** adjust the visible range. **Clear Range** clears the first cursor.

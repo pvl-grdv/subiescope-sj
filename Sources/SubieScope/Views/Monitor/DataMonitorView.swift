@@ -8,7 +8,6 @@ struct DataMonitorView: View {
     @Bindable var workspace: MonitorWorkspace
     @State private var review = false
     @State private var hover: Double?
-    @State private var recent: [URL] = []
 
     private var live: Bool { workspace.mode == .live }
     private var trips: [MonitorRecording] { [workspace.primary, workspace.secondary].compactMap { $0 } }
@@ -46,7 +45,6 @@ struct DataMonitorView: View {
         }
         .onAppear {
             if model.connection.isConnected && workspace.primary == nil && !workspace.isLoading { workspace.mode = .live }
-            loadRecent()
         }
         .onChange(of: workspace.mode) { _, _ in
             hover = nil
@@ -98,20 +96,9 @@ struct DataMonitorView: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.commaSeparatedText, .plainText] +
             ["log", "can", "candump", "ssif"].compactMap { UTType(filenameExtension: $0) }
-        panel.directoryURL = workspace.urlA?.deletingLastPathComponent() ?? model.logsFolder
+        if let current = workspace.urlA { panel.directoryURL = current.deletingLastPathComponent() }
         panel.message = "Select a trip CSV, Forester CAN log or SSM4 .SSIF with its .SDCI and .SDTI files."
         if panel.runModal() == .OK, let url = panel.url { model.openMonitor(url, compare: compare) }
-    }
-
-    private func loadRecent() {
-        let urls = (try? FileManager.default.contentsOfDirectory(at: model.logsFolder,
-                    includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles])) ?? []
-        recent = Array(urls.filter { ["can", "log", "csv", "ssif", "candump"].contains($0.pathExtension.lowercased()) }
-            .sorted { lhs, rhs in
-                let a = try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-                let b = try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-                return (a ?? .distantPast) > (b ?? .distantPast)
-            }.prefix(4))
     }
 
     private var welcome: some View {
@@ -122,10 +109,10 @@ struct DataMonitorView: View {
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
             if !workspace.isLoading {
                 Button("Open Trip…") { choose(false) }.buttonStyle(.borderedProminent).controlSize(.large)
-                if !recent.isEmpty {
+                if !workspace.recent.isEmpty {
                     VStack(alignment: .leading, spacing: 9) {
-                        Text("Recent recordings").font(.headline)
-                        ForEach(recent, id: \.self) { url in
+                        Text("Opened this session").font(.headline)
+                        ForEach(workspace.recent, id: \.self) { url in
                             Button { model.openMonitor(url) } label: {
                                 Label(url.lastPathComponent, systemImage: "doc.text").lineLimit(1).truncationMode(.middle)
                             }.buttonStyle(.link).help(url.path)

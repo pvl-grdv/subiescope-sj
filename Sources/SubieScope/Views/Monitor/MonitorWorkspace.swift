@@ -19,6 +19,8 @@ final class MonitorWorkspace {
     private(set) var secondary: MonitorRecording?
     private(set) var urlA: URL?
     private(set) var urlB: URL?
+    // Only remember successful opens. The logs folder may require permission or be offline.
+    private(set) var recent: [URL] = []
     private(set) var isLoading = false
     private(set) var revision = UUID()
     var error: String?
@@ -96,17 +98,16 @@ final class MonitorWorkspace {
     func open(_ url: URL, compare: Bool, source: SSM4ReferenceSource.Selection?) {
         mode = .trips
         cancel()
-        let format = RecordingFormat(url: url)
-        guard format != nil || url.pathExtension.lowercased() == "ssif" else {
+        guard ["csv", "log", "can", "candump", "txt", "ssif"].contains(url.pathExtension.lowercased()) else {
             error = "Choose a CSV, SSM4 .SSIF or candump recording."
             return
         }
-        let isCAN = format == .can
         let asB = compare && primary != nil
         isLoading = true
         loading = Task { [weak self] in
             let worker = Task.detached(priority: .userInitiated) {
                 try CANCaptureSource.withAccess(to: url) {
+                    let isCAN = RecordingFormat(url: url) == .can
                     let file = try CANCaptureSource(url: url)
                     let journal = try CANSessionSummary.companionJournal(for: url).map { try CANCaptureSource(url: $0) }
                     let sets = journal == nil ? [] : (source?.catalog.foresterSJReadSets ?? [])
@@ -120,6 +121,7 @@ final class MonitorWorkspace {
                 let recording = try await withTaskCancellationHandler { try await worker.value }
                     onCancel: { worker.cancel() }
                 guard let self, !Task.isCancelled else { return }
+                self.recent = [url] + self.recent.filter { $0 != url }.prefix(3)
                 if asB {
                     self.secondary = recording
                     self.urlB = url
