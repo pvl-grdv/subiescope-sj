@@ -701,8 +701,8 @@ extension Bridge {
         switch model.connection {
         case .connected:
             result = .init(ok: true, title: "Connected", detail: "The adapter found your car. Finding the car the first time can take a few seconds.")
-        case .failed(let message):
-            result = .init(ok: false, title: "That didn't work", detail: message)
+        case .failed(let failure):
+            result = .init(ok: false, title: "That didn't work", detail: failure.message)
         default:
             break
         }

@@ -17,6 +17,7 @@ commands:
   telematics compare A B      Compare two saved DCM subscription status readings
   snapshots <command>        Read local diagnostic snapshots and module results (see `snapshots --help`)
   recording <command>        Read saved telemetry CSV and CAN logs (see `recording --help`)
+  read-sets <command>        List or capture Forester SJ module readings (see `read-sets --help`)
   microsd prepare-adc DIR    Create the ADC-only logcfg.txt in an existing folder
   freeze                     Read the freeze frame: what the engine was doing when a trouble code was
                              stored (through a Tactrix OpenPort, over CAN)
@@ -166,6 +167,9 @@ case "snapshots":
 
 case "recording":
     do { try RecordingCommand.run(args) } catch { fail(error.localizedDescription) }
+
+case "read-sets":
+    do { exit(try ReadSetsCommand.run(args)) } catch { fail(error.localizedDescription) }
 
 case "microsd":
     runMicroSDCommand(args)

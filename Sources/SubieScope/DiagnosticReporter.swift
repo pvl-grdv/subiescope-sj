@@ -40,7 +40,7 @@ enum DiagnosticReporter {
         case .disconnected: return "not connected"
         case .connecting: return "connecting"
         case .connected: return "connected"
-        case .failed(let message): return "failed: \(message)"
+        case .failed(let failure): return "failed: \(failure.message)"
         }
     }
 

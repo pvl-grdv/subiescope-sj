@@ -17,4 +17,5 @@ python3 -m unittest discover -s Tests/Python -v
 scripts/fetch-definitions.sh --tests
 mkdir -p build
 python3 scripts/test-j2534-bridge.py 2>&1 | tee build/j2534-bridge-test.log
-swift test --no-parallel 2>&1 | tee build/swift-test.log
+source scripts/prepare-macos-swift.sh
+swift test "${SWIFT_TEST_FLAGS[@]}" 2>&1 | tee build/swift-test.log

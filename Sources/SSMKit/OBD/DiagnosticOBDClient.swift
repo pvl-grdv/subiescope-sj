@@ -97,7 +97,12 @@ public final class DiagnosticOBDClient: OBDClient {
     /// and typed methods below validate their own positive/negative responses.
     public func request(_ payload: [UInt8], endpoint: DiagnosticEndpoint,
                         timeout: TimeInterval) throws -> DiagnosticReply {
-        guard let reply = try request(payload, endpoint: endpoint, timeout: timeout, exchange: {
+        try request(payload, endpoint: endpoint, timeout: timeout, beforeSend: {})
+    }
+
+    func request(_ payload: [UInt8], endpoint: DiagnosticEndpoint,
+                 timeout: TimeInterval, beforeSend: () throws -> Void) throws -> DiagnosticReply {
+        guard let reply = try request(payload, endpoint: endpoint, timeout: timeout, beforeSend: beforeSend, exchange: {
             try transport.exchange(payload, endpoint: endpoint, timeout: timeout)
         }) else { throw DiagnosticTransportError.malformed("The diagnostic exchange returned no result.") }
         return reply
@@ -112,18 +117,22 @@ public final class DiagnosticOBDClient: OBDClient {
     }
 
     public func identifySSM4(_ target: SSM4IdentificationTarget) throws -> SSM4IdentificationResult {
+        try identifySSM4(target, beforeSend: {})
+    }
+
+    func identifySSM4(_ target: SSM4IdentificationTarget, beforeSend: () throws -> Void) throws -> SSM4IdentificationResult {
         guard let native = transport as? J2534DiagnosticTransport else {
             throw DiagnosticTransportError.unavailable("ECU identification requires native OpenPort J2534.")
         }
         let endpoint = target.endpoint
-        let reply = try request([0x22, 0xF1, 0x00], endpoint: endpoint, timeout: 1) {
+        let reply = try request([0x22, 0xF1, 0x00], endpoint: endpoint, timeout: 1, beforeSend: beforeSend) {
             try native.identifySSM4(endpoint: endpoint, timeout: 1)
         }
         return try target.identify(reply: reply)
     }
 
     private func request(_ payload: [UInt8], endpoint: DiagnosticEndpoint, timeout: TimeInterval,
-                         exchange: () throws -> DiagnosticReply?) throws -> DiagnosticReply? {
+                         beforeSend: () throws -> Void, exchange: () throws -> DiagnosticReply?) throws -> DiagnosticReply? {
         guard !payload.isEmpty, timeout.isFinite, timeout > 0 else {
             throw DiagnosticTransportError.invalidRequest("A nonempty diagnostic payload and positive finite timeout are required.")
         }
@@ -146,6 +155,7 @@ public final class DiagnosticOBDClient: OBDClient {
                 remaining = minimumRequestInterval - (ProcessInfo.processInfo.systemUptime - previous)
             }
         }
+        try beforeSend()
         guard transport.isOpen else { throw DiagnosticTransportError.disconnected }
         try checkCancellation()
         let started = ProcessInfo.processInfo.systemUptime
@@ -308,8 +318,12 @@ public final class DiagnosticOBDClient: OBDClient {
     // MARK: Identification and codes
 
     public func readVIN() throws -> String? {
+        try readVIN(beforeSend: {})
+    }
+
+    func readVIN(beforeSend: () throws -> Void) throws -> String? {
         do {
-            let reply = try request([0x09, 0x02], endpoint: endpoint, timeout: 6)
+            let reply = try request([0x09, 0x02], endpoint: endpoint, timeout: 6, beforeSend: beforeSend)
             let data = try DiagnosticResponse.data(in: reply, endpoint: endpoint,
                                                    requestService: 0x09, positivePrefix: [0x49, 0x02])
             guard data.count == 18, data[0] == 1 else {

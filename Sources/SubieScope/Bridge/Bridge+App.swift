@@ -96,7 +96,7 @@ extension Bridge {
                 devices = model.ports.map { .init(id: $0.path, label: $0.displayName) }
             }
             var error: String?
-            if case .failed(let message) = model.connection { error = message }
+            if case .failed(let failure) = model.connection { error = failure.message }
             let selected = obd ? model.selectedAdapterID : model.selectedPortID
             return AppState(
                 section: model.section.rawValue,
@@ -202,9 +202,6 @@ extension Bridge {
     /// The summary of cable and connection on the connection card, in a person's words.
     /// (The Mac app's `ConnectionStatus`, with "PC" where that says "Mac".)
     static func status(_ model: AppModel) -> AppState.Status {
-        func firstSentence(_ message: String) -> String {
-            message.components(separatedBy: ". ").first.map { $0.hasSuffix(".") ? $0 : $0 + "." } ?? message
-        }
         let computer = Bridge.computer
         let rate = model.samplesPerSecond > 0 ? String(format: " · %.0f samples/s", model.samplesPerSecond) : ""
         // A lost connection is said even with a log open: "Playing log" alone would hide why the gauges stopped.
@@ -225,8 +222,8 @@ extension Bridge {
                              detail: "\(model.selectedAdapterLabel)\(rate)", color: "green")
             case .connecting:
                 return .init(badge: "Connecting", title: "Talking to the adapter…", detail: model.selectedAdapterLabel, color: "orange")
-            case .failed(let message):
-                return .init(badge: "Not connected", title: "Can't reach the car", detail: firstSentence(message), color: "red")
+            case .failed(let failure):
+                return .init(badge: "Not connected", title: failure.title, detail: failure.detail, color: "red")
             case .disconnected:
                 if model.selectedAdapterID == AppModel.demoOBDID {
                     return .init(badge: "Not connected", title: "Demo car selected",
@@ -259,8 +256,8 @@ extension Bridge {
                          detail: "ECU \(id)\(rate)", color: "green")
         case .connecting:
             return .init(badge: "Connecting", title: "Talking to the ECU…", detail: model.selectedPortLabel, color: "orange")
-        case .failed(let message):
-            return .init(badge: "Not connected", title: "Can't reach the car", detail: firstSentence(message), color: "red")
+        case .failed(let failure):
+            return .init(badge: "Not connected", title: failure.title, detail: failure.detail, color: "red")
         case .disconnected:
             if model.selectedPortID == AppModel.demoPortID {
                 return .init(badge: "Not connected", title: "Demo car selected",

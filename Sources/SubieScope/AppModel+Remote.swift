@@ -145,7 +145,7 @@ extension AppModel {
             guard connection.isConnected else { return ["Not connected. Use: connect"] }
             let generation = connectionGeneration
             await readTroubleCodes()
-            if case .failed(let message) = connection { return ["Connection failed: \(message)"] }
+            if case .failed(let failure) = connection { return ["Connection failed: \(failure.message)"] }
             guard generation == connectionGeneration, connection.isConnected else { return ["The connection changed before trouble codes were read."] }
             if case .failed(let message) = codeReadState { return ["Could not read trouble codes: \(message)"] }
             return ["Confirmed: \(currentCodes.map(\.code).joined(separator: " ").nonEmpty ?? "none")",
@@ -157,7 +157,7 @@ extension AppModel {
     private func remoteStatus() -> [String] {
         var lines = ["Mode: \(mode.title)", "Connection: \(connection)", "Adapter: \(selectedAdapterLabel)"]
         if diagnosticPollingPaused {
-            lines.append("Diagnostic polling paused. \(DiagnosticTransportError.preSendBacklog.localizedDescription)")
+            lines.append("Diagnostic polling paused." + (pollError.map { " " + $0 } ?? ""))
         }
         if let profile = activePassiveProfile ?? selectedForesterProfile {
             lines.append("Vehicle profile: \(profile.title)")

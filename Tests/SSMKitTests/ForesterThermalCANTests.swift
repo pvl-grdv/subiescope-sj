@@ -212,6 +212,30 @@ struct ForesterThermalCANTests {
         }
     }
 
+    @Test func cvtGearCodesPreserveBothNibblesUntilTheTransmissionFrameExpires() throws {
+        var dashboard = try ForesterCANDashboard(profile: .foresterSJ())
+        let upshift = frame(0x148, [0x0B, 0, 0, 0, 0, 0, 0x45, 0])
+        let first = dashboard.ingest(upshift, at: 1)
+        #expect(first.selectorCode == 5)
+        #expect(first.cvtGear2Code == 4)
+
+        let downshift = frame(0x148, [0x0B, 0, 0, 0, 0, 0, 0x54, 0])
+        let second = dashboard.ingest(downshift, at: 1.125)
+        #expect(second.selectorCode == 4)
+        #expect(second.cvtGear2Code == 5)
+
+        let outOfDrive = frame(0x148, [0x0E, 0, 0, 0, 0, 0, 0x0F, 0])
+        let parked = dashboard.ingest(outOfDrive, at: 1.25)
+        #expect(parked.selectorCode == 15)
+        #expect(parked.cvtGear2Code == 0)
+        let short = frame(0x148, Array(upshift.payload.dropLast()))
+        let extended = frame(0x148, upshift.payload, extended: true)
+        #expect(dashboard.ingest(short, at: 1.5) == ForesterThermalReadings())
+        #expect(dashboard.ingest(extended, at: 1.5) == ForesterThermalReadings())
+        #expect(dashboard.snapshot(at: 1.75) == parked)
+        #expect(dashboard.snapshot(at: 1.751).cvtGear2Code == nil)
+    }
+
     @Test func replayAllowsNormalSlowFrameGapsWithoutExtendingFastGaugeLifetime() throws {
         let text = """
         (1.0) can0 374#0000000100000000

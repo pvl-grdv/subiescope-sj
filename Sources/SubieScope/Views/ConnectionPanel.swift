@@ -237,10 +237,10 @@ struct ConnectionStatus {
                 title = "Talking to the adapter…"
                 detail = model.selectedAdapterLabel
                 color = .orange
-            case .failed(let message):
+            case .failed(let failure):
                 badge = "Not connected"
-                title = "Can't reach the car"
-                detail = message.components(separatedBy: ". ").first.map { $0.hasSuffix(".") ? $0 : $0 + "." } ?? message
+                title = failure.title
+                detail = failure.detail
                 color = .red
             case .disconnected:
                 badge = "Not connected"
@@ -289,10 +289,10 @@ struct ConnectionStatus {
             title = "Talking to the ECU…"
             detail = model.selectedPortLabel
             color = .orange
-        case .failed(let message):
+        case .failed(let failure):
             badge = "Not connected"
-            title = "Can't reach the car"
-            detail = message.components(separatedBy: ". ").first.map { $0.hasSuffix(".") ? $0 : $0 + "." } ?? message
+            title = failure.title
+            detail = failure.detail
             color = .red
         case .disconnected:
             badge = "Not connected"
@@ -398,9 +398,9 @@ struct ConnectionPanel: View {
                         }
                     }
 
-                    if case .failed(let message) = model.connection {
+                    if case .failed(let failure) = model.connection {
                         Label {
-                            Text(message).fixedSize(horizontal: false, vertical: true)
+                            Text(failure.message).fixedSize(horizontal: false, vertical: true)
                         } icon: {
                             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         }

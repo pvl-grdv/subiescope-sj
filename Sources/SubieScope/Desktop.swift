@@ -1,6 +1,7 @@
 import Foundation
 #if canImport(AppKit)
 import AppKit
+import UniformTypeIdentifiers
 #endif
 
 /// What the model asks of the desktop around it: opening a link, pointing at a file, showing a
@@ -53,7 +54,8 @@ enum Desktop {
         panel.allowsMultipleSelection = false
         let types = stride(from: 1, to: filter.count, by: 2).flatMap { filter[$0].split(separator: ";") }
             .map { $0.replacingOccurrences(of: "*.", with: "") }.filter { $0 != "*" && !$0.isEmpty }
-        if !types.isEmpty { panel.allowedFileTypes = types }
+        let contentTypes = types.compactMap { UTType(filenameExtension: $0) }
+        if !contentTypes.isEmpty { panel.allowedContentTypes = contentTypes }
         guard panel.runModal() == .OK else { return nil }
         return panel.url
     }

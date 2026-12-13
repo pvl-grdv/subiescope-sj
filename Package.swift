@@ -51,6 +51,7 @@ let package = Package(
         .executableTarget(
             name: "SubieScope",
             dependencies: appDependencies,
+            path: Context.environment["SUBIESCOPE_CLT_APP_PATH"],
             exclude: appExcludes,
             resources: appResources,
             linkerSettings: appLinkerSettings

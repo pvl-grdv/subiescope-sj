@@ -38,32 +38,34 @@ struct CANGaugesPane: View {
     let series: [CANSignalSeries]
     @State private var search = ""
 
-    private var filtered: [CANSignalSeries] {
+    private func filtered(_ gauges: [CANRecordedGauge]) -> [CANRecordedGauge] {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return series }
-        return series.filter {
-            [$0.gaugeTitle, $0.signal.name, $0.messageName, $0.interface, canFrameID($0.messageID)]
+        guard !query.isEmpty else { return gauges }
+        return gauges.filter { gauge in
+            let series = gauge.series
+            return [gauge.title, series.signal.name, series.messageName, series.interface, canFrameID(series.messageID)]
                 .contains { $0.localizedCaseInsensitiveContains(query) }
         }
     }
 
     var body: some View {
+        let gauges = series.flatMap(CANRecordedGauge.options(for:))
         HSplitView {
             VStack(spacing: 0) {
                 TextField("Search CAN signals", text: $search)
                     .textFieldStyle(.roundedBorder)
                     .padding(10)
-                List(filtered) { signal in
+                List(filtered(gauges)) { gauge in
                     Toggle(isOn: Binding(
-                        get: { model.gaugeSeriesIDs.contains(signal.id) },
+                        get: { model.selectedGaugeIDs.contains(gauge.id) },
                         set: { selected in
-                            if selected { model.gaugeSeriesIDs.insert(signal.id) }
-                            else { model.gaugeSeriesIDs.remove(signal.id) }
+                            if selected { model.selectedGaugeIDs.insert(gauge.id) }
+                            else { model.selectedGaugeIDs.remove(gauge.id) }
                         }
                     )) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(signal.gaugeTitle).lineLimit(1)
-                            Text(signal.sourceLabel).font(.caption).foregroundStyle(.secondary)
+                            Text(gauge.title).lineLimit(1)
+                            Text(gauge.series.sourceLabel).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .toggleStyle(.checkbox)
@@ -71,15 +73,15 @@ struct CANGaugesPane: View {
             }
             .frame(minWidth: 230, idealWidth: 270, maxWidth: 350)
 
-            if model.gaugeSeriesIDs.isEmpty {
+            if model.selectedGaugeIDs.isEmpty {
                 ContentUnavailableView("Choose signals", systemImage: "gauge.with.dots.needle.33percent",
                                        description: Text("Select recorded signals to show as gauges."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 165), spacing: 12)], spacing: 12) {
-                        ForEach(series.filter { model.gaugeSeriesIDs.contains($0.id) }) { signal in
-                            CANCaptureGauge(series: signal, time: model.playhead)
+                        ForEach(gauges.filter { model.selectedGaugeIDs.contains($0.id) }) { gauge in
+                            CANCaptureGauge(gauge: gauge, time: model.playhead)
                         }
                     }
                     .padding(12)
@@ -90,8 +92,10 @@ struct CANGaugesPane: View {
 }
 
 private struct CANCaptureGauge: View {
-    let series: CANSignalSeries
+    let gauge: CANRecordedGauge
     let time: Double
+
+    private var series: CANSignalSeries { gauge.series }
 
     private var maximumAge: Double {
         ForesterCANDashboard.maximumAge(for: series.messageID, isExtended: series.isExtended)
@@ -99,7 +103,8 @@ private struct CANCaptureGauge: View {
 
     private func gaugeRange(using conversion: Conversion?) -> ClosedRange<Double>? {
         let signal = series.signal
-        guard signal.valueDescriptions.isEmpty, signal.trueWhenRawEquals == nil, signal.bitLength > 1,
+        guard (gauge.usesRawCVTCode || signal.valueDescriptions.isEmpty),
+              signal.trueWhenRawEquals == nil, signal.bitLength > 1,
               let lower = conversion?.gaugeMin ?? signal.minimum,
               let upper = conversion?.gaugeMax ?? signal.maximum, lower < upper else { return nil }
         return lower...upper
@@ -108,26 +113,24 @@ private struct CANCaptureGauge: View {
     var body: some View {
         let snapshot = series.snapshot(at: time)
         let value = snapshot?.gaugeValue(maximumAge: maximumAge)
-        let channel = PassiveCANChannel.recordedChannel(for: series)
-        let parameter = channel?.parameter
-        let conversion = parameter?.conversions.first
+        let conversion = gauge.conversion
+        let range = gaugeRange(using: conversion)
         GroupBox {
             VStack(spacing: 6) {
-                Text(series.gaugeTitle).font(.headline)
+                Text(gauge.title).font(.headline)
                 Text(series.sourceLabel).font(.caption).foregroundStyle(.secondary)
-                if let range = gaugeRange(using: conversion) {
+                if let range {
                     ArcGauge(value: value, range: range, peak: nil, tint: .accentColor, showsNeedle: true)
                         .frame(height: 88)
                         .accessibilityHidden(true)
                 }
                 Text(value.map { reading in
-                    snapshot?.observation.enumLabel ?? parameter?.foresterDiscreteReadout(reading)
-                        ?? conversion?.formatted(reading) ?? canValue(reading)
+                    gauge.readout(reading, enumLabel: snapshot?.observation.enumLabel) ?? canValue(reading)
                 } ?? "—")
                     .font(.title2.monospacedDigit())
-                if channel != .selectorPosition, let unit = conversion?.units ?? series.signal.unit {
+                if gauge.channel != .selectorPosition, let unit = conversion?.units ?? series.signal.unit {
                     Text(unit).font(.caption).foregroundStyle(.secondary)
-                } else if gaugeRange(using: conversion) != nil {
+                } else if range != nil {
                     Text("Unit unspecified").font(.caption).foregroundStyle(.secondary)
                 }
                 if value == nil {
@@ -148,6 +151,5 @@ private struct CANCaptureGauge: View {
 }
 
 private extension CANSignalSeries {
-    var gaugeTitle: String { PassiveCANChannel.recordedChannel(for: self)?.title ?? signal.name }
     var sourceLabel: String { "\(interface) · \(canFrameID(messageID)) · \(isExtended ? "29-bit" : "11-bit")" }
 }

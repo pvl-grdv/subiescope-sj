@@ -12,6 +12,12 @@ Choose **Dashboard → Add Gauge** to arrange readings as dials, numbers, bars o
 
 Use **Demo Car** in the adapter menu to explore the app offline. The legacy SSM cable is available under **Settings → General → Other connections**. For a Bluetooth LE ELM adapter, choose **Find Bluetooth Adapter…** by the adapter picker, then select the device. To replay a CSV or candump file, choose **File → Open Recording…** (⌘O) or **Recorded Logs → Logs → Open…**. Both formats open alongside the recording list. Use **File → Open Recording in New Window…** (⇧⌘O) or a recording’s context menu to compare files side by side. Each window has its own playback position, speed and signal selection. Within a CAN recording, the **Gauges** and **Signals** tabs share the same playback controls. **Record** saves selected readings as a trip CSV. Use the research CLI `subarukit listen` to capture the full raw CAN stream. Virtual Dyno estimates power and torque from a recorded pull and the selected vehicle parameters. [Offline playback and import limits](docs/forester-research.md#recorded-can-workflow)
 
+## Forester SJ module recordings
+
+For a parked North American MY2017 Forester with a matching local SSM4 XML catalog, open **Checks → CAN Read Sets**. Record one block or run a single pass across 15 modules. The recorder saves raw CAN frames and a companion event journal. An ECU can reject individual readings. The journal keeps those replies and any reason the pass stopped.
+
+To review a session offline, open its CAN log in **Recorded Logs → Open CAN Capture** and choose **Session Events → Module Results**. Filter by ECU and select a row to see the reading and raw response. Keep both files together. [Read sets and replay](docs/forester-research.md#record-the-prepared-factory-read-sets)
+
 ## Diagnostics and offline reference
 
 In **Settings → Diagnostic Data → Choose SSM4 Data…**, select a legally obtained decoded SSM4 directory, its `VehicleSystem.xml` alongside the regional tables, or an exported JSON catalog. Local XML supports English or Russian factory labels. JSON supports offline reference browsing. Live factory reads require matching local XML and ECU identification.
@@ -50,6 +56,8 @@ cli="/Applications/SubieScope.app/Contents/MacOS/subiescope-cli"
 "$cli" recording inspect trip.csv
 "$cli" recording thermal frames.log
 "$cli" recording brakes frames.log --csv
+"$cli" recording session trip.can.log --reads --json
+"$cli" read-sets list --source /path/to/decoded/DB
 "$cli" snapshots open session.json --modules
 "$cli" catalog profiles --source /path/to/decoded/DB
 ```

@@ -21,10 +21,12 @@ public struct ForesterThermalReadings: Equatable, Sendable {
     public var steeringAngleDegrees: Double?
     public var brakeLightFlag: Bool?
     public var brakePedalFlag: Bool?
-    /// The raw code of the upstream Gear field. Gear_2 has its own meaning.
+    /// The raw code of the upstream Gear field, also used for the selector labels.
     public var selectorCode: UInt8?
     /// The forward gear code observed in Drive on the Forester SJ.
     public var cvtGear: UInt8?
+    /// The separate raw code of the upstream Gear_2 field.
+    public var cvtGear2Code: UInt8?
     public var leftBlinkerFlag: Bool?
     public var rightBlinkerFlag: Bool?
 
@@ -119,6 +121,7 @@ public struct ForesterCANDashboard: Sendable {
                let selector = frame.payload.first, selector & 0x0F == 0x0B {
                 sample.cvtGear = code
             }
+            sample.cvtGear2Code = value("Gear_2").flatMap { UInt8(exactly: $0) }
         case Self.blinkerFlagsID:
             sample.leftBlinkerFlag = value("LEFT_BLINKER").map { $0 == 1 }
             sample.rightBlinkerFlag = value("RIGHT_BLINKER").map { $0 == 1 }
@@ -158,6 +161,7 @@ public struct ForesterCANDashboard: Sendable {
         let transmissionState = fresh(Self.selectorID)
         result.selectorCode = transmissionState?.selectorCode
         result.cvtGear = transmissionState?.cvtGear
+        result.cvtGear2Code = transmissionState?.cvtGear2Code
         let blinkerFlags = fresh(Self.blinkerFlagsID)
         result.leftBlinkerFlag = blinkerFlags?.leftBlinkerFlag
         result.rightBlinkerFlag = blinkerFlags?.rightBlinkerFlag

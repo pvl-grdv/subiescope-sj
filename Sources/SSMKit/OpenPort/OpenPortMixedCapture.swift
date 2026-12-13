@@ -16,6 +16,10 @@ public struct OpenPortCaptureEvent: Codable, Sendable {
     public var payload: [UInt8]?
     public var text: String?
     public var utc: String?
+    public var ecuFamily: String?
+    public var diagnosticIdentifier: UInt16?
+    public var readSetStatus: String?
+    public var readSetTitle: String?
 }
 
 /// Writes each received batch directly to a new pair of companion files so the
@@ -34,6 +38,21 @@ public final class OpenPortMixedCapture: @unchecked Sendable {
     private var closed = false
     private var frameCount = 0
     private var latestAdapterTime: UInt64?
+    private var latestWheels: CANFrame?
+    private var lastWheelMotion: TimeInterval?
+
+    enum WheelState: Equatable {
+        case closed, unavailable, moving, stationary
+    }
+
+    func wheelState(since start: TimeInterval, now: TimeInterval) -> WheelState {
+        lock.lock(); defer { lock.unlock() }
+        guard !closed else { return .closed }
+        if let lastWheelMotion, lastWheelMotion >= start { return .moving }
+        guard let frame = latestWheels, frame.payload.count == 8, let time = frame.receivedUptime,
+              time >= start, (0...ForesterCANDashboard.maximumAge).contains(now - time) else { return .unavailable }
+        return .stationary
+    }
 
     package static func hostUptimeMicroseconds(_ uptime: TimeInterval = ProcessInfo.processInfo.systemUptime) -> UInt64 {
         UInt64(uptime * 1_000_000)
@@ -97,6 +116,13 @@ public final class OpenPortMixedCapture: @unchecked Sendable {
         var text = ""
         var frameTime: UInt64 = 0
         for (frame, tick) in zip(batch, timestamps) {
+            if !frame.isExtended, frame.messageID == ForesterCANDashboard.wheelsID,
+               let received = frame.receivedUptime {
+                if received >= (latestWheels?.receivedUptime ?? 0) { latestWheels = frame }
+                if frame.payload.count == 8, frame.payload.contains(where: { $0 != 0 }) {
+                    lastWheelMotion = max(lastWheelMotion ?? 0, received)
+                }
+            }
             // Start with an extra epoch to leave room for a slightly older frame
             // arriving after the first observation. Original ticks remain the low 32 bits.
             frameTime = expand(tick) ?? (UInt64(UInt32.max) + 1 + UInt64(tick))
@@ -113,6 +139,26 @@ public final class OpenPortMixedCapture: @unchecked Sendable {
         event.adapterTimestampMicroseconds = tick
         event.adapterTimeMicroseconds = frameTime
         event.frameLine = frameCount
+        try write(event)
+    }
+
+    func recordReadSetResult(_ result: ForesterSJReadCapture.Result, endpoint: DiagnosticEndpoint) throws {
+        lock.lock(); defer { lock.unlock() }
+        guard !closed else { throw DiagnosticTransportError.disconnected }
+        var event = OpenPortCaptureEvent(kind: "read-set-result", uptimeMicroseconds: Self.hostUptimeMicroseconds())
+        event.ecuFamily = result.family
+        event.diagnosticIdentifier = result.did
+        event.readSetStatus = result.status
+        event.readSetTitle = result.title
+        event.txID = endpoint.requestID
+        event.rxID = endpoint.responseID
+        event.text = result.text
+        event.payload = result.reply?.payload
+        if let timestamp = result.reply?.adapterTimestampMicroseconds {
+            let tick = UInt32(truncatingIfNeeded: timestamp)
+            event.adapterTimestampMicroseconds = tick
+            event.adapterTimeMicroseconds = expand(tick)
+        }
         try write(event)
     }
 

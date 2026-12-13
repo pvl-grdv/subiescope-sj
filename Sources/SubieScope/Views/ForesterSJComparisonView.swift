@@ -223,7 +223,11 @@ struct ForesterSJComparisonView: View {
         let seenAt = Date.now.addingTimeInterval(uptime - ProcessInfo.processInfo.systemUptime)
         let detail = "Latest CAN frame · \(timestamp(seenAt)) · \(hex(frame.payload))"
         switch (frame.messageID, frame.payload.count) {
-        case (0x362, 8): return .init(label: "CAN 0x362 voltage candidate", value: "Byte 6 · \(frame.payload[6]) (raw)", detail: detail)
+        case (0x362, 8):
+            let raw = frame.payload[6]
+            let estimated = (Double(raw) * 0.064).formatted(.number.precision(.fractionLength(3)))
+            let value = raw == 0 ? "Unavailable · Byte 6: 0" : "≈ \(estimated) V · Byte 6: \(raw)"
+            return .init(label: "CAN 0x362 voltage estimate", value: value, detail: detail)
         case (0x368, 8):
             guard let broadcastDecoder, case .decoded(_, let signals) = broadcastDecoder.decode(frame),
                   let temperature = signals.first(where: { $0.definition.name == "CVTF_Temp" && !$0.isOutsideDeclaredRange }) else {

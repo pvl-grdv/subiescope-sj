@@ -156,19 +156,20 @@ enum RecordingCommand {
     }
 
     private static let rawUsage = "subiescope-cli recording frames FILE [--id HEX] [--bus NAME] [--dlc BYTES]"
-    private static let sessionUsage = "subiescope-cli recording session FILE [--json]"
+    private static let sessionUsage = "subiescope-cli recording session FILE [--reads] [--json]"
 
     private static func inspectSession(_ arguments: ArraySlice<String>) throws {
         if arguments.elementsEqual(["--help"]) {
             print(sessionUsage)
             print("Open either the .can.log or .events.jsonl file saved by the recorder.")
+            print("--reads includes individual module results, diagnostic identifiers and raw replies.")
             return
         }
         guard let path = arguments.first, !path.isEmpty, !path.hasPrefix("--") else { fail(sessionUsage) }
         let flags = Array(arguments.dropFirst())
-        guard flags.isEmpty || flags == ["--json"] else { fail(sessionUsage) }
-        let summary = try CANSessionSummary.load(from: URL(fileURLWithPath: path))
-        if flags == ["--json"] {
+        guard Set(flags).count == flags.count, Set(flags).isSubset(of: ["--json", "--reads"]) else { fail(sessionUsage) }
+        let summary = try CANSessionSummary.load(from: URL(fileURLWithPath: path), includeReadResults: flags.contains("--reads"))
+        if flags.contains("--json") {
             try printJSON(summary)
         } else {
             print("CAN session \(summary.name.debugDescription): \(summary.state.rawValue)")
@@ -176,6 +177,15 @@ enum RecordingCommand {
             for (kind, count) in summary.eventCounts.sorted(by: { $0.key < $1.key }) {
                 print("\(kind.debugDescription)\t\(count)")
             }
+            for (status, count) in summary.readStatusCounts.sorted(by: { $0.key < $1.key }) {
+                print("Module \(status.debugDescription)\t\(count)")
+            }
+            for event in summary.readResults ?? [] {
+                let fields = [event.ecuFamily, event.diagnosticCode, event.readSetStatus, event.readSetTitle,
+                              event.text, event.route, event.payloadHex]
+                print(fields.map { $0 ?? "—" }.joined(separator: "\t"))
+            }
+            if let warning = summary.faultMessage ?? summary.readSetWarning { print(warning) }
             if summary.incompleteLastEvent { print("The journal ends with an incomplete event.") }
         }
     }

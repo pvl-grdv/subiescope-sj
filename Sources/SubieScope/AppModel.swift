@@ -52,9 +52,40 @@ enum ConnectionState: Equatable {
     case disconnected
     case connecting
     case connected
-    case failed(String)
+    case failed(ConnectionFailure)
+
+    static func failed(_ message: String) -> Self {
+        .failed(.init(message: message))
+    }
+
+    static func failed(error: Error, message: String? = nil) -> Self {
+        .failed(.init(message: message ?? error.localizedDescription, error: error))
+    }
 
     var isConnected: Bool { self == .connected }
+}
+
+struct ConnectionFailure: Equatable {
+    let message: String
+    private let openPortDisconnected: Bool
+
+    init(message: String, error: Error? = nil) {
+        self.message = message
+        if case .driver(_, 8, _)? = error as? DiagnosticTransportError { // J2534 ERR_DEVICE_NOT_CONNECTED
+            openPortDisconnected = true
+        } else {
+            openPortDisconnected = false
+        }
+    }
+
+    var title: String { openPortDisconnected ? "OpenPort disconnected" : "Can't reach the car" }
+
+    var detail: String {
+        if openPortDisconnected {
+            return "Check the USB cable and port, then press Connect when ready."
+        }
+        return message.components(separatedBy: ". ").first.map { $0.hasSuffix(".") ? $0 : $0 + "." } ?? message
+    }
 }
 
 enum UnitSystem: String, CaseIterable, Identifiable {
@@ -360,7 +391,9 @@ final class AppModel {
     @ObservationIgnored private var recordedIDs: Set<String> = []
     private var writer: CSVLogWriter?
     private var mixedCapture: OpenPortMixedCapture?
+    private var moduleRecordingCancellation: ForesterSJReadCapture.Cancellation?
     var isRecordingMixedCAN: Bool { mixedCapture != nil && isRecording }
+    var moduleRecordingInProgress: Bool { moduleRecordingCancellation != nil }
     /// Parameter and units of each column of the file being recorded.
     var recordedColumnKeys: [String] { writer?.columns.map { $0.id + $0.conversion.units } ?? [] }
     var logsFolder: URL {
@@ -1126,8 +1159,8 @@ final class AppModel {
                 resetLive()
             }
             stopRecording(fault: error.localizedDescription)
-            connection = .failed(mode == .obd ? "Lost contact with the adapter: \(error.localizedDescription)"
-                                               : "Lost contact with the ECU: \(error.localizedDescription)")
+            let source = mode == .obd ? "adapter" : "ECU"
+            connection = .failed(error: error, message: "Lost contact with the \(source): \(error.localizedDescription)")
             session?.close()
             session = nil
             closeOBD()
@@ -1141,6 +1174,10 @@ final class AppModel {
     // MARK: Recording
 
     func toggleRecording() {
+        if let moduleRecordingCancellation {
+            moduleRecordingCancellation.cancel()
+            return
+        }
         isRecording ? stopRecording() : startRecording()
     }
 
@@ -1156,55 +1193,106 @@ final class AppModel {
         }
     }
 
-    var canStartRecording: Bool { connection.isConnected && (mixedCANTransport != nil || !recordingColumns.isEmpty) }
+    var canStartRecording: Bool {
+        connection.isConnected && !moduleRecordingInProgress && (mixedCANTransport != nil || !recordingColumns.isEmpty)
+    }
 
     func startRecording() {
         guard canStartRecording, !isRecording else { return }
-        let columns = recordingColumns
+        do {
+            try beginRecording(columns: recordingColumns, prefix: "openport")
+        } catch {
+            pollError = "Could not create log file: \(error.localizedDescription)"
+        }
+    }
+
+    var canPrepareModuleRecording: Bool {
+        connection.isConnected && activePassiveProfile == .foresterSJ && mixedCANTransport?.isOpen == true &&
+            !moduleRecordingInProgress && !isRecording
+    }
+
+    func prepareModuleRecording(_ cancellation: ForesterSJReadCapture.Cancellation) throws {
+        guard canPrepareModuleRecording, let session = obdSession else {
+            throw DiagnosticTransportError.unavailable("An idle Forester SJ OpenPort session is required.")
+        }
+        moduleRecordingCancellation = cancellation
+        restartTask?.cancel()
+        pollEpoch += 1
+        session.stopPolling()
+    }
+
+    /// The caller waits on the session queue after prepare, so the capture starts
+    /// after the previous dashboard exchange and before the selected read set.
+    func startModuleRecording(_ cancellation: ForesterSJReadCapture.Cancellation) throws -> OpenPortMixedCapture {
+        guard moduleRecordingCancellation === cancellation, connection.isConnected,
+              mixedCANTransport?.isOpen == true, !isRecording else { throw CancellationError() }
+        try beginRecording(columns: [], prefix: "module-reads")
+        guard let mixedCapture else { throw DiagnosticTransportError.disconnected }
+        return mixedCapture
+    }
+
+    func finishModuleRecording(_ cancellation: ForesterSJReadCapture.Cancellation, fault: String?) throws {
+        guard moduleRecordingCancellation === cancellation else { return }
+        defer {
+            moduleRecordingCancellation = nil
+            if !diagnosticPollingPaused { selectionChanged() }
+        }
+        try finishRecording(fault: fault)
+    }
+
+    private func beginRecording(columns: [CSVLogWriter.Column], prefix: String) throws {
         let start = Date()
         let mixed = mixedCANTransport != nil
         let filename: String
         if mixed {
-            let dated = CSVLogWriter.defaultFileName(date: start, prefix: "openport").dropLast(4)
+            let dated = CSVLogWriter.defaultFileName(date: start, prefix: prefix).dropLast(4)
             filename = "\(dated)_\(UUID().uuidString.prefix(8)).csv"
         } else {
             filename = CSVLogWriter.defaultFileName()
         }
+
+        let url = logsFolder.appendingPathComponent(filename)
         do {
-            let url = logsFolder.appendingPathComponent(filename)
             if let mixedCANTransport {
                 mixedCapture = try mixedCANTransport.startMixedCapture(at: url.deletingPathExtension())
             }
             writer = columns.isEmpty ? nil : try CSVLogWriter(url: url, columns: columns, startTime: mixedCapture?.startedAt,
                                                              observationRows: mixed)
-            recordedIDs = Set(columns.map(\.id))
-            passiveRecordingStartUptime = mixedCapture?.startUptime
-            recordingURL = writer?.url ?? mixedCapture?.framesURL
-            recordingStart = mixedCapture?.startedAt ?? start
-            recordedRows = 0
-            isRecording = true
-            if mixed { selectionChanged() }
-            log("Recording to \(recordingURL?.path ?? url.path)")
         } catch {
             if mixedCapture != nil {
                 try? mixedCANTransport?.stopMixedCapture(fault: error.localizedDescription)
                 mixedCapture = nil
             }
-            pollError = "Could not create log file: \(error.localizedDescription)"
+            throw error
         }
+        recordedIDs = Set(columns.map(\.id))
+        passiveRecordingStartUptime = mixedCapture?.startUptime
+        recordingURL = writer?.url ?? mixedCapture?.framesURL
+        recordingStart = mixedCapture?.startedAt ?? start
+        recordedRows = 0
+        isRecording = true
+        if mixed && !moduleRecordingInProgress { selectionChanged() }
+        log("Recording to \(recordingURL?.path ?? url.path)")
     }
 
     func stopRecording(fault: String? = nil) {
+        moduleRecordingCancellation?.cancel()
+        do { try finishRecording(fault: fault) }
+        catch { pollError = "Could not finish the CAN capture: \(error.localizedDescription)" }
+    }
+
+    private func finishRecording(fault: String?) throws {
         guard isRecording else { return }
         writer?.close()
         writer = nil
-        do { try mixedCANTransport?.stopMixedCapture(fault: fault) }
-        catch { pollError = "Could not finish the CAN capture: \(error.localizedDescription)" }
-        mixedCapture = nil
-        recordedIDs = []
-        passiveRecordingStartUptime = nil
-        isRecording = false
-        if activePassiveProfile != nil { selectionChanged() }
+        defer {
+            mixedCapture = nil
+            recordedIDs = []
+            passiveRecordingStartUptime = nil
+            isRecording = false
+            if activePassiveProfile != nil && !moduleRecordingInProgress { selectionChanged() }
+        }
+        try mixedCANTransport?.stopMixedCapture(fault: fault)
         log("Saved \(recordedRows) rows to \(recordingURL?.lastPathComponent ?? "log")")
     }
 

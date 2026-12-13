@@ -3,7 +3,7 @@ import Foundation
 /// Offline inspection of the original frame log and event journal from one recording.
 public struct CANSessionSummary: Encodable, Equatable {
     public enum State: String, Encodable {
-        case complete, faulted, unterminated
+        case complete, interrupted, faulted, unterminated
     }
 
     public enum LoadError: Error, Equatable, LocalizedError {
@@ -25,9 +25,14 @@ public struct CANSessionSummary: Encodable, Equatable {
     public let frameCount: Int?
     public let eventCounts: [String: Int]
     public let state: State
+    public let faultMessage: String?
+    public let readSetWarning: String?
     public let incompleteLastEvent: Bool
 
-    public struct Event: Identifiable, Sendable {
+    public let readStatusCounts: [String: Int]
+    public let readResults: [Event]?
+
+    public struct Event: Identifiable, Sendable, Equatable, Encodable {
         public let id: Int
         public let kind: String
         public let elapsedHostMicroseconds: Double?
@@ -37,9 +42,33 @@ public struct CANSessionSummary: Encodable, Equatable {
         public let rxID: UInt32?
         public let payload: [UInt8]?
         public let text: String?
+        public let ecuFamily: String?
+        public let diagnosticIdentifier: UInt16?
+        public let readSetStatus: String?
+        public let readSetTitle: String?
+
+        public var diagnosticCode: String? {
+            diagnosticIdentifier.map { String(format: "%04X", $0) }
+        }
+
+        public var route: String {
+            [txID, rxID].compactMap { $0 }.map { String(format: "%03X", $0) }.joined(separator: " → ")
+        }
+
+        public var payloadHex: String? {
+            payload?.map { String(format: "%02X", $0) }.joined(separator: " ")
+        }
+    }
+
+    public enum EventFilter: Equatable, Sendable {
+        case all
+        case moduleResults(family: String?)
     }
 
     public struct EventPage: Sendable {
+        public let recordingWarning: String?
+        public let families: [String]
+        public let readStatusCounts: [String: Int]
         public let events: [Event]
         public let hasNext: Bool
         public let incompleteLastEvent: Bool
@@ -54,13 +83,44 @@ public struct CANSessionSummary: Encodable, Equatable {
         let rxID: UInt32?
         let payload: [UInt8]?
         let text: String?
+        let ecuFamily: String?
+        let diagnosticIdentifier: UInt16?
+        let readSetStatus: String?
+        let readSetTitle: String?
     }
 
-    public static func load(from url: URL) throws -> Self {
+    // A cancelled pass can still close both files normally. The recorder's
+    // start/end markers distinguish that case from a completed read set.
+    private struct ModulePass {
+        var warning: String?
+
+        mutating func observe(_ event: Event) {
+            guard event.kind == "marker", let text = event.text else { return }
+            if text.hasPrefix("Module read sets: ") {
+                warning = "The module pass has no finish marker. Results may be incomplete."
+            } else if text == "Module read sets finished" {
+                warning = nil
+            } else if text.hasPrefix("Module read sets stopped:") {
+                warning = text
+            }
+        }
+    }
+
+    public static func load(from url: URL, includeReadResults: Bool = false) throws -> Self {
         guard let session = sessionBase(from: url) else { throw LoadError.invalidFilename }
         var events: [String: Int] = [:]
-        let incomplete = try readJournal(session.appendingPathExtension("events.jsonl")) { event, _ in
+        var counts: [String: Int] = [:]
+        var faultMessage: String?
+        var pass = ModulePass()
+        var results: [Event]? = includeReadResults ? [] : nil
+        let incomplete = try readJournal(session.appendingPathExtension("events.jsonl")) { event in
             events[event.kind, default: 0] += 1
+            pass.observe(event)
+            if event.kind == "fault" { faultMessage = event.text }
+            if event.kind == "read-set-result" {
+                counts[event.readSetStatus ?? "unknown", default: 0] += 1
+                results?.append(event)
+            }
             return true
         }
         let capture = session.appendingPathExtension("can.log")
@@ -74,10 +134,11 @@ public struct CANSessionSummary: Encodable, Equatable {
         }
         let state: State
         if events["fault"] != nil { state = .faulted }
-        else if events["stopped"] != nil && !incomplete { state = .complete }
+        else if events["stopped"] != nil && !incomplete { state = pass.warning == nil ? .complete : .interrupted }
         else { state = .unterminated }
         return Self(name: session.lastPathComponent, frameCount: frameCount, eventCounts: events,
-                    state: state, incompleteLastEvent: incomplete)
+                    state: state, faultMessage: faultMessage, readSetWarning: pass.warning, incompleteLastEvent: incomplete,
+                    readStatusCounts: counts, readResults: results)
     }
 
     public static func companionJournal(for capture: URL) -> URL? {
@@ -86,24 +147,77 @@ public struct CANSessionSummary: Encodable, Equatable {
         return FileManager.default.fileExists(atPath: journal.path) ? journal : nil
     }
 
-    public static func eventPage(from url: URL, offset: Int, limit: Int = 250) throws -> EventPage {
+    public static func eventPage(from url: URL, offset: Int, limit: Int = 250,
+                                 filter: EventFilter = .all) throws -> EventPage {
         guard let session = sessionBase(from: url) else { throw LoadError.invalidFilename }
         guard offset >= 0, (1...500).contains(limit) else { throw CANImportError.invalidLimits }
         var events: [Event] = []
-        var hostStart: UInt64?
-        var lastAnchor: (host: UInt64, adapter: UInt64)?
+        var warning: String?
+        var pass = ModulePass()
+        var stopped = false
+        var families = Set<String>()
+        var counts: [String: Int] = [:]
         var skipped = 0
         var hasNext = false
-        let incomplete = try readJournal(session.appendingPathExtension("events.jsonl")) { event, line in
-            if hostStart == nil { hostStart = event.uptimeMicroseconds }
-            if event.kind == "clock" {
-                if let host = event.uptimeMicroseconds, let adapter = event.adapterTimeMicroseconds {
-                    lastAnchor = (host, adapter)
-                }
-                return true
+        let incomplete = try readJournal(session.appendingPathExtension("events.jsonl")) { event in
+            if event.kind == "clock" { return true }
+            if case .moduleResults(let family) = filter {
+                if event.kind == "fault" { warning = event.text ?? "Recording stopped with a fault." }
+                if event.kind == "stopped" { stopped = true }
+                pass.observe(event)
+                guard event.kind == "read-set-result" else { return true }
+                if let id = event.ecuFamily { families.insert(id) }
+                if let family, event.ecuFamily != family { return true }
+                counts[event.readSetStatus ?? "unknown", default: 0] += 1
             }
             if skipped < offset { skipped += 1; return true }
-            guard events.count < limit else { hasNext = true; return false }
+            if events.count == limit {
+                hasNext = true
+                // Only the module picker and totals need the rest of the journal.
+                return filter != .all
+            }
+            events.append(event)
+            return true
+        }
+        warning = warning ?? pass.warning
+        if filter != .all && !stopped && warning == nil && !incomplete {
+            warning = "The journal has no stop event. Results may be incomplete."
+        }
+        return EventPage(recordingWarning: warning, families: families.sorted(), readStatusCounts: counts, events: events,
+                         hasNext: hasNext, incompleteLastEvent: incomplete)
+    }
+
+    private static func sessionBase(from url: URL) -> URL? {
+        let filename = url.lastPathComponent
+        guard url.isFileURL,
+              let suffix = [".events.jsonl", ".can.log"].first(where: { filename.hasSuffix($0) }),
+              filename.count > suffix.count else { return nil }
+        return url.deletingLastPathComponent().appendingPathComponent(String(filename.dropLast(suffix.count)))
+    }
+
+    private static func readJournal(_ url: URL, visit: (Event) -> Bool) throws -> Bool {
+        let journal = url.resolvingSymlinksInPath()
+        guard try journal.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+            throw LoadError.invalidFilename
+        }
+        let handle = try FileHandle(forReadingFrom: journal)
+        defer { try? handle.close() }
+        let maximumEventBytes = 64 * 1024
+        let decoder = JSONDecoder()
+        var line = 0
+        var hostStart: UInt64?
+        var lastAnchor: (host: UInt64, adapter: UInt64)?
+
+        func consume(_ data: Data) throws -> Bool {
+            guard data.count <= maximumEventBytes else { throw LoadError.invalidEvent(line: line) }
+            if data.allSatisfy({ $0 == 9 || $0 == 13 || $0 == 32 }) { return true }
+            let event = try decoder.decode(JournalEvent.self, from: data)
+            guard event.schemaVersion == 1 else { throw LoadError.unsupportedVersion(event.schemaVersion) }
+            guard !event.kind.isEmpty else { throw LoadError.invalidEvent(line: line) }
+            if hostStart == nil { hostStart = event.uptimeMicroseconds }
+            if event.kind == "clock", let host = event.uptimeMicroseconds, let adapter = event.adapterTimeMicroseconds {
+                lastAnchor = (host, adapter)
+            }
             let elapsed = hostStart.flatMap { start in event.uptimeMicroseconds.map { Double($0) - Double(start) } }
             var adapter = event.adapterTimeMicroseconds
             var estimated = false
@@ -116,40 +230,11 @@ public struct CANSessionSummary: Encodable, Equatable {
                     estimated = adapter != nil
                 }
             }
-            events.append(Event(id: line, kind: event.kind, elapsedHostMicroseconds: elapsed,
-                                adapterTimeMicroseconds: adapter, estimatedAdapterTime: estimated,
-                                txID: event.txID, rxID: event.rxID, payload: event.payload, text: event.text))
-            return true
-        }
-        return EventPage(events: events, hasNext: hasNext, incompleteLastEvent: incomplete)
-    }
-
-    private static func sessionBase(from url: URL) -> URL? {
-        let filename = url.lastPathComponent
-        guard url.isFileURL,
-              let suffix = [".events.jsonl", ".can.log"].first(where: { filename.hasSuffix($0) }),
-              filename.count > suffix.count else { return nil }
-        return url.deletingLastPathComponent().appendingPathComponent(String(filename.dropLast(suffix.count)))
-    }
-
-    private static func readJournal(_ url: URL, visit: (JournalEvent, Int) -> Bool) throws -> Bool {
-        let journal = url.resolvingSymlinksInPath()
-        guard try journal.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
-            throw LoadError.invalidFilename
-        }
-        let handle = try FileHandle(forReadingFrom: journal)
-        defer { try? handle.close() }
-        let maximumEventBytes = 64 * 1024
-        let decoder = JSONDecoder()
-        var line = 0
-
-        func consume(_ data: Data) throws -> Bool {
-            guard data.count <= maximumEventBytes else { throw LoadError.invalidEvent(line: line) }
-            if data.allSatisfy({ $0 == 9 || $0 == 13 || $0 == 32 }) { return true }
-            let event = try decoder.decode(JournalEvent.self, from: data)
-            guard event.schemaVersion == 1 else { throw LoadError.unsupportedVersion(event.schemaVersion) }
-            guard !event.kind.isEmpty else { throw LoadError.invalidEvent(line: line) }
-            return visit(event, line)
+            return visit(Event(id: line, kind: event.kind, elapsedHostMicroseconds: elapsed,
+                               adapterTimeMicroseconds: adapter, estimatedAdapterTime: estimated,
+                               txID: event.txID, rxID: event.rxID, payload: event.payload, text: event.text,
+                               ecuFamily: event.ecuFamily, diagnosticIdentifier: event.diagnosticIdentifier,
+                               readSetStatus: event.readSetStatus, readSetTitle: event.readSetTitle))
         }
 
         var pending = Data()

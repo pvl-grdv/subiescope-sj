@@ -13,6 +13,7 @@ is assessed separately for each signal and ECU.
 | Combined CAN session | Logger → Record | Save original CAN frames, diagnostic events and optional selected telemetry in one set of companion files |
 | Factory comparison sets | Checks → CAN Comparisons → Read Once | Read charging, CVT fluid temperature or brake control on an identified MY2017 Forester ECU and display recent companion CAN frames |
 | Factory tire pressures | Dashboard → Tire Pressure → Open Check | Read four numbered slots once through Checks → Tire Pressure and show the timestamped readings on the Dashboard |
+| Prepared factory recordings | Checks → CAN Read Sets | Record one selected module or all 15 in one raw CAN and diagnostic event session |
 | Mode 22 diagnostic candidates | Trouble Codes → Results → ECU Tools… | Select one explicit request/reply route and definition, then choose Read Once or Monitor on a connected OpenPort |
 | Standard OBD live data | Adapter → OpenPort 2.0 → Vehicle profile → General OBD-II | Discover the engine’s supported PIDs and request standard diagnostic readings |
 | Factory charging parameters | Checks → Battery & Charging | Read Once checks the engine identity and reads charging channels from the selected local XML profile |
@@ -24,6 +25,19 @@ returns its reassembled ISO-TP response. Keep the diagnostic path for readings
 such as ECM battery current and alternator duty, ABS diagnostic values and
 TPMS candidates. The passive Forester gauges and offline file importer need
 no diagnostic requests. The diagnostic registry retains separate source IDs.
+
+## Tire pressure check
+
+Choose the local North American MY2017 SSM4 XML in Settings and connect with
+OpenPort 2.0 using the Forester SJ profile. Drive normally to wake the
+sensors. Keep ignition on after parking, then choose **Checks → Tire Pressure →
+Read Once**. SubieScope checks the vehicle profile, waits for a fresh
+stationary wheel-speed frame, and identifies TPMS family 12071 before reading
+the two four-byte groups for sensor state and pressure. Each pressure is shown
+in kPa and bar. A zero reply produces an unavailable reading. The four slot
+numbers are the ones used by the module. Physical corner assignments require
+independent confirmation. The last result is available offline in the
+diagnostic snapshot.
 
 ## Recorded CAN workflow
 
@@ -50,6 +64,12 @@ The supported Forester channels reuse the Dashboard scales. Other signals
 with a declared numeric range also have a needle. Status values and fields
 without a scale use a readout. Each gauge identifies its bus and CAN ID,
 and the source file can be replayed with OpenPort unplugged.
+
+**CVT Gear Code** and **CVT Gear 2 Code** are available on the Dashboard and
+in CAN replay. They show the distinct four-bit `Gear` and `Gear_2` fields of
+`0x148`. Shift selector position remains a separate reading. The two codes can
+change at different times and are displayed as integers. Their relationship
+to the transmission’s mechanical ratio is unconfirmed.
 
 Choose a signal by its source interface, message and original DBC field name.
 The chart uses real observations. Its cursor reports the last observation at
@@ -141,9 +161,12 @@ per-signal sample counts and ranges. Both read the same Forester profile as
 the offline viewer.
 
 `CVT_Ratio` (`0x149`) and `Fuel` (`0x362`) have no signal definitions in the
-pinned source. The combined map adds requested engine RPM to `0x149`. The `0x362` payload remains available as raw bytes. The existence of a named
-counter or checksum field does not prove integrity: checksum validation,
-counter progression and target signal calibration are not evaluated here.
+pinned source. The combined map adds requested engine RPM to `0x149`. The
+`0x362` payload remains available as raw bytes. The Charging comparison shows
+the byte 6 estimate (0.064 V per count) beside its original value. The scale
+was compared with ECM voltage while parked and with adapter supply voltage
+during a drive. The source and exact calibration of the broadcast remain open.
+Counter progression and checksum validation are outside the current decoder.
 
 ## Diagnostic candidate workflow
 
@@ -306,13 +329,71 @@ vehicle profile and confirms the ECU on its known route before the explicit
 offline with `subiescope-cli catalog comparisons --source PATH --json`.
 
 - **Charging** reads terminal voltage, battery charge/discharge current,
-  alternator duty and alternator control mode. The `0x362` voltage candidate
-  remains a raw CAN field.
+  alternator duty and alternator control mode. The comparison shows the raw CAN byte
+  and its estimated voltage.
 - **CVT Fluid Temperature** reads factory ATF temperature and shows the
   corresponding recent `0x368` observation when present.
 - **Brake Control** reads the brake-light switch and pressure sensors from
   ABS/VDC. The `0x0D3` status and `0x150` payloads remain separately attributed
   CAN observations. The two `0x150` bytes have no calibrated pressure units.
+
+### Record the prepared factory read sets
+
+Choose the local North American MY2017 SSM4 XML in Settings, connect with
+**OpenPort 2.0 → Forester SJ**, then open **Checks → CAN Read Sets**. Park in
+P with ignition on and choose **Record Selected Block** or **Record All
+15 Blocks**. Each set performs one pass of reviewed Data Monitor reads.
+The selection covers ECM, CVT, ABS/VDC, EPS, BIU, A/C, Combination Meter,
+Multi-function Display, TPMS, EyeSight, both rear radar modules, Occupant
+Detection, SRS, and Telematics.
+
+Each run checks the VIN against the local SSM4 profile and gets a fresh
+SSMID on the selected route. Factory identity masks are checked when the
+local catalog provides them. The route must resolve to one named family
+in that profile. Fresh stationary wheel speeds and adapter voltage are
+checked before transmission. Unsupported readings and skipped identities
+are included in the results. Motion, loss of fresh wheel data, cancellation,
+or a transport or decoding failure stops the run and preserves the data
+already written.
+
+The companions share one OpenPort session. The `*.can.log` file contains
+raw CAN in candump format. The `*.events.jsonl` records request and response
+bytes by transaction ID, route and timestamps, plus the decoded results,
+skips and refusals. The file includes the adapter clock mapping needed
+to pair diagnostic responses with raw frames. **Show Recording in Finder**
+reveals both files. Open the CAN companion in **Recorded Logs → Open CAN
+Capture**, then choose **Session Events → Module Results**. Select a block
+to see its status counts and individual readings. Select a row for the
+recorded text, route and reply bytes. **Move Playhead to Event** aligns the
+open CAN window with that reading when its timestamp falls in the window.
+Older recordings identify requests by family and hexadecimal DID. New
+recordings also save the title. Reviewing either format works offline.
+
+After a failed module pass on an open connection, the dashboard pauses
+diagnostic polling. Check the reported cause before choosing **Resume
+diagnostic polling** on Dashboard. Passive CAN reception can continue.
+
+The packaged CLI uses the same definitions and transport.
+
+```sh
+subiescope-cli recording session ./forester-modules.events.jsonl --reads --json
+subiescope-cli read-sets list --source "$SSM4_DB"
+subiescope-cli read-sets capture --source "$SSM4_DB" --family 12022 \
+    --output ./forester-cvt --confirm-parked
+subiescope-cli read-sets capture --source "$SSM4_DB" --all \
+    --output ./forester-modules --confirm-parked
+```
+
+Use the decoded local SSM4 folder or its regional `VehicleSystem.xml` for
+`SSM4_DB`. The **list** command works offline and supports `--json`.
+The offline **recording session** summary counts each module result status.
+Add `--reads` for the individual results in journal order. The summary reports
+`interrupted` when files closed normally but a marked module pass stopped early,
+`faulted` on a recorded fault, and `unterminated` for a missing stop or partial
+last event without a recorded fault. Check the per-read statuses even on a
+complete run. A block can reject individual readings.
+Release the adapter in the app before using the CLI. Use a new output
+base for each capture. Ctrl-C closes the files with the recorded data.
 
 ## Reproducibility and acceptance evidence
 

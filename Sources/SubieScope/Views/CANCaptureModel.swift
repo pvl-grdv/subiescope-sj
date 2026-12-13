@@ -21,7 +21,7 @@ final class CANCaptureModel {
     var playhead: Double = 0
     var playbackSpeed: Double = 1
     private(set) var isPlaying = false
-    var gaugeSeriesIDs: Set<String> = []
+    var selectedGaugeIDs: Set<String> = []
     var selectedSeriesID: String? {
         didSet { if selectedSeriesID != oldValue { prepareChart() } }
     }
@@ -81,7 +81,7 @@ final class CANCaptureModel {
             source = nil
             previousWindows = []
             selectedSeriesID = nil
-            gaugeSeriesIDs = []
+            selectedGaugeIDs = []
             chartPoints = []
             search = ""
             playhead = 0
@@ -111,7 +111,7 @@ final class CANCaptureModel {
                 self.previousWindows = history
                 self.playhead = 0
                 if existingSource == nil {
-                    self.gaugeSeriesIDs = Self.initialGauges(in: capture)
+                    self.selectedGaugeIDs = Self.initialGauges(in: capture)
                 }
                 self.isImporting = false
                 self.importTask = nil
@@ -195,14 +195,13 @@ final class CANCaptureModel {
     }
 
     private static func initialGauges(in recording: CANRecording) -> Set<String> {
-        let qualified = recording.series.compactMap { series -> (series: CANSignalSeries, channel: PassiveCANChannel)? in
-            guard let channel = PassiveCANChannel.recordedChannel(for: series), !channel.isSwitch else { return nil }
-            return (series, channel)
+        let qualified = recording.series.flatMap(CANRecordedGauge.options(for:)).filter {
+            $0.channel?.isSwitch == false
         }
         guard let bus = (qualified.first { $0.channel == .rpm } ?? qualified.first)?.series.interface else {
             return Set(recording.series.prefix(1).map(\.id))
         }
-        return Set(qualified.filter { $0.series.interface == bus }.map { $0.series.id })
+        return Set(qualified.filter { $0.series.interface == bus }.map(\.id))
     }
 
     func report(_ error: Error) {

@@ -7,7 +7,12 @@ struct CANSessionEventsPane: View {
     let seek: (Double) -> Void
 
     private let pageSize = 250
-    @State private var pageNumber = 0
+    private struct Query: Equatable {
+        var number = 0
+        var filter: CANSessionSummary.EventFilter = .all
+    }
+
+    @State private var query = Query()
     @State private var page: CANSessionSummary.EventPage?
     @State private var selectedLine: Int?
     @State private var error: String?
@@ -25,22 +30,20 @@ struct CANSessionEventsPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            filters
             if let page {
-                Table(page.events, selection: $selectedLine) {
-                    TableColumn("Event", value: \.kind)
-                    TableColumn("Host Elapsed") { event in
-                        Text(event.elapsedHostMicroseconds.map { seconds($0) } ?? "—").monospacedDigit()
-                    }.width(min: 96, ideal: 115)
-                    TableColumn("CAN Timestamp") { event in
-                        Text(event.adapterTimeMicroseconds.map {
-                            (event.estimatedAdapterTime ? "≈ " : "") + seconds(Double($0))
-                        } ?? "—").monospacedDigit()
-                    }.width(min: 112, ideal: 150)
-                    TableColumn("Details") { event in Text(details(event)).lineLimit(1) }
+                if let warning = page.recordingWarning {
+                    Label(warning, systemImage: "exclamationmark.triangle")
+                        .font(.callout).textSelection(.enabled)
                 }
+                eventTable(page)
                 if let event = selectedEvent {
-                    Text(details(event)).font(.caption.monospaced()).textSelection(.enabled)
-                        .lineLimit(3)
+                    ScrollView {
+                        Text(details(event, includeIdentity: true))
+                            .font(.caption.monospaced()).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 90)
                 }
                 if page.incompleteLastEvent {
                     Label("The journal ends with an incomplete event.", systemImage: "exclamationmark.triangle")
@@ -53,10 +56,10 @@ struct CANSessionEventsPane: View {
                 ProgressView("Reading session events…").frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             HStack {
-                Button("Previous Page", systemImage: "chevron.left") { pageNumber -= 1 }
-                    .disabled(pageNumber == 0 || page == nil)
-                Text("Page \(pageNumber + 1)").font(.callout.monospacedDigit())
-                Button("Next Page", systemImage: "chevron.right") { pageNumber += 1 }
+                Button("Previous Page", systemImage: "chevron.left") { query.number -= 1 }
+                    .disabled(query.number == 0 || page == nil)
+                Text("Page \(query.number + 1)").font(.callout.monospacedDigit())
+                Button("Next Page", systemImage: "chevron.right") { query.number += 1 }
                     .disabled(page?.hasNext != true)
                 Spacer()
                 Button("Move Playhead to Event", systemImage: "scope") {
@@ -67,18 +70,77 @@ struct CANSessionEventsPane: View {
             }
         }
         .padding()
-        .task(id: pageNumber) { await loadPage() }
+        .task(id: query) { await loadPage() }
+    }
+
+    private var filters: some View {
+        HStack {
+            Picker("Show", selection: Binding(
+                get: { query.filter != .all },
+                set: { query = Query(filter: $0 ? .moduleResults(family: nil) : .all) }
+            )) {
+                Text("All Events").tag(false)
+                Text("Module Results").tag(true)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 260)
+
+            if case .moduleResults(let family) = query.filter, let page {
+                Picker("ECU", selection: Binding(
+                    get: { family },
+                    set: { query = Query(filter: .moduleResults(family: $0)) }
+                )) {
+                    Text("All Blocks").tag(String?.none)
+                    ForEach(page.families, id: \.self) { id in Text(id).tag(Optional(id)) }
+                }
+                .fixedSize()
+                ForEach(page.readStatusCounts.keys.sorted(), id: \.self) { status in
+                    Text("\(page.readStatusCounts[status, default: 0]) \(status)")
+                        .font(.callout.monospacedDigit())
+                }
+            }
+        }
+    }
+
+    private func eventTable(_ page: CANSessionSummary.EventPage) -> some View {
+        Table(page.events, selection: $selectedLine) {
+            TableColumn("Event") { event in
+                Text(event.readSetStatus ?? event.kind)
+            }.width(min: 90, ideal: 110)
+            if query.filter != .all {
+                TableColumn("ECU") { event in Text(event.ecuFamily ?? "—") }.width(65)
+                TableColumn("DID") { event in Text(event.diagnosticCode ?? "—").monospaced() }.width(60)
+            }
+            TableColumn("Host Elapsed") { event in
+                Text(event.elapsedHostMicroseconds.map { seconds($0) } ?? "—").monospacedDigit()
+            }.width(min: 96, ideal: 115)
+            TableColumn("CAN Timestamp") { event in
+                Text(event.adapterTimeMicroseconds.map {
+                    (event.estimatedAdapterTime ? "≈ " : "") + seconds(Double($0))
+                } ?? "—").monospacedDigit()
+            }.width(min: 112, ideal: 150)
+            TableColumn("Details") { event in
+                Text(details(event, includeIdentity: query.filter == .all)).lineLimit(1)
+            }
+        }
+        .overlay {
+            if page.events.isEmpty && query.filter != .all {
+                Text("No module results in this recording.").foregroundStyle(.secondary)
+            }
+        }
     }
 
     private func loadPage() async {
-        let offset = pageNumber * pageSize
+        let offset = query.number * pageSize
         let limit = pageSize
+        let filter = query.filter
         page = nil
         selectedLine = nil
         error = nil
         let worker = Task.detached(priority: .userInitiated) { [journal] in
             try CANCaptureSource.withAccess(to: journal) {
-                try CANSessionSummary.eventPage(from: journal, offset: offset, limit: limit)
+                try CANSessionSummary.eventPage(from: journal, offset: offset, limit: limit, filter: filter)
             }
         }
         do {
@@ -91,11 +153,11 @@ struct CANSessionEventsPane: View {
         }
     }
 
-    private func details(_ event: CANSessionSummary.Event) -> String {
-        if let text = event.text { return text }
-        let route = [event.txID, event.rxID].compactMap { $0 }.map { canFrameID($0) }.joined(separator: " → ")
-        let payload = event.payload?.map { String(format: "%02X", $0) }.joined(separator: " ") ?? ""
-        return [route, payload].filter { !$0.isEmpty }.joined(separator: " · ")
+    private func details(_ event: CANSessionSummary.Event, includeIdentity: Bool) -> String {
+        var fields: [String?] = []
+        if includeIdentity { fields += [event.ecuFamily, event.diagnosticCode] }
+        fields += [event.readSetTitle, event.text, event.route, event.payloadHex]
+        return fields.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func seconds(_ microseconds: Double) -> String {

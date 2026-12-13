@@ -33,6 +33,17 @@ scripts/package-macos.sh
 scripts/test-macos.sh
 ```
 
+The same scripts support standalone Command Line Tools 27.2. That toolchain
+omits the SwiftUI State macro plugin. The scripts stage a temporary copy of
+the app target with an alias for the SwiftUI State property wrapper and pass
+the installed Swift Testing plugin path to the test runner. Full Xcode builds
+use the original sources. Neither workflow rewrites files under `Sources/`.
+
+For a local build and launch, use `./script/build_and_run.sh`. Add `--verify`
+to package the app with the bundled driver and confirm the new process starts.
+The launcher leaves an existing SubieScope session running and exits before
+opening a second instance.
+
 Branch and release-tag pushes run these two commands in one ARM job. You can
 also run it manually. The resulting archive is unpacked and checked before
 upload, including executable architectures, signature, deployment targets,

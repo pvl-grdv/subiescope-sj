@@ -87,6 +87,10 @@ public final class J2534DiagnosticTransport: DiagnosticTransport, @unchecked Sen
         try capture?.finish(fault: fault)
     }
 
+    func ownsMixedCapture(_ capture: OpenPortMixedCapture) -> Bool {
+        currentCapture === capture
+    }
+
     private var currentCapture: OpenPortMixedCapture? {
         captureLock.lock(); defer { captureLock.unlock() }
         return activeCapture

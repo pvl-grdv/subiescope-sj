@@ -14,6 +14,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
     case parkingLightSwitch, headlightSwitch
     case frontLeftWheelSpeed, frontRightWheelSpeed, rearLeftWheelSpeed, rearRightWheelSpeed
     case steeringAngle, brakeLightFlag, brakePedalFlag, selectorPosition, leftBlinkerFlag, rightBlinkerFlag
+    case cvtGearCode, cvtGear2Code
 
     // Original field order used by unmarked passive-only CSVs and default logging.
     static let originalThermalLayout: [Self] = [.cvtf, .oil, .coolant, .rpm, .requestedRPM, .speed,
@@ -26,6 +27,7 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case (ForesterCANDashboard.brakeFlagsID, "Brake_Light"): return .brakeLightFlag
         case (ForesterCANDashboard.brakeFlagsID, "Brake_Pedal_On"): return .brakePedalFlag
         case (ForesterCANDashboard.selectorID, "Gear"): return .selectorPosition
+        case (ForesterCANDashboard.selectorID, "Gear_2"): return .cvtGear2Code
         case (ForesterCANDashboard.blinkerFlagsID, "LEFT_BLINKER"): return .leftBlinkerFlag
         case (ForesterCANDashboard.blinkerFlagsID, "RIGHT_BLINKER"): return .rightBlinkerFlag
         case (ForesterCANDashboard.engineID, "Engine_RPM"): return .rpm
@@ -70,6 +72,8 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case .selectorPosition: return "Selector Position"
         case .leftBlinkerFlag: return "Left Blinker Flag"
         case .rightBlinkerFlag: return "Right Blinker Flag"
+        case .cvtGearCode: return "CVT Gear Code"
+        case .cvtGear2Code: return "CVT Gear 2 Code"
         }
     }
 
@@ -96,6 +100,8 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
             conversions = [.init(units: "°", expression: "x", format: "0.0", gaugeMin: -500, gaugeMax: 500)]
         case .selectorPosition, .cvtGear:
             conversions = [.init(units: "code", expression: "x", format: "0")]
+        case .cvtGearCode, .cvtGear2Code:
+            conversions = [.init(units: "code", expression: "x", format: "0", gaugeMin: 0, gaugeMax: 15)]
         case .atOilTempCommand, .coldShiftRequest, .parkingLightSwitch, .headlightSwitch,
              .brakeLightFlag, .brakePedalFlag, .leftBlinkerFlag, .rightBlinkerFlag:
             conversions = [.init(units: "0/1", expression: "x", format: "0", gaugeMin: 0, gaugeMax: 1)]
@@ -104,6 +110,8 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         switch self {
         case .selectorPosition: description = "Reported transmission Gear field. CSV stores the raw code."
         case .cvtGear: description = "Virtual gear code (1–6) from the transmission CAN broadcast in Drive."
+        case .cvtGearCode: description = "Raw Gear field in transmission CAN frame 0x148."
+        case .cvtGear2Code: description = "Raw Gear_2 field in transmission CAN frame 0x148."
         default: description = ""
         }
         return ParameterDefinition(id: id, name: title, description: description,
@@ -131,7 +139,8 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         case .steeringAngle: value = readings.steeringAngleDegrees
         case .brakeLightFlag: value = readings.brakeLightFlag.map { $0 ? 1 : 0 }
         case .brakePedalFlag: value = readings.brakePedalFlag.map { $0 ? 1 : 0 }
-        case .selectorPosition: value = readings.selectorCode.map(Double.init)
+        case .selectorPosition, .cvtGearCode: value = readings.selectorCode.map(Double.init)
+        case .cvtGear2Code: value = readings.cvtGear2Code.map(Double.init)
         case .leftBlinkerFlag: value = readings.leftBlinkerFlag.map { $0 ? 1 : 0 }
         case .rightBlinkerFlag: value = readings.rightBlinkerFlag.map { $0 ? 1 : 0 }
         }
@@ -154,6 +163,34 @@ enum PassiveCANChannel: String, CaseIterable, Sendable {
         var conversion = parameter.conversions[0]
         if conversion.units == "km/h" || conversion.units == "rpm" { conversion.format = "0.000" }
         return .init(id: id, title: title, conversion: conversion)
+    }
+}
+
+/// A recorded field can have both a labeled selector gauge and a raw code gauge.
+struct CANRecordedGauge: Identifiable {
+    let series: CANSignalSeries
+    let channel: PassiveCANChannel?
+
+    static func options(for series: CANSignalSeries) -> [Self] {
+        let channel = PassiveCANChannel.recordedChannel(for: series)
+        let gauge = Self(series: series, channel: channel)
+        guard channel == .selectorPosition else { return [gauge] }
+        return [gauge, Self(series: series, channel: .cvtGearCode)]
+    }
+
+    var id: String {
+        if channel == .cvtGearCode { return series.id + ":" + PassiveCANChannel.cvtGearCode.id }
+        return series.id
+    }
+
+    var title: String { channel?.title ?? series.signal.name }
+    var conversion: Conversion? { channel?.parameter.conversions.first }
+    var usesRawCVTCode: Bool { channel == .cvtGearCode || channel == .cvtGear2Code }
+
+    func readout(_ value: Double, enumLabel: String?) -> String? {
+        let parameter = channel?.parameter
+        if !usesRawCVTCode, let label = enumLabel ?? parameter?.foresterDiscreteReadout(value) { return label }
+        return parameter?.conversions.first?.formatted(value)
     }
 }
 

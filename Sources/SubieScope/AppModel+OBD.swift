@@ -278,7 +278,7 @@ extension AppModel {
                 return
             }
             log("Connect failed: \(error.localizedDescription)")
-            connection = .failed(error.localizedDescription)
+            connection = .failed(error: error)
             closeOBD()
         }
     }
@@ -423,7 +423,7 @@ extension AppModel {
     }
 
     func startOBDPolling(resumeAfterBacklog: Bool = false) {
-        guard let session = obdSession else { return }
+        guard !diagnosticPollingPaused, !moduleRecordingInProgress, let session = obdSession else { return }
         let items = polledItems.filter { activePassiveProfile == nil || broadcastChannel(for: $0.parameter.id) == nil }
         if isRecording { rotateRecordingIfColumnsChangedForOBD() }
         if activePassiveProfile != nil {
@@ -458,12 +458,21 @@ extension AppModel {
             Task { @MainActor in
                 guard let self, epoch == self.pollEpoch else { return }
                 if case DiagnosticTransportError.preSendBacklog = error {
-                    self.diagnosticPollingPaused = true
-                    for item in items { self.latest[item.parameter.id] = nil }
+                    self.pauseDiagnosticPolling(error)
                 }
                 self.pollFailed(error, fatal: fatal)
             }
         })
+    }
+
+    // Both the backlog handler and the module recorder have already stopped the
+    // polling plan. Keep dashboard edits from restarting it until manual resume.
+    func pauseDiagnosticPolling(_ error: Error) {
+        diagnosticPollingPaused = true
+        pollError = error.localizedDescription
+        for id in latest.keys where broadcastChannel(for: id) == nil && id != AEMWideband.parameterID {
+            latest[id] = nil
+        }
     }
 
     func resumeDiagnosticPolling() {

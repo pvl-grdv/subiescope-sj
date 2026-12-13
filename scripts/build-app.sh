@@ -39,6 +39,7 @@ for a in $ARCHS; do
 done
 
 # Read the manifest so adding a helper product cannot silently omit it from the app.
+source scripts/prepare-macos-swift.sh
 PRODUCT_LIST="$(swift package dump-package | python3 -c '
 import json, re, sys
 products = [p["name"] for p in json.load(sys.stdin)["products"] if "executable" in p["type"]]

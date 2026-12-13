@@ -36,7 +36,7 @@ public struct ForesterSJComparison: Sendable {
 
         public var passiveSourceDescription: String {
             switch self {
-            case .charging: "CAN 0x362 byte 6 is a raw voltage candidate. Its physical meaning is unconfirmed."
+            case .charging: "CAN 0x362 byte 6 provides a voltage estimate. The signal source is unconfirmed."
             case .cvt: "CAN 0x368 carries the broadcast CVT fluid temperature."
             case .brakes: "CAN 0x0D3 carries brake flags. The two brake pressure fields in 0x150 have raw values only."
             case .tirePressure: "Drive to wake the tire sensors, then read while parked. The results use the module’s four sensor slot numbers."

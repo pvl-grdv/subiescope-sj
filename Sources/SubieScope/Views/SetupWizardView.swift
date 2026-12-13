@@ -464,8 +464,8 @@ struct AdapterSteps: View {
                 switch model.connection {
                 case .connected:
                     result(true, "Connected", "The adapter found your car. Finding the car the first time can take a few seconds.")
-                case .failed(let message):
-                    result(false, "That didn't work", message)
+                case .failed(let failure):
+                    result(false, "That didn't work", failure.message)
                 default:
                     EmptyView()
                 }

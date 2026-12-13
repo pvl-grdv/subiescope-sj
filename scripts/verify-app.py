@@ -254,6 +254,38 @@ def check_can_recording_cli(binary):
                     f"Incorrect {mode} observations across windows")
 
 
+def check_module_replay_cli(binary):
+    with tempfile.TemporaryDirectory(prefix="subiescope-modules-") as temporary:
+        folder = Path(temporary)
+        frames = folder / "Bench.can.log"
+        journal = folder / "Bench.events.jsonl"
+        frames.write_text("(1.000000) bench 140#0102\n")
+        events = [{"kind": "started"}, {"kind": "marker", "text": "Module read sets: A"},
+                  {"kind": "read-set-result", "ecuFamily": "A", "readSetStatus": "identified"},
+                  {"kind": "read-set-result", "ecuFamily": "A", "readSetStatus": "unsupported",
+                   "diagnosticIdentifier": 15, "payload": [127, 34, 49]}]
+
+        def inspect(path, *args):
+            result = subprocess.run([str(binary), "recording", "session", str(path), "--json", *args],
+                                    text=True, capture_output=True, timeout=15, check=True)
+            return json.loads(result.stdout)
+
+        for marker, state in [("Module read sets finished", "complete"),
+                              ("Module read sets stopped: Cancelled", "interrupted")]:
+            records = events + [{"kind": "marker", "text": marker}, {"kind": "stopped"}]
+            data = "".join(json.dumps(dict(row, schemaVersion=1)) + "\n" for row in records)
+            journal.write_text(data)
+            summary = inspect(frames)
+            require(summary["state"] == state and summary["frameCount"] == 1 and
+                    summary["readStatusCounts"] == {"identified": 1, "unsupported": 1} and
+                    "readResults" not in summary, "Unexpected module session summary")
+            detail = inspect(journal, "--reads")
+            first, second = detail.pop("readResults")
+            require(detail == summary and first["ecuFamily"] == "A" and second["diagnosticIdentifier"] == 15
+                    and second["payload"] == [127, 34, 49], "Missing module result or raw reply")
+            require(journal.read_text() == data, "Replay modified the event journal")
+
+
 def check_catalog_cli(binary):
     with tempfile.TemporaryDirectory(prefix="subiescope-catalog-") as temporary:
         folder = Path(temporary)
@@ -445,6 +477,7 @@ def main():
         check_telematics_cli(app / "Contents/MacOS/subiescope-cli")
         check_recording_cli(app / "Contents/MacOS/subiescope-cli")
         check_can_recording_cli(app / "Contents/MacOS/subiescope-cli")
+        check_module_replay_cli(app / "Contents/MacOS/subiescope-cli")
         check_microsd_cli(app / "Contents/MacOS/subiescope-cli")
         check_catalog_cli(app / "Contents/MacOS/subiescope-cli")
         if bundled_driver:

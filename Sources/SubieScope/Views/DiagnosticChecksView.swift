@@ -5,6 +5,7 @@ enum DiagnosticChecksPage: String, CaseIterable, Identifiable {
     case guided = "Guided Checks"
     case battery = "Battery & Charging"
     case comparisons = "CAN Comparisons"
+    case moduleRecordings = "CAN Read Sets"
     case tirePressure = "Tire Pressure"
     case telematics = "Telematics"
     case procedures = "Service References"
@@ -15,6 +16,7 @@ enum DiagnosticChecksPage: String, CaseIterable, Identifiable {
         guard locale.language.languageCode?.identifier == "ru" else { return rawValue }
         switch self {
         case .comparisons: return "Сверка CAN"
+        case .moduleRecordings: return "Наборы чтений CAN"
         case .tirePressure: return "Давление в шинах"
         case .telematics: return "Телематика"
         default: return rawValue
@@ -60,6 +62,8 @@ struct DiagnosticChecksView: View {
                 SSM4ChargingCheckView(check: source.selection?.catalog.chargingCheck)
             case .comparisons:
                 ForesterSJComparisonView()
+            case .moduleRecordings:
+                ForesterSJModuleRecordingView()
             case .tirePressure:
                 ForesterSJComparisonView(fixedKind: .tirePressure)
             case .telematics:
