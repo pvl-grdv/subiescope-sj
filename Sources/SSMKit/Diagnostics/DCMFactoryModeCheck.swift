@@ -9,13 +9,15 @@ public struct DCMFactoryModeCheck: Sendable {
     private let subscriptionLabels: [UInt8: String]
     private let codeLabels: [UInt32: String]
 
-    private enum Step: String, CaseIterable, Sendable {
+    private enum Step: String, Sendable {
         case identity = "DCM identity"
         case software = "DCM software"
         case subscription = "Subscription status"
         case dtcs = "DCM trouble codes"
         case menuSupport = "Set FactoryMode menu · 0206"
         case menuEquipment = "Set FactoryMode menu · 1020"
+        case signal = "DCM signal strength"
+        case voltage = "DCM battery voltage"
 
         var request: [UInt8] {
             switch self {
@@ -25,12 +27,16 @@ public struct DCMFactoryModeCheck: Sendable {
             case .dtcs: [0x19, 0x02, 0xFF]
             case .menuSupport: [0x22, 0x02, 0x06]
             case .menuEquipment: [0x22, 0x10, 0x20]
+            case .signal: [0x22, 0x10, 0x22]
+            case .voltage: [0x22, 0x10, 0x33]
             }
         }
     }
 
     private var pending: ArraySlice<Step>
     private let readsMenuConditions: Bool
+    private let monitors: [Step: SSM4FactoryRead]
+    public var includesSignalAndVoltage: Bool { !monitors.isEmpty }
     private var menuResults: [Step: Bool] = [:]
     private var rows: [DiagnosticSnapshot.Row] = []
     private var rejected: [String] = []
@@ -40,14 +46,26 @@ public struct DCMFactoryModeCheck: Sendable {
     public var nextRequest: [UInt8]? { pending.first?.request }
 
     init(index: Int, target: SSM4IdentificationTarget, identityPrefix: UInt8,
-         subscriptionLabels: [UInt8: String], codeLabels: [UInt32: String], readsMenuConditions: Bool = true) {
+         subscriptionLabels: [UInt8: String], codeLabels: [UInt32: String], readsMenuConditions: Bool = true,
+         monitorReads: [SSM4FactoryRead] = []) {
         self.index = index
         self.target = target
         self.identityPrefix = identityPrefix
         self.subscriptionLabels = subscriptionLabels
         self.codeLabels = codeLabels
         self.readsMenuConditions = readsMenuConditions
-        pending = ArraySlice(readsMenuConditions ? Step.allCases : [.identity, .software, .subscription, .dtcs])
+        pending = [.identity, .software, .subscription, .dtcs]
+        if readsMenuConditions { pending += [.menuSupport, .menuEquipment] }
+
+        // Preserve the original plan when the local tables cannot qualify both channels.
+        let extra: [Step] = [.signal, .voltage]
+        if monitorReads.map(\.definition.request) == extra.map(\.request),
+           monitorReads.allSatisfy({ $0.endpoint == target.endpoint }) {
+            monitors = Dictionary(uniqueKeysWithValues: zip(extra, monitorReads))
+            pending += extra
+        } else {
+            monitors = [:]
+        }
     }
 
     private func report(at date: Date, note: String?) -> DiagnosticSnapshot.Report {
@@ -139,6 +157,18 @@ public struct DCMFactoryModeCheck: Sendable {
                 let matched = firstCondition ? data[0] & 0x80 != 0 : data[2] & 0x40 != 0
                 menuResults[step] = matched
                 rows.append(.init(label: step.rawValue, value: matched ? "Condition met" : "Condition not met", detail: detail))
+            case .signal, .voltage:
+                guard let read = monitors[step] else {
+                    throw DiagnosticTransportError.unavailable("DCM monitor definition unavailable.")
+                }
+                let signal = try read.decode(reply)
+                let measurement = signal.value.map {
+                    DiagnosticSnapshot.Measurement(id: read.id, value: $0, unit: signal.unit, measuredAt: reply.receivedAt)
+                }
+                let text = signal.value.map {
+                    String(format: step == .voltage ? "%.2f" : "%.0f", $0) + " " + signal.unit
+                } ?? "No reading"
+                rows.append(.init(label: read.definition.name, value: text, detail: detail, measurement: measurement))
             }
         } catch {
             rows.append(.init(label: step.rawValue, value: error.localizedDescription, detail: detail))
@@ -185,6 +215,7 @@ extension SSM4ReferenceCatalog {
             codes[value] = "\(code.code) · \(code.label)"
         }
         return .init(index: index, target: target, identityPrefix: 0x15, subscriptionLabels: labels, codeLabels: codes,
-                     readsMenuConditions: profile == "NA-Forester-17MY" && ecu.sourceTables?["EcuUtilityDb"] == "12536_UTL.xml")
+                     readsMenuConditions: profile == "NA-Forester-17MY" && ecu.sourceTables?["EcuUtilityDb"] == "12536_UTL.xml",
+                     monitorReads: ecu.dtm.compactMap { factoryRead(for: ecu, parameter: $0) })
     }
 }

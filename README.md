@@ -30,7 +30,9 @@ In **Settings → Diagnostic Data → Choose SSM4 Data…**, select a legally ob
 | --- | --- |
 | **Blocks** | Browse ECU families and monitor definitions. With matching local XML and OpenPort, identify installed ECUs, read supported channels and add them to Logger or Dashboard. |
 | **Trouble Codes** | Search factory descriptions in **Reference**. **Results** displays captured codes and freeze frames, and opens **ECU Tools…** on a native OpenPort connection. |
-| **Checks** | Browse service references and saved results. **Battery & Charging** reads the engine's qualified charging channels. **Telematics → DCM Factory Mode** is a read-only check of identity, status, trouble codes and legacy menu conditions. |
+| **Checks** | Browse service references and saved results. **Battery & Charging** reads the engine's qualified charging channels. **Telematics → DCM Factory Mode** checks identity, status, trouble codes and legacy menu conditions without changing the DCM. With both reviewed channels available it also reads signal strength and DCM supply voltage. |
+
+**Read DCM & Save** keeps a separate local copy of the session after a complete check. A stopped or rejected read does not trigger that copy. Review any partial result before saving it manually. The two menu conditions do not establish adapter support for a reset. Measure sleep current separately with the adapter disconnected.
 
 The app restores its last snapshot with the vehicle and capture time after relaunch. **Save Snapshot** keeps a separate copy under **Recorded Logs → Diagnostic Snapshots**. The CLI can list, open and compare saved results. [Telematics service bulletin 15-312-23R](https://static.nhtsa.gov/odi/tsbs/2024/MC-11010922-0001.pdf)
 
