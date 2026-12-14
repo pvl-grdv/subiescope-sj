@@ -131,6 +131,25 @@ def check_telematics_cli(binary):
         require(observed["sleepObservedByOperator"] is True and observed["measuredDarkCurrentMA"] == 21.5,
                 "Operator observations must be preserved separately")
         require(compare("--dark-current-ma", "nan").returncode != 0, "Invalid measurements must fail")
+        # Imported display text can be stale or inconsistent with the measurement.
+        # A valid status can also come from a partial report.
+        labels = ("Factory", "Communication check", "Unsubscribed", "Subscribed", "Restricted",
+                  "Normal", "eCall off", "eCall on")
+        for raw, expected in [*enumerate(labels), (8, "Unknown"), (255, "Unknown")]:
+            write(after, 200, raw)
+            saved = json.loads(after.read_text())
+            report = saved["reports"][0]
+            report["rows"][0]["value"] = "Factory" if raw else "Unsubscribed"
+            report["note"] = "Unavailable reads: DTCs"
+            after.write_text(json.dumps(saved))
+            observed = json.loads(compare().stdout)["after"]
+            require(observed["status"] == expected and observed["statusByte"] == raw,
+                    f"DCM status label must follow measured byte {raw}, got {observed['status']}")
+            text = run(str(binary), "telematics", "compare", str(before), str(after))
+            require(f"{expected} ({raw})" in text, "Text output must also use the measured status")
+        require(observed.get("reportNote") == report["note"] and report["note"] in text,
+                "Partial DCM reports must keep their warning in both formats")
+        require("reportNote" not in comparison["after"], "Complete reports have no warning")
         write(after, 200, 0, {"name": "Bench vehicle"})
         require(json.loads(compare().stdout).get("vinMatch") is None, "Missing VIN must stay unknown")
         write(after, 200, 0, {"name": "Other vehicle", "vin": "TESTVEHICLE000002"})

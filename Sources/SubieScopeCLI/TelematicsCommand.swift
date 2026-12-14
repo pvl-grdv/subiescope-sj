@@ -14,6 +14,7 @@ enum TelematicsCommand {
         let vehicle: String
         let statusByte: UInt8
         let status: String
+        let reportNote: String?
     }
 
     private struct Comparison: Encodable {
@@ -37,14 +38,23 @@ enum TelematicsCommand {
               let measuredAt = row.measurement?.measuredAt else {
             fail("The DCM report lacks the observation time for the subscription status.")
         }
+        // For this DCM profile the measured value is authoritative. Snapshot
+        // display text may have been localized, edited or copied from a different reading.
         let label: String
         switch raw {
         case 0: label = "Factory"
+        case 1: label = "Communication check"
         case 2: label = "Unsubscribed"
-        default: label = row.value
+        case 3: label = "Subscribed"
+        case 4: label = "Restricted"
+        case 5: label = "Normal"
+        case 6: label = "eCall off"
+        case 7: label = "eCall on"
+        default: label = "Unknown"
         }
         let observation = Observation(capturedAt: DiagnosticSnapshot.timestampString(for: measuredAt),
-                                      vehicle: snapshot.vehicle.displayName, statusByte: raw, status: label)
+                                      vehicle: snapshot.vehicle.displayName, statusByte: raw, status: label,
+                                      reportNote: report.note)
         return (snapshot.vehicle, measuredAt, observation)
     }
 
@@ -87,7 +97,9 @@ enum TelematicsCommand {
             print(String(decoding: try encoder.encode(comparison), as: UTF8.self))
         } else {
             print("Before  \(first.capturedAt)  \(first.vehicle)  \(first.status) (\(first.statusByte))")
+            if let note = first.reportNote { print("Before report: \(note)") }
             print("After   \(second.capturedAt)  \(second.vehicle)  \(second.status) (\(second.statusByte))")
+            if let note = second.reportNote { print("After report: \(note)") }
             if vinMatch == nil { print("Vehicle match requires confirmation. At least one snapshot lacks a VIN.") }
             print("DCM sleep: " + (sleepObserved == true ? "observed by operator" : "unrecorded"))
             if let current { print("Post-service dark current (operator measurement): \(current) mA") }
